@@ -3,7 +3,9 @@
 /**
  * « Est-ce bien votre enfant ? » : dessine le portrait du héros d'après la
  * photo, dans le style du livre, pour que le parent le valide AVANT qu'on
- * dessine les pages. Une seule nouvelle tentative possible.
+ * dessine les pages. Trois portraits d'un coup : le parent choisit celui où il
+ * reconnaît son enfant (c'est lui le meilleur juge de la ressemblance). Une
+ * seule nouvelle série possible.
  */
 
 import { getCurrentUser } from "@/lib/session";
@@ -16,7 +18,7 @@ import { dessinerPortrait, enregistrerHeros, lireHeros, portraitsDuJour, traitsD
 import { ILLUSTRATION_STYLE_KEYS, type IllustrationStyle } from "@/lib/style_config";
 
 export type PortraitResultat =
-  | { ok: true; herosId: string; image: string; traits: string; lumiere: "ok" | "chaude"; essais: number }
+  | { ok: true; portraits: { herosId: string; image: string }[]; traits: string; lumiere: "ok" | "chaude"; essais: number }
   | { ok: false; message: string };
 
 export async function preparerHeros(formData: FormData): Promise<PortraitResultat> {
@@ -30,23 +32,20 @@ export async function preparerHeros(formData: FormData): Promise<PortraitResulta
   const childId = String(formData.get("childId") ?? "");
   const enfant = childId && childId !== "nouveau" ? await prisma.child.findFirst({ where: { id: childId, userId: user.id }, select: { id: true } }) : null;
 
-  // Garde-fous : budget du jour, 4 portraits par jour et par compte, 1 nouvelle tentative.
+  // Garde-fous : budget du jour, 6 portraits dessinés par jour et par compte (deux séries de trois), 1 nouvelle série.
   const admin = estAdmin(user.email);
   if (!admin && (await budgetDepasse())) {
     return { ok: false, message: "Trop de demandes aujourd'hui : réessayez demain, ou continuez sans photo (avec une description)." };
   }
-  if (!admin && (await portraitsDuJour(user.id)) >= 4) {
-    return { ok: false, message: "Vous avez demandé 4 portraits aujourd'hui : gardez le dernier, ou continuez avec une description." };
+  if (!admin && (await portraitsDuJour(user.id)) >= 6) {
+    return { ok: false, message: "Vous avez demandé 6 portraits aujourd'hui : choisissez parmi ceux-ci, ou continuez avec une description." };
   }
   let essais = 1;
   if (precedent) {
     const h = await lireHeros(precedent, user.id);
-    // Deux portraits, puis un dernier seulement avec des traits corrigés par le parent.
-    if (h && h.essais >= 3 && !admin) {
-      return { ok: false, message: "C'était le dernier portrait possible. Gardez-le, ou continuez avec un héros décrit, sans photo." };
-    }
-    if (h && h.essais >= 2 && !admin && String(formData.get("traits") ?? "").trim() === h.traits.trim()) {
-      return { ok: false, message: "Pour un dernier portrait, corrigez d'abord ses traits dans la liste (cheveux, yeux, signes particuliers…)." };
+    // Deux séries de trois portraits au plus.
+    if (h && h.essais >= 2 && !admin) {
+      return { ok: false, message: "C'était la dernière série de portraits. Choisissez-en un, ou continuez avec un héros décrit, sans photo." };
     }
     essais = (h?.essais ?? 1) + 1;
   }
@@ -63,7 +62,7 @@ export async function preparerHeros(formData: FormData): Promise<PortraitResulta
     lumiere = t.lumiere;
   }
 
-  const r = await dessinerPortrait(photo, traits, style);
+  const r = await dessinerPortrait(photo, traits, style, 3);
   if ("erreur" in r) {
     console.error("[portrait] échec :", r.erreur, r.detail ?? "");
     // Crédit de dessin épuisé : l'administrateur est prévenu tout de suite (une fois par heure).
@@ -79,6 +78,12 @@ export async function preparerHeros(formData: FormData): Promise<PortraitResulta
     // L'administrateur voit la cause exacte (crédit, clé, service en panne…).
     return { ok: false, message: admin && r.detail ? `${message} [Admin : ${r.detail}]` : message };
   }
-  const herosId = await enregistrerHeros({ userId: user.id, childId: enfant?.id ?? null, style, portrait: r.imageUrl, traits, essais });
-  return { ok: true, herosId, image: `data:${r.ref.mime};base64,${r.ref.base64}`, traits, lumiere, essais };
+  // Chaque portrait est un héros possible ; seul celui que le parent choisit sera validé.
+  const portraits = await Promise.all(
+    r.portraits.map(async (p) => ({
+      herosId: await enregistrerHeros({ userId: user.id, childId: enfant?.id ?? null, style, portrait: p.imageUrl, traits, essais }),
+      image: `data:${p.ref.mime};base64,${p.ref.base64}`,
+    })),
+  );
+  return { ok: true, portraits, traits, lumiere, essais };
 }

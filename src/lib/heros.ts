@@ -100,8 +100,10 @@ export async function dessinerPortrait(
   photo: Ref,
   traits: string,
   style: IllustrationStyle,
-): Promise<{ imageUrl: string; ref: Ref } | { erreur: string; detail?: string }> {
-  // 1. Ressemblance (PuLID) ; s'il tarde (démarrage à froid), on part de la photo.
+  /** Plusieurs portraits d'un coup : le parent choisit celui où il reconnaît son enfant. */
+  nombre = 1,
+): Promise<{ portraits: { imageUrl: string; ref: Ref }[] } | { erreur: string; detail?: string }> {
+  // 1. Ressemblance (PuLID), une seule fois pour tous les portraits ; s'il tarde (démarrage à froid), on part de la photo.
   let identite: Ref | undefined;
   if (faceIdentityEnabled()) {
     const p = await requestPortrait({
@@ -111,21 +113,30 @@ export async function dessinerPortrait(
     });
     if (p.image) identite = p.image;
   }
-  // 2. Le portrait dans le style des pages du livre (même technique, même palette).
-  const r = await generateIllustration({
-    style,
-    scene:
-      "Head-and-shoulders portrait of the hero, facing the viewer with a soft gentle smile, mouth barely open (teeth hardly visible), " +
-      "drawn exactly like the pages of this book (same technique, same palette, same light), " +
-      `a soft background from the book's world, not a white background. Keep these exact traits: ${traits}.`,
-    appearance: traits,
-    referenceImage: identite ?? photo,
-    seed: Date.now() % 1_000_000,
-  });
-  if (!r.imageUrl || !r.base64) {
+  // 2. Le portrait dans le style des pages du livre (même technique, même palette), en `nombre` versions.
+  const base = Date.now() % 1_000_000;
+  const essais = await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(3, nombre)) }, (_, k) =>
+      generateIllustration({
+        style,
+        scene:
+          "Head-and-shoulders portrait of the hero, facing the viewer with a soft gentle smile, mouth barely open (teeth hardly visible), " +
+          "drawn exactly like the pages of this book (same technique, same palette, same light), " +
+          `a soft background from the book's world, not a white background. Keep these exact traits: ${traits}.`,
+        appearance: traits,
+        referenceImage: identite ?? photo,
+        seed: base + k * 7919,
+      }),
+    ),
+  );
+  const portraits = essais
+    .filter((r) => r.imageUrl && r.base64)
+    .map((r) => ({ imageUrl: r.imageUrl!, ref: { base64: r.base64!, mime: r.mime ?? "image/jpeg" } }));
+  if (!portraits.length) {
+    const r = essais[0]!;
     return { erreur: /content_policy|flagged|checker/i.test(r.error ?? "") ? "filtre" : "indisponible", detail: (r.error ?? "aucune image renvoyée").slice(0, 300) };
   }
-  return { imageUrl: r.imageUrl, ref: { base64: r.base64, mime: r.mime ?? "image/jpeg" } };
+  return { portraits };
 }
 
 export async function enregistrerHeros(h: Omit<Heros, "id" | "valide" | "essais"> & { essais?: number }): Promise<string> {
@@ -176,12 +187,12 @@ export async function refHeros(h: Heros): Promise<Ref | null> {
   return m ? { mime: m[1] as string, base64: m[2] as string } : null;
 }
 
-/** Portraits demandés par ce compte aujourd'hui (garde-fou : 4 par jour). */
+/** Portraits dessinés pour ce compte aujourd'hui (un par ligne ; garde-fou du nombre par jour). */
 export async function portraitsDuJour(userId: string): Promise<number> {
   try {
     await assurerTable();
     const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
-      SELECT COALESCE(SUM(essais), 0)::bigint AS n FROM "Heros" WHERE "userId" = ${userId} AND "creeLe" > NOW() - INTERVAL '1 day'`;
+      SELECT COUNT(*)::bigint AS n FROM "Heros" WHERE "userId" = ${userId} AND "creeLe" > NOW() - INTERVAL '1 day'`;
     return Number(r?.n ?? 0);
   } catch {
     return 0;

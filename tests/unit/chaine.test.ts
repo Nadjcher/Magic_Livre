@@ -610,3 +610,41 @@ describe("Le formulaire s'ouvre sur l'histoire demandée", () => {
     expect(noel.indispo).toBeTruthy();
   });
 });
+
+describe("Dessiner plusieurs fois, et choisir", () => {
+  it("le parent reçoit trois portraits différents, tous d'après sa photo", async () => {
+    const { dessinerPortrait } = await import("@/lib/heros");
+    const r = await dessinerPortrait(photo, "short curly dark brown hair, brown eyes, tan skin", "anim3d", 3);
+    if ("erreur" in r) throw new Error(r.erreur);
+    expect(r.portraits).toHaveLength(3);
+    const d = dessins();
+    expect(d).toHaveLength(3);
+    for (const a of d) expect(refs(a)).toContain("PHOTO DU PARENT");
+  });
+
+  it("« Redessiner » une planche : trois versions proposées, la planche en service n'est jamais touchée", async () => {
+    const { maitressePour } = await import("@/lib/histoiresMaitresses");
+    const { clesPlanches, dessinerVersions } = await import("@/lib/planches");
+    const h = maitressePour("petit-poucet", 6)!;
+    monde.planches.push({ histoire: h.id, style: "anim3d", cle: "fiche:enfant", url: await fausseImage("FICHE NEUTRE"), valide: true });
+    for (const k of clesPlanches(h)) monde.planches.push({ histoire: h.id, style: "anim3d", cle: k.cle, url: await fausseImage(`planche ${k.cle}`), valide: true });
+    const cle = clesPlanches(h).find((k) => k.index === 8)!.cle;
+    // Les valeurs de chaque écriture en base, dans l'ordre.
+    const sql: unknown[][] = [];
+    const { prisma } = await import("@/lib/prisma");
+    (prisma as unknown as { $executeRaw: unknown }).$executeRaw = async (_s: TemplateStringsArray, ...v: unknown[]) => {
+      sql.push(v);
+      return 0;
+    };
+
+    const r = await dessinerVersions(h, "anim3d", cle);
+    expect(r).toEqual({ dessinees: 3, erreurs: [] });
+    const d = dessins();
+    expect(d).toHaveLength(3);
+    for (const a of d) expect(refs(a)).toContain("FICHE NEUTRE");
+    // Écritures : les anciennes versions effacées, puis candidat1..3 ; jamais la clé en service elle-même.
+    const cles = sql.flatMap((v) => v.filter((x): x is string => typeof x === "string" && x.startsWith(cle)));
+    expect(cles).not.toContain(cle);
+    expect(cles.filter((c) => /:candidat[123]$/.test(c)).sort()).toEqual([`${cle}:candidat1`, `${cle}:candidat2`, `${cle}:candidat3`]);
+  });
+});

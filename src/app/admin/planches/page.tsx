@@ -33,8 +33,9 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
       {/* Confirmation visible après « Oui, effacer et redessiner » */}
       {redessin && (
         <p role="status" className="rounded-2xl border-2 border-emerald-300 bg-emerald-900/40 p-4 text-base font-semibold">
-          ✓ C'est parti : {redessin === "couverture" ? "la couverture" : `la planche « ${redessin} »`} a été effacée et son nouveau dessin est en
-          cours. Rechargez cette page dans 3 à 5 minutes, puis regardez-la en grand avant de la valider.
+          ✓ C'est parti : trois nouvelles versions de {redessin === "couverture" ? "la couverture" : `la planche « ${redessin} »`} sont en cours de
+          dessin. La planche actuelle reste en service. Rechargez cette page dans 2 à 3 minutes : les trois versions s'affichent en haut de
+          l'histoire, regardez-les en grand et choisissez la meilleure.
         </p>
       )}
       <header className="space-y-2">
@@ -92,6 +93,57 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
           <p className="text-xs text-magique-texteClair">
             Une planche refaite par plus de 20 % des parents s'affiche en rouge : c'est elle qu'il faut redessiner. Le dessin se fait en arrière-plan (3 à 5 minutes) : rechargez la page. S'il en manque encore, relancez.
           </p>
+          {etat.planches
+            .filter((p) => p.versions.length > 0)
+            .map((p) => (
+              <div key={`ver-${p.cle}`} className="space-y-3 rounded-2xl border-2 border-or-clair p-4">
+                <h3 className="text-xl">
+                  Choisir {p.index === -1 ? "la couverture" : `la page ${p.index + 1}`}
+                  {p.variante ? ` (parent ${p.variante})` : ""} : {p.versions.length} version{p.versions.length > 1 ? "s" : ""} proposée{p.versions.length > 1 ? "s" : ""}
+                </h3>
+                <p className="text-sm text-magique-texteClair">
+                  Ouvrez chaque image en grand (clic). Celle que vous choisissez remplace la planche en service, déjà validée ; l'ancienne est
+                  gardée de côté. Si aucune ne vous plaît, ne choisissez rien : la planche actuelle reste.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <figure className="space-y-1">
+                    <figcaption className="text-sm text-magique-texteClair">En service aujourd'hui</figcaption>
+                    {p.url ? (
+                      <a href={`/api/admin/planche?h=${encodeURIComponent(h.id)}&s=${style}&c=${encodeURIComponent(p.cle)}&g=1`} target="_blank" rel="noreferrer">
+                        <img src={`/api/admin/planche?h=${encodeURIComponent(h.id)}&s=${style}&c=${encodeURIComponent(p.cle)}`} alt="Planche en service" className="w-full rounded-lg" />
+                      </a>
+                    ) : (
+                      <p className="text-sm">aucune</p>
+                    )}
+                  </figure>
+                  {p.versions.map((v, i) => {
+                    const src = `/api/admin/planche?h=${encodeURIComponent(h.id)}&s=${style}&c=${encodeURIComponent(`${p.cle}:${v}`)}`;
+                    return (
+                      <figure key={v} className="space-y-2">
+                        <figcaption className="text-sm text-magique-texteClair">Version {i + 1}</figcaption>
+                        <a href={`${src}&g=1`} target="_blank" rel="noreferrer">
+                          <img src={src} alt={`Version ${i + 1}`} className="w-full rounded-lg" />
+                        </a>
+                        <form action={utiliserCandidateAction} className="space-y-2">
+                          <input type="hidden" name="histoire" value={h.id} />
+                          <input type="hidden" name="style" value={style} />
+                          <input type="hidden" name="cle" value={p.cle} />
+                          <input type="hidden" name="version" value={v} />
+                          <label className="block text-xs">
+                            L'enfant est vu{" "}
+                            <select name="sens" defaultValue={p.deDos ? "dos" : "face"} className="champ inline-block w-auto">
+                              <option value="face">de face</option>
+                              <option value="dos">de dos</option>
+                            </select>
+                          </label>
+                          <button className="btn-primaire w-full">Choisir la version {i + 1}</button>
+                        </form>
+                      </figure>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           {etat.planches
             .filter((p) => p.candidat)
             .map((p) => (
@@ -189,15 +241,17 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                       <input type="hidden" name="valide" value={p.valide ? "non" : "oui"} />
                       <button className="rounded-full border border-magique-trait px-3 py-1 text-xs">{p.valide ? "✓ Validée" : "Valider"}</button>
                     </form>
-                    {/* Effacer une planche se confirme : un toucher par erreur ne doit pas la supprimer. */}
+                    {/* Redessiner se confirme : un toucher par erreur ne doit pas dépenser. */}
                     <details className="text-xs">
                       <summary className="cursor-pointer list-none rounded-full border border-magique-trait px-3 py-1">Redessiner…</summary>
                       <form action={redessinerPlancheAction} className="mt-2 space-y-2 rounded-xl border-2 border-rose-300 bg-rose-950/40 p-3">
                         <input type="hidden" name="histoire" value={h.id} />
                         <input type="hidden" name="style" value={style} />
                         <input type="hidden" name="cle" value={p.cle} />
-                        <p className="text-sm text-white">Cette planche est effacée et un nouveau dessin est lancé tout de suite (environ 0,05 à 0,10 $).</p>
-                        <button className="w-full rounded-full bg-rose-300 px-3 py-2 text-sm font-bold text-nuit">Oui, effacer et redessiner</button>
+                        <p className="text-sm text-white">
+                          Trois nouvelles versions sont dessinées (environ 0,15 $). Cette planche reste en service jusqu'à ce que vous en choisissiez une.
+                        </p>
+                        <button className="w-full rounded-full bg-rose-300 px-3 py-2 text-sm font-bold text-nuit">Oui, dessiner trois versions</button>
                       </form>
                     </details>
                   </div>

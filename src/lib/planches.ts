@@ -172,10 +172,11 @@ async function noterVerdict(histoire: string, style: string, cle: string, verdic
  * prend sa place déjà validée, avec son sens (de face / de dos). Aucun livre
  * ne retombe sur l'ancien dessin entre les deux.
  */
-export async function utiliserCandidate(histoire: string, style: string, cle: string, deDos: boolean): Promise<boolean> {
+export async function utiliserCandidate(histoire: string, style: string, cle: string, deDos: boolean, candidate = "candidat"): Promise<boolean> {
   await table();
+  if (!/^candidat\d?$/.test(candidate)) return false;
   const [c] = await prisma.$queryRaw<{ url: string }[]>`
-    SELECT url FROM "Planche" WHERE histoire = ${histoire} AND style = ${style} AND cle = ${`${cle}:candidat`}`;
+    SELECT url FROM "Planche" WHERE histoire = ${histoire} AND style = ${style} AND cle = ${`${cle}:${candidate}`}`;
   if (!c) return false;
   await prisma.$transaction([
     prisma.$executeRaw`
@@ -184,7 +185,9 @@ export async function utiliserCandidate(histoire: string, style: string, cle: st
       ON CONFLICT (histoire, style, cle) DO UPDATE SET url = EXCLUDED.url, valide = EXCLUDED.valide, "deDos" = EXCLUDED."deDos", "creeLe" = NOW()`,
     prisma.$executeRaw`
       INSERT INTO "Planche" (histoire, style, cle, url, valide, "deDos") VALUES (${histoire}, ${style}, ${cle}, ${c.url}, TRUE, ${deDos})
-      ON CONFLICT (histoire, style, cle) DO UPDATE SET url = EXCLUDED.url, valide = TRUE, "deDos" = EXCLUDED."deDos", "creeLe" = NOW()`,
+      ON CONFLICT (histoire, style, cle) DO UPDATE SET url = EXCLUDED.url, valide = TRUE, "deDos" = EXCLUDED."deDos", verdict = NULL, "creeLe" = NOW()`,
+    // Les autres versions proposées n'ont plus d'usage.
+    prisma.$executeRaw`DELETE FROM "Planche" WHERE histoire = ${histoire} AND style = ${style} AND cle LIKE ${`${cle}:candidat%`}`,
   ]);
   return true;
 }
@@ -232,6 +235,8 @@ export async function etatPlanches(h: HistoireMaitresse, style: string) {
       deDosEffectif: m.get(k.cle)?.deDos ?? Boolean(k.deDos),
       verdict: m.get(k.cle)?.verdict ?? null,
       candidat: m.has(`${k.cle}:candidat`),
+      /** Les versions proposées par « Redessiner » (« candidat1 »…), à choisir par l'atelier. */
+      versions: ["candidat1", "candidat2", "candidat3"].filter((c) => m.has(`${k.cle}:${c}`)),
       ancienne: m.has(`${k.cle}:ancienne`),
     })),
   };
@@ -257,20 +262,69 @@ function presents(p: Story["pages"][number], fiches: Map<string, Ref>): { name: 
  * Dessine les planches manquantes d'une histoire (fiches neutres d'abord),
  * jusqu'à `limite` (horodatage). À relancer tant qu'il en manque.
  */
+/** Ce qu'il faut pour dessiner une planche : les deux variantes du livre neutre, l'ancre de l'enfant, les fiches. */
+async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, existantes: Map<string, LignePlanche>) {
+  const livres = {
+    homme: consoliderFiche(construireLivre(h, persoNeutre("homme", h), { style, age: h.ageMin })),
+    femme: consoliderFiche(construireLivre(h, persoNeutre("femme", h), { style, age: h.ageMin })),
+  };
+  const ancre = await lireRef(existantes.get("fiche:enfant")?.url);
+  const fiches = new Map<string, Ref>();
+  for (const c of livres.homme.cast ?? []) {
+    const r = await lireRef(existantes.get(`fiche:${c.nom}`)?.url);
+    if (r) fiches.set(c.nom, r);
+  }
+  /** Un dessin de la planche `k` (sans vérification). */
+  const dessiner = (k: ClePlanche, seed: number, correction?: string) => {
+    const livre = livres[k.variante ?? "homme"];
+    const page = k.index >= 0 ? livre.pages[k.index] : null;
+    const scene = page
+      ? page.scene_illustration
+      : `Book cover illustration for the story "${livre.titre.replace(ENFANT, "").trim()}": ${livre.couvertureScene ?? ""}. ${CONSIGNE_COUVERTURE}`;
+    const refs = page
+      ? presents(page, fiches)
+      : [...fiches.entries()]
+          .filter(([name]) => (livre.couvertureScene ?? "").toLowerCase().includes(name.toLowerCase()))
+          .slice(0, 3)
+          .map(([name, f]) => ({ name, ...f }));
+    const consigne = correction ? `${scene}. IMPORTANT CORRECTION: ${correction}` : scene;
+    return {
+      livre,
+      scene,
+      refs,
+      dessin: generateIllustration({
+        style,
+        heroName: ENFANT,
+        appearance: APPARENCE_NEUTRE,
+        carre: true,
+        recurringCharacters: livre.personnages,
+        scene: k.doudou ? `${consigne} ${CADRAGE_DOUDOU}` : consigne,
+        anchorImage: ancre ?? undefined,
+        castRefs: refs,
+        seed,
+      }),
+    };
+  };
+  return { livres, ancre, fiches, dessiner };
+}
+
+/**
+ * Dessine les planches manquantes d'une histoire (fiches neutres d'abord),
+ * jusqu'à `limite` (horodatage). À relancer tant qu'il en manque.
+ */
 export async function dessinerPlanches(h: HistoireMaitresse, style: IllustrationStyle, limite: number): Promise<{ dessinees: number; erreurs: string[] }> {
   const existantes = await lirePlanches(h.id, style);
   const erreurs: string[] = [];
   let dessinees = 0;
-  const livres = {
+  const neutres = {
     homme: consoliderFiche(construireLivre(h, persoNeutre("homme", h), { style, age: h.ageMin })),
-    femme: consoliderFiche(construireLivre(h, persoNeutre("femme", h), { style, age: h.ageMin })),
   };
   const commun = { style, heroName: ENFANT, appearance: APPARENCE_NEUTRE, carre: true };
 
   // 1. Fiches neutres : l'enfant, puis chaque personnage (doudou neutre compris).
   const fichesVoulues = [
     { cle: "fiche:enfant", scene: `Character model sheet of ${ENFANT}: full body, front view, standing, wearing EXACTLY the hero outfit from the character sheet, plain soft light background, nothing else, no text`, hero: true },
-    ...(livres.homme.cast ?? []).map((c) => ({
+    ...(neutres.homme.cast ?? []).map((c) => ({
       cle: `fiche:${c.nom}`,
       scene: `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, alone, plain soft light background, nothing else, no text. The species must be unmistakable at first glance.`,
       hero: false,
@@ -283,7 +337,7 @@ export async function dessinerPlanches(h: HistoireMaitresse, style: Illustration
       const r = await generateIllustration({
         ...commun,
         ...(f.hero ? {} : { heroName: undefined, appearance: undefined }),
-        recurringCharacters: livres.homme.personnages,
+        recurringCharacters: neutres.homme.personnages,
         scene: f.scene,
         seed: 90_000 + k,
       });
@@ -297,55 +351,59 @@ export async function dessinerPlanches(h: HistoireMaitresse, style: Illustration
     },
   );
 
-  const ancre = await lireRef(existantes.get("fiche:enfant")?.url);
-  const fiches = new Map<string, Ref>();
-  for (const c of livres.homme.cast ?? []) {
-    const r = await lireRef(existantes.get(`fiche:${c.nom}`)?.url);
-    if (r) fiches.set(c.nom, r);
-  }
+  const { ancre, dessiner } = await preparerDessin(h, style, existantes);
 
   // 2. Pages et couverture (les deux variantes du parent quand il apparaît).
   const aDessiner = clesPlanches(h).filter((k) => !existantes.has(k.cle));
   await mapLimit(aDessiner, 4, async (k, n) => {
     if (Date.now() > limite) return;
-    const livre = livres[k.variante ?? "homme"];
-    const page = k.index >= 0 ? livre.pages[k.index] : null;
-    const scene = page
-      ? page.scene_illustration
-      : `Book cover illustration for the story "${livre.titre.replace(ENFANT, "").trim()}": ${livre.couvertureScene ?? ""}. ${CONSIGNE_COUVERTURE}`;
-    const refs = page
-      ? presents(page, fiches)
-      : [...fiches.entries()]
-          .filter(([name]) => (livre.couvertureScene ?? "").toLowerCase().includes(name.toLowerCase()))
-          .slice(0, 3)
-          .map(([name, f]) => ({ name, ...f }));
-    const dessiner = (consigne: string) =>
-      generateIllustration({
-        ...commun,
-        recurringCharacters: livre.personnages,
-        scene: k.doudou ? `${consigne} ${CADRAGE_DOUDOU}` : consigne,
-        anchorImage: ancre ?? undefined,
-        castRefs: refs,
-        seed: 91_000 + n + Math.floor(Math.random() * 500),
-      });
-    let r = await dessiner(scene);
+    const seed = 91_000 + n + Math.floor(Math.random() * 500);
+    const d = dessiner(k, seed);
+    let r = await d.dessin;
     if (!r.imageUrl) {
       erreurs.push(`${k.cle} : ${r.error ?? "échec"}`);
       return;
     }
     // L'agent regarde la planche ; si elle a un défaut, UN second dessin avec la correction (jamais un troisième).
-    let avis = ancre ? await agentPlanche(livre, refs, ancre, r, scene, style) : null;
+    let avis = ancre ? await agentPlanche(d.livre, d.refs, ancre, r, d.scene, style) : null;
     if (avis && !avis.ok && Date.now() < limite) {
-      const r2 = await dessiner(`${scene}. IMPORTANT CORRECTION: ${avis.fix}`);
+      const r2 = await dessiner(k, seed + 1, avis.fix).dessin;
       if (r2.imageUrl) {
         r = r2;
-        avis = await agentPlanche(livre, refs, ancre!, r, scene, style);
+        avis = await agentPlanche(d.livre, d.refs, ancre!, r, d.scene, style);
       }
     }
     await enregistrer(h.id, style, k.cle, r.imageUrl!);
     if (avis) await noterVerdict(h.id, style, k.cle, avis.ok ? "" : avis.fix || "défaut non précisé");
     dessinees++;
   });
+  return { dessinees, erreurs };
+}
+
+/**
+ * « Redessiner » : trois nouvelles versions d'une planche, en parallèle, sans
+ * toucher à celle en service. L'atelier les regarde en grand et choisit la
+ * meilleure (ou aucune). Payant : environ 0,05 $ par version. Pas d'agent :
+ * c'est l'œil de l'atelier qui choisit.
+ */
+export async function dessinerVersions(h: HistoireMaitresse, style: IllustrationStyle, cle: string, nombre = 3): Promise<{ dessinees: number; erreurs: string[] }> {
+  const k = clesPlanches(h).find((x) => x.cle === cle);
+  if (!k) return { dessinees: 0, erreurs: [`${cle} : planche inconnue`] };
+  const existantes = await lirePlanches(h.id, style);
+  await table();
+  await prisma.$executeRaw`DELETE FROM "Planche" WHERE histoire = ${h.id} AND style = ${style} AND cle LIKE ${`${cle}:candidat%`}`;
+  const { dessiner } = await preparerDessin(h, style, existantes);
+  const base = 93_000 + Math.floor(Math.random() * 5000);
+  const erreurs: string[] = [];
+  let dessinees = 0;
+  await Promise.all(
+    Array.from({ length: nombre }, async (_, i) => {
+      const r = await dessiner(k, base + i * 101).dessin;
+      if (!r.imageUrl) return void erreurs.push(`version ${i + 1} : ${r.error ?? "échec"}`);
+      await enregistrer(h.id, style, `${cle}:candidat${i + 1}`, r.imageUrl);
+      dessinees++;
+    }),
+  );
   return { dessinees, erreurs };
 }
 

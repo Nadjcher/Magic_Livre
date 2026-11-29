@@ -198,6 +198,9 @@ export default function CreateBookForm({
   const herosAccepte = useRef<{ cle: string; id: string; traits: string } | null>(null);
   const [accepte, setAccepte] = useState<{ cle: string; id: string; traits: string } | null>(null);
   const [heros, setHeros] = useState<(Extract<PortraitResultat, { ok: true }> & { cle: string }) | null>(null);
+  // Le portrait choisi parmi les trois (le parent touche celui où il reconnaît son enfant).
+  const [choixPortrait, setChoixPortrait] = useState(0);
+  const portraitChoisi = heros?.portraits[Math.min(choixPortrait, (heros?.portraits.length ?? 1) - 1)];
   const [herosTraits, setHerosTraits] = useState("");
   const [herosMessage, setHerosMessage] = useState<string | null>(null);
   const [herosEnCours, demarrerHeros] = useTransition();
@@ -217,6 +220,7 @@ export default function CreateBookForm({
       const r = await preparerHeros(fd);
       if (r.ok) {
         setHeros({ ...r, cle: cleHeros });
+        setChoixPortrait(0);
         setHerosTraits(r.traits);
       } else {
         setHerosMessage(r.message);
@@ -302,11 +306,31 @@ export default function CreateBookForm({
                   </button>
                 </div>
               </>
-            ) : heros ? (
+            ) : heros && portraitChoisi ? (
               <>
-                <h2 className="font-serif text-2xl">Est-ce bien {prenom || "votre enfant"} ?</h2>
+                <h2 className="font-serif text-2xl">
+                  {heros.portraits.length > 1 ? `Lequel ressemble le plus à ${prenom || "votre enfant"} ?` : `Est-ce bien ${prenom || "votre enfant"} ?`}
+                </h2>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heros.image} alt={`Portrait dessiné de ${prenom || "votre enfant"}`} className="w-full rounded-2xl shadow-conte" />
+                <img src={portraitChoisi.image} alt={`Portrait dessiné de ${prenom || "votre enfant"}`} className="w-full rounded-2xl shadow-conte" />
+                {heros.portraits.length > 1 && (
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Choisir le portrait">
+                    {heros.portraits.map((p, i) => (
+                      <button
+                        key={p.herosId}
+                        type="button"
+                        role="radio"
+                        aria-checked={p === portraitChoisi}
+                        aria-label={`Portrait ${i + 1}`}
+                        onClick={() => setChoixPortrait(i)}
+                        className={`overflow-hidden rounded-xl border-4 ${p === portraitChoisi ? "border-or" : "border-transparent opacity-70"}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.image} alt="" className="aspect-square w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {heros.lumiere === "chaude" && (
                   <p className="rounded-xl bg-or/15 p-3 text-sm">
                     La photo semble prise en lumière dorée (coucher de soleil, filtre) : les couleurs peuvent être faussées.
@@ -322,7 +346,7 @@ export default function CreateBookForm({
                     type="button"
                     className="btn-primaire"
                     onClick={() => {
-                      const choix = { cle: cleHeros, id: heros.herosId, traits: herosTraits };
+                      const choix = { cle: cleHeros, id: portraitChoisi.herosId, traits: herosTraits };
                       herosAccepte.current = choix;
                       flushSync(() => setAccepte(choix));
                       formRef.current?.requestSubmit();
@@ -331,19 +355,8 @@ export default function CreateBookForm({
                     Oui, c'est {prenom || "lui / elle"} !
                   </button>
                   {heros.essais < 2 && (
-                    <button type="button" className="btn-secondaire" onClick={() => formRef.current && demanderPortrait(new FormData(formRef.current), heros.herosId)}>
-                      Refaire une fois
-                    </button>
-                  )}
-                  {heros.essais === 2 && (
-                    <button
-                      type="button"
-                      className="btn-secondaire"
-                      disabled={herosTraits.trim() === heros.traits.trim()}
-                      title={herosTraits.trim() === heros.traits.trim() ? "Corrigez d'abord ses traits ci-dessus" : undefined}
-                      onClick={() => formRef.current && demanderPortrait(new FormData(formRef.current), heros.herosId)}
-                    >
-                      Un dernier portrait avec ces traits
+                    <button type="button" className="btn-secondaire" onClick={() => formRef.current && demanderPortrait(new FormData(formRef.current), portraitChoisi.herosId)}>
+                      Aucun ne lui ressemble : trois autres
                     </button>
                   )}
                   <button
@@ -366,7 +379,8 @@ export default function CreateBookForm({
                   </button>
                 </div>
                 <p className="text-xs text-magique-texteClair">
-                  Ce portrait sera son héros dans tous ses livres de ce style. La photo n'est pas conservée.
+                  {heros.portraits.length > 1 ? "Touchez le portrait qui lui ressemble le plus. " : ""}Ce portrait sera son héros dans tous ses
+                  livres de ce style. La photo n'est pas conservée.
                 </p>
               </>
             ) : null}
@@ -957,7 +971,7 @@ function AttentePortrait({ prenom }: { prenom: string }) {
   }, []);
   return (
     <div className="space-y-2 py-8 text-center" aria-live="polite">
-      <p className="font-serif text-xl">Nous dessinons le portrait de {prenom}…</p>
+      <p className="font-serif text-xl">Nous dessinons trois portraits de {prenom}…</p>
       <p className="text-sm text-magique-texteClair">
         {secondes < 30
           ? "Environ 30 secondes."

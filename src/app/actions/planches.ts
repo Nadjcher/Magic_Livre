@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { estAdmin } from "@/lib/rateLimit";
-import { dessinerPlanches, effacerPlanche, histoireParId, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
+import { dessinerPlanches, dessinerVersions, histoireParId, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
 import { STYLE_DEFAUT, type IllustrationStyle } from "@/lib/style_config";
 
 async function admin(): Promise<boolean> {
@@ -42,21 +42,22 @@ export async function validerPlancheAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/planches");
 }
 
-/** Retire la planche : elle sera redessinée au prochain « Dessiner les planches manquantes ». */
+/**
+ * « Redessiner » : trois nouvelles versions de la planche, dessinées en arrière-plan
+ * (environ 0,15 $). La planche en service ne bouge pas tant que l'atelier n'a pas
+ * choisi une version.
+ */
 export async function redessinerPlancheAction(formData: FormData): Promise<void> {
   if (!(await admin())) return;
   const histoire = String(formData.get("histoire") ?? "");
   const style = String(formData.get("style") ?? "") || STYLE_DEFAUT;
   const cle = String(formData.get("cle") ?? "");
-  if (!histoireParId(histoire) || !cle) return;
-  const h = histoireParId(histoire)!;
-  await effacerPlanche(histoire, style, cle);
-  // Un seul geste : la planche effacée est redessinée tout de suite, en arrière-plan (seules les
-  // planches manquantes sont dessinées). Le message en haut de la page confirme que c'est parti.
+  const h = histoireParId(histoire);
+  if (!h || !cle) return;
   waitUntil(
-    dessinerPlanches(h, style as IllustrationStyle, Date.now() + 250_000)
-      .then((r) => console.log("[planches] redessin", h.id, cle, r.dessinees, "dessinées", r.erreurs.join(" | ").slice(0, 300)))
-      .catch((e) => console.error("[planches] redessin", String(e).slice(0, 200))),
+    dessinerVersions(h, style as IllustrationStyle, cle)
+      .then((r) => console.log("[planches] trois versions", h.id, cle, r.dessinees, "dessinées", r.erreurs.join(" | ").slice(0, 300)))
+      .catch((e) => console.error("[planches] trois versions", String(e).slice(0, 200))),
   );
   revalidatePath("/admin/planches");
   redirect(`/admin/planches?redessin=${encodeURIComponent(cle)}`);
@@ -69,7 +70,7 @@ export async function utiliserCandidateAction(formData: FormData): Promise<void>
   const style = String(formData.get("style") ?? "") || STYLE_DEFAUT;
   const cle = String(formData.get("cle") ?? "");
   if (!histoireParId(histoire) || !cle) return;
-  await utiliserCandidate(histoire, style, cle, formData.get("sens") === "dos");
+  await utiliserCandidate(histoire, style, cle, formData.get("sens") === "dos", String(formData.get("version") ?? "candidat"));
   revalidatePath("/admin/planches");
 }
 

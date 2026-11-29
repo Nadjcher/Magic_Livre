@@ -1,4 +1,4 @@
-/** Image d'une planche (administrateurs) : ?h=<histoire>&s=<style>&c=<clé>. */
+/** Image d'une planche (administrateurs) : ?h=<histoire>&s=<style>&c=<clé> (&g=1 : en grand, pour juger). */
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { getCurrentUser } from "@/lib/session";
@@ -18,6 +18,7 @@ export async function GET(req: Request): Promise<Response> {
   const d = url ? await fetchAsDataUrl(url, { maxPx: 1024, quality: 85 }) : null;
   const b64 = d?.split(",")[1];
   if (!b64) return new NextResponse("Introuvable.", { status: 404 });
-  const vignette = await sharp(Buffer.from(b64, "base64")).resize({ width: 480 }).jpeg({ quality: 80 }).toBuffer();
+  const grand = u.searchParams.get("g") === "1";
+  const vignette = await sharp(Buffer.from(b64, "base64")).resize({ width: grand ? 1024 : 480 }).jpeg({ quality: grand ? 88 : 80 }).toBuffer();
   return new NextResponse(new Uint8Array(vignette), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=60" } });
 }
