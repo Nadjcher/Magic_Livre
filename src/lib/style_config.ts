@@ -42,11 +42,11 @@ export type StyleConfig = typeof STYLE_CONFIG;
  */
 import {
   INTERDITS_IMAGE,
-  PERSONNAGES_FIXES,
   ZONE_TEXTE,
   consigneHeros,
   consigneStylePour,
   estCarre,
+  personnagesFixes,
 } from "./bibleVisuelle";
 
 export type IllustrationStyle =
@@ -296,6 +296,8 @@ export function buildIllustrationPrompt(opts: {
   recurringCharacters?: string;
   /** true : version dessin au trait pour le cahier de coloriage. */
   coloring?: boolean;
+  /** Les personnages de l'image qui ont une fiche de référence. */
+  castRefs?: { name: string }[];
 }): string {
   // Styles de la bible visuelle (maison, 3D) : la « consigne type ».
   if (estCarre(opts.style) && !opts.coloring) {
@@ -305,11 +307,12 @@ export function buildIllustrationPrompt(opts: {
       opts.recurringCharacters?.trim()
         ? `CHARACTER SHEET (the hero always wears exactly this outfit; recurring characters drawn exactly as described, identical on every page): ${opts.recurringCharacters.trim()}`
         : "",
-      PERSONNAGES_FIXES,
-          `SCENE: ${opts.scene}`,
+      personnagesFixes({ scene: opts.scene, fiche: opts.recurringCharacters, autres: (opts.castRefs ?? []).map((c) => c.name) }),
+      `SCENE: ${opts.scene}`,
       ZONE_TEXTE,
-          INTERDITS_IMAGE,
-      "Each character appears only once.",
+      INTERDITS_IMAGE,
+      // Déjà dit par la scène quand elle liste ses personnages (« ONLY these characters… »).
+      /ONLY these characters are visible/.test(opts.scene) ? "" : "Each character appears only once.",
     ]
       .filter(Boolean)
       .join("\n\n");

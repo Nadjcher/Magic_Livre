@@ -87,16 +87,13 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
     tenueHeros: TENUE,
     reglesImage:
       REGLES_SERIE +
-      " Little Thumb (Poucet): clearly a little HUMAN BOY (a boy's face, short straight black hair cut above the ears, no fringe over the eyes), red knitted bonnet, brown jacket, a cheerful face, never animal ears; " +
-      "ALWAYS the same tiny size on every page: a toy-figurine-sized boy about 25 cm tall, his whole body fits between the ground and the child's knee, and even when the child crouches " +
-      "the top of his bonnet stays below the child's chest; next to the child he stands ON something (a mushroom, a stone, a leaf) so his tiny size is obvious; trousers patched, never ripped. " +
-      "PEBBLES drawn by the child: separate small crooked pebbles spaced apart, never a paved path, never stepping stones or flagstones. " +
+      " PEBBLES drawn by the child: separate small crooked pebbles spaced apart, never a paved path, never stepping stones or flagstones. " +
       "The giant: never shown, only suggested by a shadow or boots.",
     cast: [
       {
         nom: "Poucet",
         visuel:
-          "HUMAN BOY: a tiny cheerful fairy-tale boy the size of a toy figurine, about 25 cm tall (his whole body fits between the ground and the hero's knee; even next to the crouching hero his bonnet stays below the hero's chest; ALWAYS this size; next to the hero he stands on a mushroom, a stone or a leaf), clearly a little boy (boy's face, short straight black hair above the ears, no fringe over the eyes), red knitted bonnet, brown wool jacket, grey trousers with neat patches (never ripped), little wooden clogs; never looks like the hero.",
+          "HUMAN BOY: a tiny cheerful fairy-tale boy as small as a toy figurine, standing on a mushroom or a stone next to the hero, clearly a little boy (boy's face, short straight black hair), red knitted bonnet, brown wool jacket, grey patched trousers, little wooden clogs; never looks like the hero.",
       },
     ],
     couverture:

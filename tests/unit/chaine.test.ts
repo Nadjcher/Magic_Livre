@@ -356,7 +356,7 @@ describe("Idée libre avec maman en photo", () => {
     const d = dessins();
     expect(d.some((a) => String(a.corps.prompt).includes("Character model sheet of Sarah"))).toBe(true);
     // La règle de dessin laisse voir le visage d'un proche qui a sa fiche.
-    expect(d.some((a) => String(a.corps.prompt).includes("A family member WITH a reference sheet"))).toBe(true);
+    expect(d.some((a) => String(a.corps.prompt).includes("a character WITH a reference sheet (mother, father, sister, grandparent…) is drawn fully, face visible"))).toBe(true);
   });
 });
 

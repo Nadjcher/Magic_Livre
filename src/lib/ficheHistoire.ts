@@ -100,7 +100,7 @@ const PELUCHE = /\b(plush|teddy|cuddly toy|stuffed)\b/i;
  */
 export function cadrerScenes(story: Story): Story {
   const cast = story.cast ?? [];
-  const peluches = cast.some((c) => PELUCHE.test(c.visuel));
+  const peluches = cast.filter((c) => PELUCHE.test(c.visuel)).map((c) => c.nom);
   const pages = story.pages.map((p) => {
     const presents = p.presents ?? [];
     const nommes = presents.filter((n) => nomDans(n, p.scene_illustration));
@@ -108,7 +108,8 @@ export function cadrerScenes(story: Story): Story {
     const visibles = ["the hero (once)", ...gardes].join(", ");
     const regle =
       `ONLY these characters are visible: ${visibles}. No other people, animals or creatures, no crowd, no background figures.` +
-      (peluches ? " At most ONE plush toy in the picture." : "");
+      // Seulement si le doudou est sur cette image : le nommer ailleurs l'inviterait à apparaître.
+      (peluches.some((n) => presents.includes(n) || nomDans(n, p.scene_illustration)) ? " At most ONE plush toy in the picture." : "");
     const scene = `${p.scene_illustration.trim().replace(/[.\s]+$/, "")}. ${regle}`;
     return { ...p, presents: p.presents ? gardes : p.presents, scene_illustration: scene };
   });

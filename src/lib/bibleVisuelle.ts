@@ -35,12 +35,12 @@ export interface FicheStyle {
 export const FICHES_STYLE: Record<string, FicheStyle> = {
   maison: {
     technique: "a children's picture-book page hand-painted in watercolor and gouache, soft textures, visible paper grain, shapes modelled by color and light",
-    palette: "deep night blue, moss green, warm brown, warm golden light; white reserved for what the child draws",
+    palette: "moss green, warm brown, warm golden light, the light of the scene's time of day (bright daylight, golden evening or moonlit blue at night); white reserved for what the child draws",
     interdits: "ink outlines, 3D, anime, photographic rendering, flat cartoon shading",
   },
   anim3d: {
     technique: "a single frame from a premium modern 3D animated family film: volumetric characters AND sets, soft plush and polished materials, subsurface skin shading, soft key light with gentle rim light",
-    palette: "deep night blue, warm wood and moss tones, warm golden light, one accent color tied to the child",
+    palette: "warm wood and moss tones, the light of the scene's time of day (bright daylight, golden evening or moonlit blue at night), one accent color tied to the child",
     interdits: "any 2D drawn, sketched or pencil background, mixed media, photo-realism",
     yeux: "expressive eyes in proportion (never huge exaggerated eyes)",
   },
@@ -110,9 +110,8 @@ export function consigneStylePour(style: string | undefined): string {
     `STYLE (fixed): ${f.technique}. Palette: ${f.palette}. Never in this style: ${f.interdits}. ` +
     "ONE consistent rendering for the whole image (characters and scenery in the same technique). " +
     "Full-bleed scenery to every edge, square format, no empty area. " +
-    "LIGHT: a single main light source, the one named in the scene; it lights the child's face first; small distant lights are allowed only if " +
-    "they do not light the characters; the edges of the image are a little darker than the center. Night scenes stay LUMINOUS (moonlit blue, " +
-    "never black): faces and hair bright and clearly readable, no large pure-black areas, so the page prints well."
+    "LIGHT: the light of the scene, lighting the child's face first. Bright and readable: faces and hair clearly lit, " +
+    "night scenes in luminous moonlit blue (never black), no large dark areas, so the page prints well."
   );
 }
 
@@ -120,7 +119,8 @@ export function consigneStylePour(style: string | undefined): string {
 export function consigneHeros(nom: string | undefined, traits: string | undefined, style?: string): string {
   const yeux = FICHES_STYLE[style ?? ""]?.yeux ?? "natural-sized almond-shaped eyes (never big round cartoon eyes)";
   return (
-    `HERO${nom ? ` (${nom})` : ""}: drawn from the approved portrait (reference image), never from a photo. ` +
+    `HERO${nom ? ` (${nom})` : ""}: when a real photo of the child is given, the face comes from it (the same real child, drawn in this style, never photographic); ` +
+    "the outfit and the drawing style come from the approved portrait and the character sheet. " +
     (traits ? `Exact traits: ${traits}. The hair keeps EXACTLY this color and cut on every page, whatever the light (never darker at night). ` : "") +
     `${yeux}; soft smile with the mouth barely open unless the scene asks for laughter; ` +
     "proportions of a child of that age (the head is a quarter to a fifth of the body)."
@@ -128,29 +128,48 @@ export function consigneHeros(nom: string | undefined, traits: string | undefine
 }
 
 /**
- * Règles de personnages valables pour TOUTES les histoires. Ce qui est propre
- * à une histoire (Poucet, le géant, le crayon blanc…) est dans sa fiche
- * (histoiresMaitresses.ts, champ `reglesImage`), jamais ici.
+ * Règles de personnages valables pour TOUTES les histoires, envoyées seulement
+ * pour ce qui est sur l'image : nommer au dessinateur un doudou ou un parent
+ * absent l'invite à le dessiner. Ce qui est propre à une histoire (Poucet, le
+ * géant, le crayon blanc…) est dans sa fiche (`reglesImage`), jamais ici.
  */
-export const PERSONNAGES_FIXES =
-  "FIXED CHARACTERS: a secondary character never looks like the hero. " +
-  "The child's cuddly toy: exactly the plush described in the character sheet (its species, colour and shape clearly readable: ears, muzzle, paws), " +
-  "soft and cute, never a shapeless blob, no seams or patches, held in the child's arms, never alive. " +
-  "Characters described as tiny in the character sheet keep their tiny size on EVERY page: never as big as the hero, never seated on full-size chairs. " +
-  "NEVER MIX TWO CHARACTERS: each one keeps its own head, face and body from its reference sheet; a human character never has animal ears or an animal head, " +
-  "the cuddly toy never wears clothes and never stands like a person; the cuddly toy appears ONCE in the picture (never two copies). " +
-  "The parent: an adult, clearly bigger than the child and never dressed like the child; a parent WITHOUT a reference sheet is only a hand, a silhouette from behind or a profile in shadow, never a detailed face. " +
-  "A family member WITH a reference sheet (mother, father, sister, grandparent…) is drawn fully, face visible, exactly like the sheet.";
+export function personnagesFixes(o: { scene: string; fiche?: string; autres: string[] }): string {
+  const scene = o.scene;
+  const tout = `${scene} ${o.autres.join(" ")}`;
+  const doudou = /\b(plush|cuddly|teddy|doudou)\b/i.test(scene);
+  const famille = /\b(parent|mother|father|mum|mom|dad|papa|maman|mamie|papi|grand(ma|pa|mother|father|parent)|sister|brother|aunt|uncle)\b/i.test(tout);
+  const petits = o.autres.length > 0 && /\btiny\b|figurine|teacup|egg cup/i.test(o.fiche ?? "");
+  const regles: string[] = [];
+  if (o.autres.length) {
+    regles.push(
+      "a secondary character never looks like the hero; NEVER MIX TWO CHARACTERS: each one keeps its own head, face and body from its reference sheet; " +
+        "a human character never has animal ears or an animal head; a character WITH a reference sheet (mother, father, sister, grandparent…) is drawn fully, face visible, exactly like the sheet.",
+    );
+  }
+  if (doudou) {
+    regles.push(
+      "The child's cuddly toy: exactly the plush of the character sheet (species, colour and shape clearly readable), soft and cute, no seams or patches, " +
+        "held by the child or placed next to them; a toy, never alive, never wearing clothes, never standing like a person; ONE single cuddly toy in the picture.",
+    );
+  }
+  if (petits) regles.push("Characters described as tiny in the character sheet keep that tiny size: never as big as the hero, never on full-size chairs.");
+  if (famille) {
+    regles.push(
+      "The parent: an adult, clearly bigger than the child and never dressed like the child; a parent WITHOUT a reference sheet is only a hand, a silhouette from behind " +
+        "or a profile in shadow, never a detailed face.",
+    );
+  }
+  return regles.length ? `CHARACTERS: ${regles.join(" ")}` : "";
+}
 
-/** Interdits. */
+/** Interdits : seulement l'essentiel (nommer une chose au dessinateur la suggère). */
 export const INTERDITS_IMAGE =
-  "FORBIDDEN: letters, numbers or signs on objects, books or walls; hands with more or fewer than five fingers, extra limbs, distorted faces; " +
-  "a secondary character resembling the hero; a living or scary cuddly toy; any known character, brand, existing superhero costume or detail from a film; " +
-  "anything frightening (a monster in close-up, blood, a child alone in danger). The title is never drawn: no text at all.";
+  "FORBIDDEN: no text at all, no letters or numbers anywhere in the picture (the title is added by the website); hands with more or fewer than five fingers; " +
+  "anything frightening.";
 
 /** Zone de texte et couverture. */
 export const ZONE_TEXTE =
-  "QUIET AREA: keep about a quarter of the picture simple and quiet (open night sky, soft shadow or plain ground), painted with the same texture and colors as the rest of the scene, so text can be read over it.";
+  "QUIET AREA: keep about a quarter of the picture simple and quiet (open sky, soft shadow or plain ground), painted with the same texture and colors as the rest of the scene, so text can be read over it.";
 
 export const CONSIGNE_COUVERTURE =
   "COVER: a medium shot, the hero in three-quarter view facing the viewer, the top third calm (sky or soft shadow) for the title, which the website adds. " +

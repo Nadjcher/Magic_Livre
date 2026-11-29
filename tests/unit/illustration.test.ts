@@ -39,7 +39,13 @@ describe("construction du prompt d'illustration", () => {
     });
     expect(p).toContain("Lila");
     expect(p).toContain("renarde orange");
-    expect(p).toContain("NEVER MIX TWO CHARACTERS");
+    // Seule à l'image : aucune règle sur les autres personnages, le doudou ou les parents (les nommer les ferait apparaître).
+    expect(p).not.toContain("NEVER MIX TWO CHARACTERS");
+    expect(p).not.toMatch(/cuddly toy|The parent/);
+    // Avec un autre personnage, la règle revient ; avec le doudou, celle du doudou.
+    const avec = buildIllustrationPrompt({ style: "feerique", scene: "Lila hugs Pompon the plush rabbit next to Bubu", heroName: "Lila", castRefs: [{ name: "Bubu" }] });
+    expect(avec).toContain("NEVER MIX TWO CHARACTERS");
+    expect(avec).toContain("ONE single cuddly toy");
   });
 
   it("propose le catalogue de styles attendu", () => {
