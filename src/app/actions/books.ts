@@ -274,8 +274,9 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
 
   // Édition choisie : premium = illustrations haut de gamme + prix supérieur.
   // (L'édition premium n'est plus proposée tant que son coût n'est pas mesuré : VENTE_EXTRAS.)
-  const premium =
-    abonnement.premium || (VENTE_EXTRAS && (formData.get("premium") === "on" || formData.get("premium") === "true"));
+  // Tant que l'édition premium n'est pas vendue, aucun livre ne passe en premium, abonnement Club+ compris
+  // (sinon chaque essai coûte presque deux fois plus cher en dessins).
+  const premium = VENTE_EXTRAS && (abonnement.premium || formData.get("premium") === "on" || formData.get("premium") === "true");
 
   // Un seul livre gratuit par compte, tant qu'il n'est pas acheté.
   // (Un membre du Club y est soumis aussi pour un livre sur mesure, qui n'est pas compris dans son abonnement.)
