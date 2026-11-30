@@ -186,12 +186,11 @@ export default function CreateBookForm({
     ...groupe.styles.filter((k) => k !== STYLE_DEFAUT && stylesPourAge(age).includes(k)),
     ...stylesPourAge(age).filter((k) => k !== STYLE_DEFAUT && !groupe.styles.includes(k)),
   ];
-  const stylePropose = !styleChoisi && styleBibliotheque && !histoirePrete ? styleBibliotheque : style;
-  const styleAffiche: IllustrationStyle =
-    stylesAge.includes(stylePropose) && styleOuvert(stylePropose) ? stylePropose : stylesAge.find(styleOuvert) ?? STYLE_DEFAUT;
+  // Aucun style choisi d'office : le parent choisit lui-même (rien n'est coché tant qu'il n'a pas touché un style).
+  const styleAffiche: IllustrationStyle | null = styleChoisi && stylesAge.includes(style) && styleOuvert(style) ? style : null;
   // Ordre fixe : la vignette touchée ne change pas de place (sinon on croit que le clic n'a pas pris).
   const quatreStyles = stylesAge.filter(styleOuvert).slice(0, 4);
-  const stylesVisibles = voirStyles ? stylesAge : quatreStyles.includes(styleAffiche) ? quatreStyles : [...quatreStyles.slice(0, 3), styleAffiche];
+  const stylesVisibles = voirStyles || !styleAffiche || quatreStyles.includes(styleAffiche) ? (voirStyles ? stylesAge : quatreStyles) : [...quatreStyles.slice(0, 3), styleAffiche];
 
   const [erreur, setErreur] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -214,7 +213,7 @@ export default function CreateBookForm({
     demarrerHeros(async () => {
       const fd = new FormData();
       fd.set("photo", photo);
-      fd.set("style", String(formData.get("style") ?? styleAffiche));
+      fd.set("style", String(formData.get("style") || styleAffiche || ""));
       fd.set("childId", childId);
       if (precedent) {
         fd.set("herosId", precedent);
@@ -234,7 +233,6 @@ export default function CreateBookForm({
   function choisirTheme(id: string) {
     setThemeId(id);
     const t = findThemeById(id);
-    if (t && aMaitresse(t.id)) setStyle(STYLE_DEFAUT);
   }
 
   // Ce qui manque pour passer à l'étape suivante (null = tout va bien).
@@ -701,7 +699,6 @@ export default function CreateBookForm({
                     aria-checked={actif}
                     onClick={() => {
                       setFormatId(f.id);
-                      if (f.styleConseille && stylesPourAge(age).includes(f.styleConseille)) setStyle(f.styleConseille);
                       setVoirFormats(false);
                     }}
                     className={`${tuile(actif)} flex items-start gap-3 p-3`}
@@ -725,16 +722,17 @@ export default function CreateBookForm({
           <div>
             <h2 className="font-serif text-2xl">Le style des dessins</h2>
             <p className="mt-1 text-sm text-magique-texteClair">
-              {histoirePrete
+              {!styleAffiche
+                ? `Touchez le style que vous voulez pour ce livre. Seuls les styles adaptés à ${age} ans sont proposés.` +
+                  (styleBibliotheque ? ` Ses autres livres sont en « ${ILLUSTRATION_STYLES[styleBibliotheque].label} ».` : "")
+                : histoirePrete
                 ? styleAffiche === STYLE_DEFAUT
-                  ? "En 3D, les images de cette histoire partent de nos dessins déjà vérifiés : c'est le choix le plus sûr. Vous pouvez choisir un autre style."
+                  ? "En 3D, les images de cette histoire partent de nos dessins déjà vérifiés : c'est le choix le plus sûr."
                   : "Dans ce style, les images de cette histoire sont dessinées spécialement pour ce livre, puis vérifiées une à une."
-                : styleBibliotheque && styleAffiche === styleBibliotheque
-                ? `Le style de la bibliothèque de ${prenom} est déjà choisi, pour que ses livres se ressemblent. Vous pouvez en changer.`
-                : `Le style conseillé est déjà choisi. Seuls les styles adaptés à ${age} ans sont proposés.`}
+                : `Style choisi : ${ILLUSTRATION_STYLES[styleAffiche].label}. Son portrait sera dessiné dans ce style.`}
             </p>
           </div>
-          <input type="hidden" name="style" value={styleAffiche} />
+          <input type="hidden" name="style" value={styleAffiche ?? ""} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Styles d'illustration">
             {stylesVisibles.map((s) => {
               const actif = styleAffiche === s;
@@ -752,6 +750,9 @@ export default function CreateBookForm({
                   }}
                   className={`${tuile(actif)} relative overflow-hidden ${bientot ? "cursor-not-allowed opacity-50" : ""}`}
                 >
+                  {s === styleBibliotheque && !bientot && (
+                    <span className="absolute left-2 top-2 rounded-full bg-nuit/85 px-2 py-0.5 text-xs font-semibold text-white">Ses autres livres</span>
+                  )}
                   {bientot && (
                     <span className="absolute right-2 top-2 rounded-full bg-nuit/85 px-2 py-0.5 text-xs font-semibold text-white">Bientôt</span>
                   )}
@@ -933,6 +934,7 @@ export default function CreateBookForm({
 
       {erreur && <Notice kind="erreur">{erreur}</Notice>}
       {bloque && etape < 2 && <p className="text-sm text-or-clair" role="status">{bloque}</p>}
+      {etape === 2 && !styleAffiche && <p className="text-sm text-or-clair" role="status">Choisissez le style des dessins (en haut de cette étape).</p>}
 
       {/* Navigation : collée en bas de l'écran sur mobile */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-nuit/95 px-4 py-3 backdrop-blur sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
@@ -955,7 +957,7 @@ export default function CreateBookForm({
               Continuer
             </button>
           ) : (
-            <button type="submit" className="btn-primaire flex-1 text-lg" disabled={pending || classiqueVerrouille || (mode === "theme" && !themeOuvert(themeId, age))}>
+            <button type="submit" className="btn-primaire flex-1 text-lg" disabled={pending || !styleAffiche || classiqueVerrouille || (mode === "theme" && !themeOuvert(themeId, age))}>
               {pending ? "Création en cours…" : prenom ? `Créer le livre de ${prenom}` : "Créer le livre"}
             </button>
           )}
