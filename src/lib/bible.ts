@@ -44,13 +44,16 @@ Les clichés interdits :
 
 /** Règles de longueur par âge (bible). */
 export function reglesAge(age: number): string {
-  if (age <= 3) return "1 à 3 ans : 80 à 150 mots pour TOUTE l'histoire, phrases de 4 à 8 mots ; rimes, répétitions, onomatopées ; aucun danger.";
-  if (age <= 7) return "4 à 7 ans : 40 à 60 mots par page, jamais plus de 60 (soit 400 à 600 mots pour toute l'histoire), phrases de 8 à 12 mots ; ritournelle, dialogues, une petite peur résolue.";
-  return "8 à 12 ans : 80 à 140 mots par page, jamais plus de 140 (soit 900 à 1 400 mots pour TOUTE l'histoire, toutes pages confondues), longueurs de phrases variées ; humour, vrai enjeu, fin de chapitre ouverte.";
+  // Livres de 20 à 22 pages : la longueur se règle PAR PAGE (le total suit le nombre de pages).
+  if (age <= 3) return "1 à 3 ans : une phrase de 4 à 8 mots par page (soit 100 à 200 mots pour toute l'histoire) ; rimes, répétitions, onomatopées ; aucun danger.";
+  if (age <= 7) return "4 à 7 ans : 40 à 60 mots par page, jamais plus de 60 (soit 800 à 1 300 mots pour toute l'histoire), phrases de 8 à 12 mots ; ritournelle, dialogues, une petite peur résolue.";
+  return "8 à 12 ans : 80 à 140 mots par page, jamais plus de 140 (soit 1 600 à 3 000 mots pour TOUTE l'histoire), longueurs de phrases variées ; humour, vrai enjeu, fin de chapitre ouverte.";
 }
 
 /** Le plan d'histoire en neuf cases (rempli par l'autrice avant d'écrire). */
-export const PLAN = `LE PLAN D'HISTOIRE (neuf cases, à remplir AVANT d'écrire une seule phrase) :
+export const PLAN = `LE FOND (à décider AVANT tout le reste) : l'histoire a un MESSAGE (une valeur que l'enfant comprend : le courage, le partage, la confiance en soi, la patience, l'amitié…) et une ÉMOTION qui change (le héros commence inquiet, jaloux, timide… et finit fier, apaisé, confiant). Le message se voit dans les actes du héros, jamais dans une morale écrite ; à la dernière page, le parent comme l'enfant sentent ce qui a changé.
+
+LE PLAN D'HISTOIRE (neuf cases, à remplir AVANT d'écrire une seule phrase ; le livre fait au moins 20 pages : chaque case s'étend sur 2 ou 3 pages, avec des moments à vivre, pas des résumés) :
 1. Le moment ordinaire : le lieu, le moment (souvent le soir), l'objet de l'enfant.
 2. Le petit problème : une gêne concrète, à hauteur d'enfant.
 3. L'appel : la petite lumière qui guide apparaît.
@@ -60,7 +63,7 @@ export const PLAN = `LE PLAN D'HISTOIRE (neuf cases, à remplir AVANT d'écrire 
 7. Troisième essai : l'idée vient de l'enfant et utilise son objet.
 8. La résolution : ce qui a changé, montré par un geste.
 9. Le retour au lit (ou au calme) : la dernière phrase douce, et l'accroche de l'épisode suivant.
-Trois champs accompagnent le plan : la ritournelle (une phrase de moins de dix mots, reprise MOT POUR MOT trois fois dans le texte), l'émotion de départ et l'émotion d'arrivée.`;
+Quatre champs accompagnent le plan : le message (la valeur, en quelques mots), la ritournelle (une phrase de moins de dix mots, reprise MOT POUR MOT trois fois dans le texte), l'émotion de départ et l'émotion d'arrivée.`;
 
 /** La grille de relecture (donnée à l'IA relectrice). */
 export const GRILLE = `LA GRILLE DE RELECTURE
@@ -73,9 +76,10 @@ Chaque critère est noté de 1 à 5, avec une justification d'une phrase qui cit
 6. feerique — La magie est-elle petite, précise, dans le lexique de la bible ? Échec : adjectifs vagues, mots limités répétés.
 7. age — Longueur, phrases et vocabulaire respectent-ils la tranche d'âge ? Échec : trop long, mots abstraits, enjeu inadapté.
 8. fin — Est-elle douce, sans morale, avec l'accroche pour une série ? Échec : morale écrite, fin brusque, pas de retour au calme.
+9. fond — L'histoire a-t-elle un message clair (une valeur) et un vrai changement d'émotion du héros, montrés par ses actes au fil des pages ? Échec : une suite d'aventures sans enjeu ni changement, des pages qui résument au lieu de faire vivre, ou une morale écrite.
 Pour les 1 à 3 ans et les comptines, DEUX critères de plus :
-9. rimes — Les rimes sont-elles justes et le rythme régulier ? Échec : rimes approximatives (« chuchote-t-il / fragile »), vers boiteux.
-10. chute_comprise — Un enfant de cet âge comprend-il la chute sans explication ? Échec : il faut l'expliquer à l'enfant pour qu'il comprenne pourquoi le problème disparaît.
+10. rimes — Les rimes sont-elles justes et le rythme régulier ? Échec : rimes approximatives (« chuchote-t-il / fragile »), vers boiteux.
+11. chute_comprise — Un enfant de cet âge comprend-il la chute sans explication ? Échec : il faut l'expliquer à l'enfant pour qu'il comprenne pourquoi le problème disparaît.
 Sévérité : 5 = rien à redire ; 4 = un défaut mineur ; 3 = un défaut net ; 2 ou 1 = raté. Utilise toute l'échelle : ne mets pas 5 par habitude.
 Chaque note DOIT être justifiée par une phrase qui cite le passage concerné ; une note sans justification est invalide. Une note inférieure à 5 entraîne au moins une correction.
 

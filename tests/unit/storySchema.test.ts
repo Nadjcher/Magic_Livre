@@ -22,8 +22,10 @@ describe("validation JSON de l'histoire", () => {
     expect(storySchema.safeParse(histoireValide(4)).success).toBe(true);
   });
 
-  it("refuse plus de 13 pages", () => {
-    expect(storySchema.safeParse(histoireValide(14)).success).toBe(false);
+  it("accepte 20 à 22 pages (livres longs) et refuse plus de 24 pages", () => {
+    expect(storySchema.safeParse(histoireValide(20)).success).toBe(true);
+    expect(storySchema.safeParse(histoireValide(22)).success).toBe(true);
+    expect(storySchema.safeParse(histoireValide(25)).success).toBe(false);
   });
 
   it("parse du JSON brut valide", () => {

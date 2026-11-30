@@ -187,7 +187,7 @@ HORS SUJET (motif éliminatoire) : on te donne LA DEMANDE DU PARENT (un thème, 
 Les longueurs (mots par page, mots en tout) sont comptées par le code et te sont données : utilise ces chiffres, ne recompte pas.
 
 Réponds uniquement en JSON :
-{"eliminatoire": null, "notes": {"voix_haute": 0, "ritournelle": 0, "structure": 0, "enfant_agit": 0, "personnalisation": 0, "feerique": 0, "age": 0, "fin": 0}, "justifications": {"voix_haute": "phrase qui cite le passage", "ritournelle": "…", "structure": "…", "enfant_agit": "…", "personnalisation": "…", "feerique": "…", "age": "…", "fin": "…"}, "total": 0, "verdict": "accepte | reecrire", "corrections": [{"page": 3, "probleme": "…", "piste": "direction, jamais une phrase toute faite"}]}
+{"eliminatoire": null, "notes": {"voix_haute": 0, "ritournelle": 0, "structure": 0, "enfant_agit": 0, "personnalisation": 0, "feerique": 0, "age": 0, "fin": 0, "fond": 0}, "justifications": {"voix_haute": "phrase qui cite le passage", "ritournelle": "…", "structure": "…", "enfant_agit": "…", "personnalisation": "…", "feerique": "…", "age": "…", "fin": "…", "fond": "…"}, "total": 0, "verdict": "accepte | reecrire", "corrections": [{"page": 3, "probleme": "…", "piste": "direction, jamais une phrase toute faite"}]}
 (Pour les 1 à 3 ans et les comptines, ajoute "rimes" et "chute_comprise" dans "notes" ET dans "justifications".)
 ("eliminatoire" : null, ou le motif éliminatoire constaté, en une phrase.)`;
 
@@ -263,7 +263,8 @@ async function relireEtAmeliorer(
     const elim = v.eliminatoire && String(v.eliminatoire).toLowerCase() !== "null" ? String(v.eliminatoire) : null;
     // Une note sans justification ne compte pas comme un « 5 » gratuit : elle bloque l'acceptation.
     const sansJustif = Object.keys(v.notes ?? {}).filter((k) => !(v.justifications?.[k] ?? "").trim());
-    const petitsManquants = petits && !(v.notes && "rimes" in v.notes && "chute_comprise" in v.notes);
+    // Le fond (message et émotion) est noté pour toutes les histoires ; sans cette note, la relecture est incomplète.
+    const petitsManquants = (petits && !(v.notes && "rimes" in v.notes && "chute_comprise" in v.notes)) || !(v.notes && "fond" in v.notes);
     const accepte =
       !elim && max > 0 && total >= SEUIL_ACCEPTATION * max && Math.min(...notes) >= 3 && sansJustif.length === 0 && !petitsManquants;
     const problemes = [

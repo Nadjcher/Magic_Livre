@@ -35,7 +35,8 @@ import {
 } from "./pdf";
 
 const MM = 72 / 25.4;
-export const PAGES_INTERIEURES = 30;
+/** Pages intérieures du livre imprimé : jusqu'à 22 pages d'histoire, chacune face à son image (4 + 2 × 22 + « Fin » = 49 → 50). */
+export const PAGES_INTERIEURES = 50;
 
 /**
  * Format du livre, lu dans la référence du produit Gelato (« _pf_210x280-mm », « _hor ») :
@@ -64,6 +65,8 @@ const COUV_L = (2 * (20 + CARTON + 8) + 6) * MM;
 const COUV_H = (FMT.hauteur + 6 + 40) * MM;
 const RABAT = 20 * MM;
 const DOS_X = (20 + CARTON + 8) * MM; // début du dos
+// À VÉRIFIER AUPRÈS DE GELATO avant la première impression : 6 mm valait pour 30 pages intérieures ; le livre en a
+// désormais 50 (histoires de 20 à 22 pages), le dos sera plus épais (Gelato donne les dimensions exactes par nombre de pages).
 const DOS_L = 6 * MM;
 const FACE_X = DOS_X + DOS_L; // début de la 1re de couverture (avec charnière)
 

@@ -95,9 +95,9 @@ const IDEES: { max: number; idees: string[] }[] = [
 
 const ETAPES = ["Le héros", "L'histoire", "Les finitions"] as const;
 const LONGUEURS = [
-  { id: "courte", label: "Courte", detail: "8-9 pages" },
-  { id: "moyenne", label: "Moyenne", detail: "10-11 pages" },
-  { id: "longue", label: "Longue", detail: "11-12 pages" },
+  { id: "courte", label: "Courte", detail: "20 pages" },
+  { id: "moyenne", label: "Moyenne", detail: "21 pages" },
+  { id: "longue", label: "Longue", detail: "22 pages" },
 ] as const;
 
 /** Tuile sélectionnable (choix unique). */

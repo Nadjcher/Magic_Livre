@@ -12,9 +12,10 @@ import { BOOK_FORMAT_IDS } from "./bookFormats";
 
 /** Longueurs d'histoire proposées, avec le nombre de pages cible. */
 export const LONGUEURS = {
-  courte: { label: "Courte", minPages: 8, maxPages: 9 },
-  moyenne: { label: "Moyenne", minPages: 10, maxPages: 11 },
-  longue: { label: "Longue", minPages: 11, maxPages: 12 },
+  // Décision du 30 nov. 2026 : 20 pages au moins, pour tous les âges (le livre imprimé les met face à leurs images).
+  courte: { label: "Courte", minPages: 20, maxPages: 20 },
+  moyenne: { label: "Moyenne", minPages: 21, maxPages: 21 },
+  longue: { label: "Longue", minPages: 22, maxPages: 22 },
 } as const;
 
 export type LongueurKey = keyof typeof LONGUEURS;

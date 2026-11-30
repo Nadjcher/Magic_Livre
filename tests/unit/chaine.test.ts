@@ -67,7 +67,7 @@ vi.mock("@/lib/jetonsFal", () => ({
       const systeme = String(corps.system_prompt ?? "");
       const prompt = String(corps.prompt ?? "");
       if (/éditeur jeunesse exigeant pour Encore une histoire/.test(systeme)) {
-        const notes = { voix_haute: 5, ritournelle: 5, structure: 5, enfant_agit: 5, personnalisation: 5, feerique: 5, age: 5, fin: 5 };
+        const notes = { voix_haute: 5, ritournelle: 5, structure: 5, enfant_agit: 5, personnalisation: 5, feerique: 5, age: 5, fin: 5, fond: 5 };
         return json({ output: JSON.stringify({ eliminatoire: null, notes, justifications: Object.fromEntries(Object.keys(notes).map((k) => [k, "« cité » : bien."])), total: 40, verdict: "accepte", corrections: [] }) });
       }
       if (/INTERDIT de le livrer/.test(systeme)) return json({ output: JSON.stringify({ eliminatoire: monde.horsSujet ? "hors sujet : l'histoire raconte le Petit Poucet, pas Jack." : null }) });

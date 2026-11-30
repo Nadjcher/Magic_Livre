@@ -35,7 +35,7 @@ export const BOOK_FORMATS: BookFormat[] = [
     ageMin: 1,
     ageMax: 3,
     description: "Une image, un mot, une petite phrase. Pour pointer du doigt et nommer.",
-    pages: { min: 8, max: 8 },
+    pages: { min: 20, max: 22 },
     brief:
       "FORMAT IMAGIER : chaque page présente UN objet, animal ou geste du quotidien que l'enfant croise " +
       "dans sa journée (avec un fil très léger : la journée de l'enfant, du réveil au dodo). Texte : 1 phrase " +
@@ -52,7 +52,7 @@ export const BOOK_FORMATS: BookFormat[] = [
     ageMin: 1,
     ageMax: 4,
     description: "Des vers qui riment et un refrain à chanter ensemble.",
-    pages: { min: 8, max: 8 },
+    pages: { min: 20, max: 22 },
     brief:
       "FORMAT COMPTINE : tout le texte est en VERS courts qui RIMENT (2 à 4 vers par page, rimes riches et " +
       "naturelles, rythme régulier facile à scander). Un refrain de 2 vers revient 3 fois (début, milieu, fin). " +
@@ -123,7 +123,7 @@ export const BOOK_FORMATS: BookFormat[] = [
     ageMin: 8,
     ageMax: 12,
     description: "Pour les lecteurs autonomes : des chapitres, plus de texte, plus d'aventure.",
-    pages: { min: 10, max: 12 },
+    pages: { min: 20, max: 22 },
     brief:
       "FORMAT MINI-ROMAN : chaque page est un court CHAPITRE qui commence par son titre entre guillemets " +
       "(« Chapitre 1 — La lettre bleue »), 6 à 9 phrases riches, dialogues, un suspense léger en fin de " +
