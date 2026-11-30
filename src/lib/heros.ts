@@ -11,7 +11,7 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { env } from "./env";
-import { requestPortrait, faceIdentityEnabled } from "./faceIdentity";
+import { faceIdentityEnabled } from "./faceIdentity";
 import { generateIllustration, storeImage } from "./illustration";
 import { ILLUSTRATION_STYLES, type IllustrationStyle } from "./style_config";
 import { noterDepense, PRIX_ESTIMES } from "./budget";
@@ -93,6 +93,43 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; t
   }
 }
 
+/**
+ * Transforme la photo de l'enfant en portrait dessiné dans le style du livre (FLUX.1 Kontext [pro], usage
+ * commercial, environ 0,04 $ l'image). La photo est envoyée le temps du calcul, jamais conservée.
+ */
+async function transformerPhoto(photo: Ref, style: IllustrationStyle, seed: number): Promise<Ref | { erreur: string }> {
+  const rendu = STYLE_COURT[style] ?? ILLUSTRATION_STYLES[style].prompt.split(",")[0];
+  try {
+    const r = await falFetch(
+      "https://fal.run/fal-ai/flux-pro/kontext",
+      {
+        method: "POST",
+        headers: { Authorization: `Key ${env.falApiKey()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt:
+            `Transform this photo into a ${rendu} character portrait, head and shoulders. Keep exactly the same child: same face shape, ` +
+            "eyes, eyebrows, nose, mouth, ears, hair, skin tone, freckles or marks and expression, same clothes. " +
+            "Only the rendering changes; the background becomes a soft, blurred, cosy children's book setting with warm light. No text.",
+          image_url: `data:${photo.mime};base64,${photo.base64}`,
+          seed,
+          aspect_ratio: "1:1",
+          output_format: "jpeg",
+        }),
+      },
+      120_000,
+    );
+    const j = (await r.json().catch(() => ({}))) as { images?: { url?: string }[]; has_nsfw_concepts?: boolean[]; detail?: unknown };
+    if (!r.ok) return { erreur: `HTTP ${r.status} ${JSON.stringify(j.detail ?? j).slice(0, 200)}` };
+    await noterDepense(0.04);
+    if (j.has_nsfw_concepts?.[0]) return { erreur: "portrait écarté par le filtre de sécurité de fal" };
+    const d = await fetchAsDataUrl(j.images?.[0]?.url, { maxPx: 1024, quality: 90 });
+    const m = d ? /^data:([^;]+);base64,(.+)$/.exec(d) : null;
+    return m ? { mime: m[1]!, base64: m[2]! } : { erreur: "pas d'image renvoyée" };
+  } catch (e) {
+    return { erreur: `réseau/délai : ${String(e).slice(0, 120)}` };
+  }
+}
+
 /** Le style en quelques mots, pour le modèle de ressemblance (une longue description le dilue). */
 const STYLE_COURT: Partial<Record<IllustrationStyle, string>> = {
   anim3d: "3D animated film style",
@@ -114,27 +151,17 @@ export async function dessinerPortrait(
 ): Promise<{ portraits: { imageUrl: string; ref: Ref }[] } | { erreur: string; detail?: string }> {
   const n = Math.max(1, Math.min(3, nombre));
   const base = Date.now() % 1_000_000;
-  // 1. Modèle de ressemblance (PuLID) allumé : ses portraits SONT les portraits proposés. Il garde la forme du
-  //    visage ; les repasser dans le dessinateur du livre les ramenait à un visage « standard ».
+  // 1. Ressemblance allumée (FACE_PROVIDER=fal) : la PHOTO ELLE-MÊME est transformée en dessin (même visage, même
+  //    pose, seul le rendu change), comme le font les concurrents. Bien plus fidèle et stable que de dessiner un
+  //    nouvel enfant d'après la photo (essais du 30 nov. 2026 : trois fois le même enfant, ressemblant).
   if (faceIdentityEnabled()) {
-    const essais = await Promise.all(
-      Array.from({ length: n }, (_, k) =>
-        requestPortrait({
-          referenceImageUrl: `data:${photo.mime};base64,${photo.base64}`,
-          stylePrompt: ILLUSTRATION_STYLES[style].prompt,
-          // Courte, sur le modèle de l'essai réussi sur Hugging Face : qui, ses couleurs, l'expression, le style.
-          consigne:
-            `portrait of ${traitsEn || `a young child (${traits})`}, head and shoulders, calm face with a slight smile, ` +
-            `${STYLE_COURT[style] ?? ILLUSTRATION_STYLES[style].prompt.split(",")[0]}, soft warm light, cosy background`,
-          seed: base + k * 7919,
-        }),
-      ),
-    );
+    const essais = await Promise.all(Array.from({ length: n }, (_, k) => transformerPhoto(photo, style, base + k * 7919)));
     const portraits = await Promise.all(
-      essais.filter((p) => p.image).map(async (p, k) => ({ imageUrl: await storeImage(p.image!.base64, p.image!.mime, base + k * 7919), ref: p.image! })),
+      essais.filter((p): p is Ref => "base64" in p).map(async (p, k) => ({ imageUrl: await storeImage(p.base64, p.mime, base + k * 7919), ref: p })),
     );
     if (portraits.length) return { portraits };
-    console.error("[portrait] modèle de ressemblance indisponible, repli sur la photo :", essais[0]?.error ?? "");
+    const e = essais.find((p): p is { erreur: string } => "erreur" in p);
+    console.error("[portrait] transformation de la photo indisponible, repli :", e?.erreur ?? "");
   }
   // 2. Sinon (ou en panne) : le portrait dessiné d'après la photo, dans le style des pages du livre, en `n` versions.
   const essais = await Promise.all(

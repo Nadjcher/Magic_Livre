@@ -656,25 +656,24 @@ describe("Dessiner plusieurs fois, et choisir", () => {
   });
 });
 
-describe("Le modèle de ressemblance allumé (PuLID)", () => {
-  it("les trois portraits proposés viennent de lui, avec les traits en anglais, sans repasser par le dessinateur du livre", async () => {
+describe("La ressemblance allumée : la photo elle-même est transformée", () => {
+  it("les trois portraits viennent de la photo transformée (Kontext), dans le style du livre, sans redessiner un nouvel enfant", async () => {
     process.env.FACE_PROVIDER = "fal";
     try {
       const { dessinerPortrait } = await import("@/lib/heros");
-      const r = await dessinerPortrait(photo, "cheveux bruns", "anim3d", 3, "oval face, short messy dark brown hair, dark brown eyes, light olive skin");
+      const r = await dessinerPortrait(photo, "cheveux bruns", "anim3d", 3, "a young boy, short messy dark brown hair");
       if ("erreur" in r) throw new Error(r.erreur);
       expect(r.portraits).toHaveLength(3);
-      const pulid = monde.appels.filter((a) => a.url.includes("flux-pulid"));
-      expect(pulid).toHaveLength(3);
-      for (const a of pulid) {
-        expect(String(a.corps.prompt)).toContain("dark brown hair");
-        // Consigne courte (comme l'essai réussi sur Hugging Face) : le style tient en quelques mots.
-        expect(String(a.corps.prompt)).toContain("3D animated film style");
-        expect(String(a.corps.prompt).length).toBeLessThan(400);
-        expect(String(a.corps.reference_image_url)).toContain(photo.base64.slice(0, 40));
+      const kontext = monde.appels.filter((a) => a.url.includes("flux-pro/kontext"));
+      expect(kontext).toHaveLength(3);
+      for (const a of kontext) {
+        expect(String(a.corps.image_url)).toContain(photo.base64.slice(0, 40)); // la vraie photo, transformée
+        expect(String(a.corps.prompt)).toContain("Transform this photo into a 3D animated film style");
+        expect(String(a.corps.prompt)).toContain("Keep exactly the same child");
       }
-      expect(new Set(pulid.map((a) => a.corps.seed)).size).toBe(3);
-      expect(dessins().filter((a) => !a.url.includes("flux-pulid"))).toHaveLength(0);
+      expect(new Set(kontext.map((a) => a.corps.seed)).size).toBe(3);
+      // Ni PuLID ni le dessinateur des pages : un seul appel par portrait.
+      expect(monde.appels.filter((a) => !a.url.includes("flux-pro/kontext") && !a.url.includes("openrouter"))).toHaveLength(0);
     } finally {
       process.env.FACE_PROVIDER = "none";
     }
