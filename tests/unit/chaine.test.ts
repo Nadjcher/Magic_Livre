@@ -668,6 +668,9 @@ describe("Le modèle de ressemblance allumé (PuLID)", () => {
       expect(pulid).toHaveLength(3);
       for (const a of pulid) {
         expect(String(a.corps.prompt)).toContain("dark brown hair");
+        // Consigne courte (comme l'essai réussi sur Hugging Face) : le style tient en quelques mots.
+        expect(String(a.corps.prompt)).toContain("3D animated film style");
+        expect(String(a.corps.prompt).length).toBeLessThan(400);
         expect(String(a.corps.reference_image_url)).toContain(photo.base64.slice(0, 40));
       }
       expect(new Set(pulid.map((a) => a.corps.seed)).size).toBe(3);

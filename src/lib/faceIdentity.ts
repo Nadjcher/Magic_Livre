@@ -44,6 +44,8 @@ export async function requestPortrait(opts: {
   appearance?: string;
   /** Graine : plusieurs portraits différents d'une même photo. */
   seed?: number;
+  /** Consigne complète, courte (remplace la consigne par défaut) : une consigne longue dilue le style et rend un portrait « photo ». */
+  consigne?: string;
 }): Promise<PortraitResult> {
   const started = Date.now();
   if (!faceIdentityEnabled()) {
@@ -51,6 +53,7 @@ export async function requestPortrait(opts: {
   }
 
   const prompt =
+    opts.consigne ??
     "Head-and-shoulders portrait of a young child, looking at the viewer, calm face with a slight closed-mouth smile, " +
     "soft cosy background. Keep the child's real face faithfully (face shape, eyes, nose, mouth). " +
     (opts.appearance ? `${opts.appearance}. ` : "") +

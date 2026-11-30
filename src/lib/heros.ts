@@ -70,7 +70,7 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; t
         image_urls: [`data:${photo.mime};base64,${photo.base64}`],
         prompt:
           "Décris, pour un illustrateur, l'apparence visible du personnage de référence sur cette image, en français, sans jamais l'identifier ni le nommer. " +
-          'Réponds UNIQUEMENT en JSON : {"visage": "forme (rond, ovale, fin, allongé…)", "cheveux": "couleur exacte et coiffure", "yeux": "couleur, taille et forme (ex. petits, en amande, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude", "en": "the same description in ONE short English phrase for the illustrator: face shape, hair color, texture and cut, eye color, skin tone, distinctive signs, clothing"} ' +
+          'Réponds UNIQUEMENT en JSON : {"visage": "forme (rond, ovale, fin, allongé…)", "cheveux": "couleur exacte et coiffure", "yeux": "couleur, taille et forme (ex. petits, en amande, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude", "en": "the same description in ONE short English phrase for the illustrator, starting with a young boy, a young girl or a young child: face shape, hair color, texture and cut, eye color, skin tone, distinctive signs, clothing"} ' +
           '("lumiere" = "chaude" si la photo est prise au coucher du soleil, en lumière dorée ou avec un filtre qui change les couleurs).',
         max_tokens: 400,
         temperature: 0,
@@ -92,6 +92,12 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; t
     return { traits: "", traitsEn: "", lumiere: "ok" };
   }
 }
+
+/** Le style en quelques mots, pour le modèle de ressemblance (une longue description le dilue). */
+const STYLE_COURT: Partial<Record<IllustrationStyle, string>> = {
+  anim3d: "3D animated film style",
+  maison: "hand-painted watercolor and gouache children's book illustration",
+};
 
 /**
  * Dessine le portrait du héros dans le style du livre : visage fidèle (modèle
@@ -116,7 +122,10 @@ export async function dessinerPortrait(
         requestPortrait({
           referenceImageUrl: `data:${photo.mime};base64,${photo.base64}`,
           stylePrompt: ILLUSTRATION_STYLES[style].prompt,
-          appearance: [traitsEn, traits && `Parent's notes (French): ${traits}`].filter(Boolean).join(". "),
+          // Courte, sur le modèle de l'essai réussi sur Hugging Face : qui, ses couleurs, l'expression, le style.
+          consigne:
+            `portrait of ${traitsEn || `a young child (${traits})`}, head and shoulders, calm face with a slight smile, ` +
+            `${STYLE_COURT[style] ?? ILLUSTRATION_STYLES[style].prompt.split(",")[0]}, soft warm light, cosy background`,
           seed: base + k * 7919,
         }),
       ),

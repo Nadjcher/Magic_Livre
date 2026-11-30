@@ -59,9 +59,11 @@ export async function preparerHeros(formData: FormData): Promise<PortraitResulta
   // La photo est toujours lue (environ 0,001 $) : le modèle de ressemblance a besoin des traits en anglais.
   const lu = await traitsDepuisPhoto(photo);
   const lumiere = lu.lumiere;
+  // Traits corrigés par le parent : ils complètent la description lue sur la photo.
+  const corriges = traits && traits !== lu.traits ? traits : "";
   if (!traits) traits = lu.traits;
 
-  const r = await dessinerPortrait(photo, traits, style, 3, lu.traitsEn);
+  const r = await dessinerPortrait(photo, traits, style, 3, [lu.traitsEn, corriges].filter(Boolean).join("; "));
   if ("erreur" in r) {
     console.error("[portrait] échec :", r.erreur, r.detail ?? "");
     // Crédit de dessin épuisé : l'administrateur est prévenu tout de suite (une fois par heure).
