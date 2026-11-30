@@ -1,7 +1,7 @@
 /** TEMPORAIRE — examen du vérificateur d'images sur des images dont on connaît les défauts. Protégé par secret. À supprimer après l'essai. */
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { verifier } from "@/lib/controleIllustrations";
+import * as controle from "@/lib/controleIllustrations";
 import { grillePour } from "@/lib/bibleVisuelle";
 import { mapLimit } from "@/lib/parallele";
 import { depensesRecentes } from "@/lib/budget";
@@ -18,9 +18,9 @@ export async function POST(req: Request): Promise<Response> {
     return new NextResponse("Non.", { status: 404 });
   const { cas } = (await req.json()) as { cas: Cas[] };
   const avant = (await depensesRecentes())[0];
-  const resultats = await mapLimit(cas.slice(0, 8), 4, async (c) => {
-    const v = await verifier(c.heros, c.cast, c.page, c.scene, grillePour("anim3d"));
-    return { nom: c.nom, ok: v.ok, fix: v.fix, nonVerifiee: v.nonVerifiee ?? false };
+  const resultats = await mapLimit(cas.slice(0, 8), 1, async (c) => {
+    const v = await controle.verifier(c.heros, c.cast, c.page, c.scene, grillePour("anim3d"));
+    return { nom: c.nom, ok: v.ok, fix: v.fix, nonVerifiee: v.nonVerifiee ?? false, inventaire: controle.dernierInventaire };
   });
   return NextResponse.json({ resultats, avant, apres: (await depensesRecentes())[0] });
 }
