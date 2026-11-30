@@ -82,6 +82,8 @@ interface Inventaire {
   anatomy_defects?: string[];
   /** Yeux du héros et des personnages qui ne vont pas (louchent, tailles différentes, regard fixe et exorbité). */
   eye_problems?: string[];
+  /** Chaque nombre écrit dans la scène (« three piglets », « two owls ») et ce qui est réellement compté sur l'image. */
+  scene_counts?: { what?: string; stated?: number; seen?: number }[];
   contradictions_with_scene?: string[];
   unexpected_characters?: string[];
   letters_or_text?: boolean;
@@ -150,11 +152,12 @@ export async function verifier(
       '- "explicit_rule_violations": ONLY the rules the scene states explicitly with "never", "no", "not", "only" or "exactly" (e.g. "never a paved path", "Poucet is the only small character") that the picture clearly breaks, quoting the rule; [] if none. Do NOT list differences of pose, action, props or details. Descriptions of characters (in parentheses or after a name, e.g. "never alive") are not rules: a plush toy sitting, propped up or held is NOT alive. A picture INSIDE the picture (an open book, a drawing, a painting) is never checked against the scene rules.',
       '- "unexpected_characters": people or creatures that are neither listed above nor mentioned in the scene; [] if none.',
       '- "anatomy_defects": ONLY gross drawing accidents that a parent would notice at first glance: an extra or missing arm or leg, two heads, a melted or badly distorted face, eyes at clearly different heights, a body fused with another character or with an object. Name the character and the defect. Do NOT count fingers, do NOT report stylized cartoon proportions (big head, big eyes, small hands). [] if none; when in doubt, [].',
+      '- "scene_counts": for EVERY number written in the scene or in the character descriptions for characters, animals or important objects (e.g. "three piglets", "two owls", "three bowls", "five pebbles"), COUNT ONE BY ONE what you actually see in the page: [{"what": "piglets", "stated": 3, "seen": 4}]. Write numbers as digits. Ignore vague amounts ("a few", "some", "many"). [] if the scene states no number.',
       `- "eye_problems": look closely at the EYES of ${heros.nom} and of every character: report when the two eyes of one face do not match each other (looking in different directions, crossed, different sizes or shapes, at different heights), or when they look bulging, staring or wide-open in a vacant or startled way that the scene does not ask for. Big round cartoon eyes are fine when both eyes match and the look is natural. Name the character. [] if none.`,
       '- "letters_or_text", "blank_unpainted_area" (a white or empty unpainted part), "frightening": true or false.',
       `- "style_consistent": ${style || "the whole picture keeps one consistent rendering style"} (true or false).`,
       "Ignore small props (a pencil, a lamp, a cup), small patterns on clothes, and everything shown inside an open book or a picture on the wall.",
-      'JSON only, exactly these keys: {"page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "eye_problems": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
+      'JSON only, exactly these keys: {"page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "eye_problems": [], "scene_counts": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
     );
   } else lignes.push(
     `The LAST image is the page illustration to check. Scene requested: ${scene}`,
@@ -382,6 +385,12 @@ export function jugerInventaire(
     const bonne = attendue ? vuesPeluches.find((x) => memeEspece(attendue, x.animal ?? "")) : vuesPeluches[0];
     if (bonne && couleursDifferentes(c.description, bonne.color)) {
       f.push(`The plush toy ${c.nom} must keep the colour of its reference sheet, not ${bonne.color}.`);
+    }
+  }
+  // Chaque nombre écrit dans la scène est compté sur l'image : trois cochons, c'est trois, pas quatre.
+  for (const c of v.scene_counts ?? []) {
+    if (typeof c?.stated === "number" && typeof c.seen === "number" && c.stated > 0 && c.stated <= 12 && c.seen !== c.stated && !f.some((m) => m.startsWith("Exactly"))) {
+      f.push(`Exactly ${c.stated} ${c.what ?? "of them"} as the scene says (seen: ${c.seen}): draw exactly ${c.stated}, no more, no less.`);
     }
   }
   for (const d of (v.eye_problems ?? []).slice(0, 2)) if (d?.trim()) f.push(`Fix the eyes: ${d.trim()}. Both eyes of each face match (same size, same direction, natural look).`);

@@ -129,3 +129,12 @@ describe("Le nombre et les yeux (vus sur une vraie image : quatre cochons au lie
     expect(jugerInventaire(avec(3, []), heros, [cochons]).join(" ")).not.toContain("Fix the eyes");
   });
 });
+
+describe("Tout nombre écrit dans la scène est compté (toutes les histoires)", () => {
+  it("trois bols annoncés, deux vus : refaite ; le bon nombre : rien ; un « a few » ne compte pas", () => {
+    const v = (counts: unknown[]) => ({ ...bon, characters: [], plush_toys: [], heights: [], scene_counts: counts }) as never;
+    expect(jugerInventaire(v([{ what: "bowls", stated: 3, seen: 2 }]), heros, []).join(" ")).toContain("Exactly 3 bowls as the scene says (seen: 2)");
+    expect(jugerInventaire(v([{ what: "bowls", stated: 3, seen: 3 }]), heros, []).join(" ")).not.toContain("Exactly");
+    expect(jugerInventaire(v([{ what: "pebbles", seen: 6 }]), heros, []).join(" ")).not.toContain("Exactly");
+  });
+});
