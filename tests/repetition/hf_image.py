@@ -24,6 +24,7 @@ for essai in range(2):
     break
   except Exception as e:
     print("essai", essai + 1, "refusé :", repr(e)[:200], "| images :", len(d["images"]), "| consigne :", len(d["prompt"]), file=sys.stderr)
+    open(os.path.join(os.path.dirname(d["images"][0]) if d["images"] else "/tmp", "refus-%d.txt" % len(d["prompt"])), "w").write(d["prompt"])
     if essai == 1:
       raise
     time.sleep(20)
