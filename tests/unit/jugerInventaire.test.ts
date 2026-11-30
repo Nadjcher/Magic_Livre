@@ -138,3 +138,16 @@ describe("Tout nombre écrit dans la scène est compté (toutes les histoires)",
     expect(jugerInventaire(v([{ what: "pebbles", seen: 6 }]), heros, []).join(" ")).not.toContain("Exactly");
   });
 });
+
+describe("Vus en premier, à l'aveugle : le texte et le nombre d'enfants (examen du vérificateur)", () => {
+  const v = (x: object) => ({ ...bon, characters: [], plush_toys: [], heights: [], ...x }) as never;
+  it("un mot écrit dans l'image, ou deux enfants quand un seul est prévu : refaite", () => {
+    expect(jugerInventaire(v({ text_seen: ["LÉO"] }), heros, []).join(" ")).toContain("No letters or text anywhere (seen: LÉO)");
+    expect(jugerInventaire(v({ children_seen: 2 }), heros, []).join(" ")).toContain("Draw Léo only ONCE");
+  });
+  it("une petite fille de l'histoire à côté du héros n'est pas un double ; une image propre passe", () => {
+    const boucle = { nom: "Boucle d'or", description: "HUMAN GIRL: a little girl with golden curls" };
+    expect(jugerInventaire(v({ children_seen: 2, characters: [{ name: "Boucle d'or", count: 1, species_seen: "girl", same_design_as_reference: true }] }), heros, [boucle]).join(" ")).not.toContain("only ONCE");
+    expect(jugerInventaire(v({ children_seen: 1, text_seen: [] }), heros, [])).toEqual([]);
+  });
+});

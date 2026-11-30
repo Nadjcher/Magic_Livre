@@ -82,6 +82,9 @@ interface Inventaire {
   anatomy_defects?: string[];
   /** Yeux du héros et des personnages qui ne vont pas (louchent, tailles différentes, regard fixe et exorbité). */
   eye_problems?: string[];
+  /** Vus EN PREMIER, à l'aveugle : le texte écrit dans l'image (mot pour mot) et le nombre d'enfants comptés un par un. */
+  text_seen?: string[];
+  children_seen?: number;
   /** Chaque nombre écrit dans la scène (« three piglets », « two owls ») et ce qui est réellement compté sur l'image. */
   scene_counts?: { what?: string; stated?: number; seen?: number }[];
   contradictions_with_scene?: string[];
@@ -146,7 +149,9 @@ export async function verifier(
     lignes.push(
       `The LAST image is the book page to check. Scene requested: ${scene}`,
       "Do NOT judge whether the picture is good. Only REPORT precisely what you SEE, as JSON, in this order:",
-      `- "page_hair": FIRST, before looking at any reference sheet, the hair color of ${heros.nom} on the PAGE, one word among: blond, light brown, chestnut, dark brown, black, red, grey (look at the lit parts of the hair, not the shadows).`,
+      '- "text_seen": FIRST of all, read the page: every letter, word or number written ANYWHERE in the picture (sky, sign, clothes, a label, a name over a character), quoted exactly; [] if there is none. Ignore only illegible marks inside an open book.',
+      '- "children_seen": also FIRST, before looking at any reference sheet: point at each child (a young human, any age under 12) visible in the page and COUNT them one by one, even if two look identical (a copy of the same child counts twice, also in a split or collage picture).',
+      `- "page_hair": then, before looking at any reference sheet, the hair color of ${heros.nom} on the PAGE, one word among: blond, light brown, chestnut, dark brown, black, red, grey (look at the lit parts of the hair, not the shadows).`,
       `- "heights": also BEFORE the reference sheets, for every character other than ${heros.nom} that is clearly smaller than him, its height as a fraction of ${heros.nom}'s height if both stood on the same ground (e.g. 0.25 = a quarter of his height; ignore what it stands on): [{"who": "short description", "fraction": 0.25}].`,
       '- "plush_toys": also before looking at the reference sheets, list EVERY plush / cuddly toy visible in the page, with the animal it ACTUALLY looks like (judge by its ears, muzzle, tail and shape: a dog has a long muzzle and floppy ears, a bear has small round ears and a short muzzle, a cat has pointed ears and whiskers, a rabbit has long ears) and its color. Do not assume what it should be.',
       `- "other_humans": every person in the page other than ${heros.nom} and other than the tiny characters listed below, with "adult_or_child" (judge by size and body proportions) and "dressed_like_hero" (true if wearing the same pyjamas or outfit as ${heros.nom}). [] if none.`,
@@ -160,7 +165,7 @@ export async function verifier(
       '- "letters_or_text", "blank_unpainted_area" (a white or empty unpainted part), "frightening": true or false.',
       `- "style_consistent": ${style || "the whole picture keeps one consistent rendering style"} (true or false).`,
       "Ignore small props (a pencil, a lamp, a cup), small patterns on clothes, and everything shown inside an open book or a picture on the wall.",
-      'JSON only, exactly these keys: {"page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "eye_problems": [], "scene_counts": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
+      'JSON only, exactly these keys: {"text_seen": [], "children_seen": 0, "page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "eye_problems": [], "scene_counts": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
     );
   } else lignes.push(
     `The LAST image is the page illustration to check. Scene requested: ${scene}`,
@@ -358,7 +363,10 @@ export function jugerInventaire(
 ): string[] {
   const f: string[] = [];
   const h = v.hero ?? {};
-  if ((h.count ?? 1) > 1) f.push(`Draw ${heros.nom} only ONCE.`);
+  // Compté à l'aveugle avant les fiches : un enfant de plus que prévu, c'est le héros en double (ou un intrus).
+  const enfantsPrevus = 1 + cast.filter((c) => /\b(boy|girl|child|kid)\b/i.test(c.description) && !estPeluche(c.description) && !/\b(adult|man|woman|mother|father)\b/i.test(c.description)).length;
+  const enfantsVus = typeof v.children_seen === "number" ? v.children_seen : 0;
+  if ((h.count ?? 1) > 1 || enfantsVus > enfantsPrevus) f.push(`Draw ${heros.nom} only ONCE (children seen: ${Math.max(enfantsVus, h.count ?? 1)}, expected: ${enfantsPrevus}).`);
   // Le héros est sur chaque image (cadrerScenes l'impose) : absent, la page n'est pas la bonne.
   if (h.count === 0) f.push(`${heros.nom} is missing: draw ${heros.nom}, clearly visible, exactly as on the reference sheet.`);
   if ((h.count ?? 1) >= 1) {
@@ -439,7 +447,8 @@ export function jugerInventaire(
   for (const d of (v.anatomy_defects ?? []).slice(0, 2)) if (d?.trim()) f.push(`Fix the drawing accident: ${d.trim()}. Every character has a normal, complete body and a clean face.`);
   const inattendus = (v.unexpected_characters ?? []).filter((x) => x?.trim());
   if (inattendus.length) f.push(`Remove the characters that are not in the scene: ${inattendus.slice(0, 3).join(", ")}.`);
-  if (v.letters_or_text === true) f.push("No letters or text anywhere.");
+  const texte = (v.text_seen ?? []).filter((x) => typeof x === "string" && x.trim());
+  if (v.letters_or_text === true || texte.length) f.push(`No letters or text anywhere${texte.length ? ` (seen: ${texte.slice(0, 3).join(", ")})` : ""}.`);
   if (v.blank_unpainted_area === true) f.push("The picture has a blank, white, unpainted area: paint the whole scene to every edge.");
   if (v.style_consistent === false) f.push("Keep exactly the book's rendering style over the whole picture.");
   if (v.frightening === true) f.push("Nothing frightening.");
