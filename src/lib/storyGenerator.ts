@@ -29,7 +29,7 @@ import { fetchAsDataUrl } from "./imageFetch";
 import { controleActif, controlerIllustrations } from "./controleIllustrations";
 import { correctionsFiche, verifierFiche } from "./ficheHistoire";
 import { blocMaison, HISTOIRE_MAISON } from "./personnagesMaison";
-import { findThemeById } from "./themes";
+import { findThemeById, titreDuClassique } from "./themes";
 import { blocModeles, blocTrames, tramesPour, exemplesParIds, exemplesPour, type Exemple } from "./bibliotheque";
 import { PRIX_ESTIMES, noterDepense } from "./budget";
 import { BIBLE, GRILLE, SEUIL_ACCEPTATION, criteresPetits, reglesAge } from "./bible";
@@ -661,6 +661,8 @@ export async function generateStory(
     const trameChoisie = modeles.trame ?? trames.find((t) => choix && (t.titre.toLowerCase().includes(choix) || choix.includes(t.titre.toLowerCase()))) ?? null;
     base = {
       ...base,
+      // Grand classique : son nom reste dans le titre (le parent reconnaît le conte choisi).
+      titre: titreDuClassique(base.titre, req.childFirstName, req.mode === "theme" ? req.themeId : undefined),
       meta: {
         age: req.childAge,
         format: req.format,

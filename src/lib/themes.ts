@@ -92,9 +92,12 @@ export function reserveClub(_t: Theme | undefined): boolean {
 /** Consigne commune : relecture libre d'un conte du domaine public. */
 function classique(conte: string, elements: string, adaptation: string): string {
   return (
-    `GRAND CLASSIQUE REVISITÉ : réécris librement « ${conte} » (œuvre du domaine public). L'enfant devient le ` +
-    `héros ou l'héroïne de cette histoire. Garde les moments emblématiques que les parents reconnaîtront : ` +
-    `${elements}. ${adaptation} Version douce adaptée à l'âge : aucune violence, personne n'est mangé ni blessé, ` +
+    `GRAND CLASSIQUE : raconte « ${conte} » (œuvre du domaine public), FIDÈLEMENT. C'est CE conte, avec ses ` +
+    `personnages principaux et son déroulé, que le parent a choisi : jamais une autre histoire inspirée de lui (un jeu, ` +
+    `un rêve, un objet du quotidien qui l'évoque). Les moments emblématiques, dans l'ordre du conte : ${elements}. ` +
+    `L'enfant entre dans ce conte et y joue un vrai rôle : ${adaptation} Le titre contient le nom du conte ` +
+    `(par exemple « {prenom} et ${conte.replace(/^(Le|La|Les|L')\s?/, (m) => m.toLowerCase())} »). ` +
+    `Version douce adaptée à l'âge : aucune violence, personne n'est mangé ni blessé, ` +
     "les « méchants » sont surtout maladroits ou finissent par changer. N'utilise AUCUN élément propre aux " +
     "adaptations au cinéma ou en dessin animé (noms inventés par les studios, chansons, apparence des personnages)."
   );
@@ -500,6 +503,22 @@ export const THEMES: readonly Theme[] = [
 ];
 
 /** Retrouve un thème par son identifiant. */
+/** Le nom du conte, sans accents ni ponctuation, pour vérifier qu'un titre le contient. */
+const sansAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Un grand classique garde son nom dans le titre (« Kamil et les Trois Petits Cochons ») : le parent
+ * reconnaît le conte qu'il a choisi. Titre de l'IA gardé s'il contient déjà le nom du conte.
+ */
+export function titreDuClassique(titre: string, prenom: string, themeId: string | undefined): string {
+  const t = findThemeById(themeId);
+  if (!t || t.categorie !== "classiques") return titre;
+  const conte = t.titre;
+  const nom = sansAccents(conte.replace(/^(Le|La|Les|L')\s?/, ""));
+  if (sansAccents(titre).includes(nom)) return titre;
+  return /^(Le|La|Les|L')\s?/.test(conte) ? `${prenom} et ${conte.replace(/^(Le|La|Les|L')\s?/, (m) => m.toLowerCase())}` : `${prenom} dans « ${conte} »`;
+}
+
 export function findThemeById(id: string | undefined | null): Theme | undefined {
   if (!id) return undefined;
   return THEMES.find((t) => t.id === id);

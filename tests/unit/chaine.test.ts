@@ -243,7 +243,8 @@ describe("Jack et le haricot magique (classique écrit par l'IA)", () => {
     expect(String(relecture.corps.prompt)).toContain("LA DEMANDE DU PARENT : le thème « Jack et le haricot magique »");
     await livrer({ bookId: "b1", req, portrait, tentative: 1 }, relue);
     const enregistree = monde.enregistre as { titre: string; pages: { scene_illustration: string }[] };
-    expect(enregistree.titre).toBe("Kamil et le haricot géant");
+    // Grand classique : le nom du conte reste dans le titre (l'IA avait écrit « Kamil et le haricot géant »).
+    expect(enregistree.titre).toBe("Kamil dans « Jack et le haricot magique »");
     for (const p of enregistree.pages) expect(p.scene_illustration).toContain("ONLY these characters are visible");
 
     monde.appels.length = 0;
@@ -729,5 +730,19 @@ describe("Le Petit Poucet ne remplace jamais l'histoire choisie", () => {
       if (e.req.mode === "libre" && !demande.includes("cueillir des étoiles")) fautifs.push("idée libre : l'idée du parent n'est pas dans la demande");
     }
     expect(fautifs).toEqual([]);
+  });
+});
+
+describe("Un grand classique reste ce conte-là", () => {
+  it("la demande exige le conte fidèlement ; un titre qui l'a perdu reprend le nom du conte", async () => {
+    const { findThemeById, titreDuClassique } = await import("@/lib/themes");
+    const brief = findThemeById("trois-petits-cochons")!.brief;
+    expect(brief).toContain("FIDÈLEMENT");
+    expect(brief).toContain("jamais une autre histoire inspirée de lui");
+    expect(titreDuClassique("La maison de cubes de Kamil", "Kamil", "trois-petits-cochons")).toBe("Kamil et les Trois Petits Cochons");
+    expect(titreDuClassique("Kamil et les trois petits cochons courageux", "Kamil", "trois-petits-cochons")).toBe("Kamil et les trois petits cochons courageux");
+    expect(titreDuClassique("Lina et la cape rouge", "Lina", "chaperon-rouge")).toBe("Lina et le Petit Chaperon rouge");
+    // Hors des grands classiques, le titre de l'histoire n'est pas touché.
+    expect(titreDuClassique("La fusée de Kamil", "Kamil", "espace")).toBe("La fusée de Kamil");
   });
 });
