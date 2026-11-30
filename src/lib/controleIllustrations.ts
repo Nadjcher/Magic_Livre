@@ -130,9 +130,6 @@ export const memeEspece = (attendue: string, vue: string) => {
  * Une IA répond bien mieux à « combien de peluches ? » qu'à « l'image est-elle
  * conforme ? » (jeu d'épreuve : 13/20 avec les questions générales).
  */
-/** TEMPORAIRE (examen du vérificateur) : le dernier inventaire lu. À retirer avec la route d'essai. */
-export let dernierInventaire: unknown = null;
-
 export async function verifier(
   heros: { nom: string; description: string; image: Ref },
   cast: { nom: string; description: string; image: Ref }[],
@@ -209,7 +206,6 @@ export async function verifier(
       return { ok: true, fix: "", nonVerifiee: true };
     }
     if (grille) {
-      dernierInventaire = v; // TEMPORAIRE (examen du vérificateur) : à retirer avec la route d'essai
       if (!v.hero && !Array.isArray(v.characters)) return { ok: true, fix: "", nonVerifiee: true };
       const fautes = jugerInventaire(v, heros, cast, scene);
       return { ok: fautes.length === 0, fix: fautes.join(" ").slice(0, 500) };
