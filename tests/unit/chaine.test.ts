@@ -709,3 +709,26 @@ describe("Toutes les histoires dans tous les styles", () => {
     expect(illustre.pages.every((p) => p.imageUrl)).toBe(true);
   });
 });
+
+describe("Le Petit Poucet ne remplace jamais l'histoire choisie", () => {
+  it("pour CHAQUE histoire du catalogue et pour une idée libre, l'autrice reçoit cette histoire-là, jamais le Poucet", async () => {
+    const { generateStory } = await import("@/lib/storyGenerator");
+    const { THEMES, themeOuvert, aMaitresse } = await import("@/lib/themes");
+    const essais = [
+      ...THEMES.filter((t) => t.id !== "petit-poucet" && !aMaitresse(t.id) && themeOuvert(t.id, 6)).map((t) => ({ nom: t.titre, req: { ...reqBase, mode: "theme" as const, themeId: t.id } })),
+      { nom: "idée libre", req: { ...reqBase, mode: "libre" as const, prompt: "Kamil part sur la Lune avec son chien pour cueillir des étoiles." } },
+    ];
+    expect(essais.length).toBeGreaterThan(20);
+    const fautifs: string[] = [];
+    for (const e of essais) {
+      monde.appels.length = 0;
+      monde.histoireSuivante = histoire(`Kamil et ${e.nom}`, "Kamil", [], [{ texte: "Kamil part à l'aventure.", scene: "Kamil walks in a meadow.", presents: [] }]);
+      await generateStory(e.req as never, { illustrer: false, relire: false });
+      const demande = ecritures().map((a) => `${String(a.corps.system_prompt ?? "")}\n${String(a.corps.prompt)}`).join("\n");
+      if (/Poucet|TRAME IMPOSÉE/.test(demande)) fautifs.push(`${e.nom} : le Poucet est dans la demande`);
+      if (e.req.mode === "theme" && !demande.includes(e.nom)) fautifs.push(`${e.nom} : le titre choisi n'est pas dans la demande`);
+      if (e.req.mode === "libre" && !demande.includes("cueillir des étoiles")) fautifs.push("idée libre : l'idée du parent n'est pas dans la demande");
+    }
+    expect(fautifs).toEqual([]);
+  });
+});
