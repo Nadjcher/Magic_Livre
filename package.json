@@ -12,6 +12,7 @@
     "audit:a11y": "node scripts/audit-accessibilite.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "repetition": "vitest run -c vitest.repetition.config.ts",
     "test:e2e": "playwright test",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

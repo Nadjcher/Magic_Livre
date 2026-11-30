@@ -1,0 +1,30 @@
+"""Répétition gratuite : un dessin sur Hugging Face (mêmes modèles que le site, en version gratuite).
+
+Entrée (stdin, JSON) : {"modele": "flux2" | "kontext", "prompt": str, "images": [chemins], "seed": int}
+Sortie (stdout) : le chemin de l'image produite. Clé : variable HF_TOKEN.
+"""
+import json, os, sys, time
+from gradio_client import Client, handle_file
+
+d = json.loads(sys.stdin.read())
+def dessiner():
+  if d["modele"] == "kontext":
+    c = Client("black-forest-labs/FLUX.1-Kontext-Dev", token=os.environ["HF_TOKEN"], verbose=False)
+    return c.predict(input_image=handle_file(d["images"][0]), prompt=d["prompt"], seed=d["seed"], randomize_seed=False,
+                     guidance_scale=2.5, steps=28, api_name="/infer")
+  c = Client("black-forest-labs/FLUX.2-dev", token=os.environ["HF_TOKEN"], verbose=False)
+  return c.predict(prompt=d["prompt"], input_images=[{"image": handle_file(p), "caption": None} for p in d["images"][:4]],
+                   seed=d["seed"], randomize_seed=False, width=1024, height=1024, num_inference_steps=28, guidance_scale=4,
+                   prompt_upsampling=False, api_name="/infer")
+
+# Le service gratuit refuse parfois une demande (machine occupée) : deux nouvelles tentatives.
+for essai in range(3):
+  try:
+    r = dessiner()
+    break
+  except Exception as e:
+    print("essai", essai + 1, "refusé :", repr(e)[:200], "| images :", len(d["images"]), "| consigne :", len(d["prompt"]), file=sys.stderr)
+    if essai == 2:
+      raise
+    time.sleep(20)
+print(r[0]["path"] if isinstance(r[0], dict) else r[0])
