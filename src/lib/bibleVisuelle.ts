@@ -122,7 +122,7 @@ export function consigneHeros(nom: string | undefined, traits: string | undefine
     `HERO${nom ? ` (${nom})` : ""}: when a real photo of the child is given, the face comes from it (the same real child, drawn in this style, never photographic); ` +
     "the outfit and the drawing style come from the approved portrait and the character sheet. " +
     (traits ? `Exact traits: ${traits}. The hair keeps EXACTLY this color and cut on every page, whatever the light (never darker at night). ` : "") +
-    `${yeux}; soft smile with the mouth barely open unless the scene asks for laughter; ` +
+    `${yeux}; the expression the scene asks for, otherwise a calm slight closed-mouth smile; ` +
     "proportions of a child of that age (the head is a quarter to a fifth of the body)."
   );
 }

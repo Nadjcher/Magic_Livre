@@ -70,7 +70,7 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; l
         image_urls: [`data:${photo.mime};base64,${photo.base64}`],
         prompt:
           "Décris, pour un illustrateur, l'apparence visible du personnage de référence sur cette image, en français, sans jamais l'identifier ni le nommer. " +
-          'Réponds UNIQUEMENT en JSON : {"cheveux": "couleur exacte et coiffure", "yeux": "couleur et forme (ex. petits, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude"} ' +
+          'Réponds UNIQUEMENT en JSON : {"visage": "forme (rond, ovale, fin, allongé…)", "cheveux": "couleur exacte et coiffure", "yeux": "couleur, taille et forme (ex. petits, en amande, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude"} ' +
           '("lumiere" = "chaude" si la photo est prise au coucher du soleil, en lumière dorée ou avec un filtre qui change les couleurs).',
         max_tokens: 400,
         temperature: 0,
@@ -80,6 +80,7 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; l
     if (r.ok) await noterDepense(j.usage?.cost ?? PRIX_ESTIMES.vision);
     const v = JSON.parse(/\{[\s\S]*\}/.exec(j.output ?? "")?.[0] ?? "{}") as Record<string, string>;
     const morceaux = [
+      v.visage && `visage ${v.visage}`,
       v.cheveux && `cheveux ${v.cheveux}`,
       v.yeux && `yeux ${v.yeux}`,
       v.sourire && `sourire ${v.sourire}`,
@@ -120,8 +121,11 @@ export async function dessinerPortrait(
       generateIllustration({
         style,
         scene:
-          "Head-and-shoulders portrait of the hero, facing the viewer with a soft gentle smile, mouth barely open (teeth hardly visible), " +
-          "drawn exactly like the pages of this book (same technique, same palette, same light), " +
+          "Head-and-shoulders portrait of the hero, facing the viewer. LIKENESS FIRST: the parent must recognize their own child at first glance. " +
+          "Keep the real proportions of the child in reference image 1: the same face shape and width, the same eye size, shape and spacing " +
+          "(never enlarge the eyes), the same nose, mouth, eyebrows, ears and hairline, the same hair color, texture and cut, the same skin tone. " +
+          "The same expression as the photo: calm, at most a slight closed-mouth smile (no teeth). Add nothing that is not in the photo. " +
+          "Drawn exactly like the pages of this book (same technique, same palette, same light), " +
           `a soft background from the book's world, not a white background. Keep these exact traits: ${traits}.`,
         appearance: traits,
         referenceImage: identite ?? photo,

@@ -176,7 +176,7 @@ export const ILLUSTRATION_STYLES: Record<
     prompt:
       "IMPORTANT — this must look like a rendered 3D CGI frame from a modern animated family movie, NOT a 2D " +
       "drawing or painting: volumetric 3D shapes, smooth slightly glossy clay-like surfaces, soft ray-traced " +
-      "global illumination, subsurface skin shading, rounded appealing characters with big expressive eyes, " +
+      "global illumination, subsurface skin shading, appealing characters with natural eye size and real face proportions, " +
       "shallow depth of field (original characters only)",
   },
   crayon: {
