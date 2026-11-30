@@ -254,7 +254,7 @@ function pollinationsUrl(prompt: string, seed: number): string {
  * (BLOB_READ_WRITE_TOKEN), renvoie une URL légère ; sinon repli sur une data
  * URL base64 (fonctionne, mais plus lourd en base).
  */
-async function storeImage(base64: string, mime: string, seed: number): Promise<string> {
+export async function storeImage(base64: string, mime: string, seed: number): Promise<string> {
   // Recompression JPEG : ~6× plus léger, sans perte visible (base, Blob et PDF).
   const c = await compressImage(Buffer.from(base64, "base64"), mime);
   const dataUrl = `data:${c.mime};base64,${c.bytes.toString("base64")}`;

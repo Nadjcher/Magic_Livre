@@ -12,7 +12,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { env } from "./env";
 import { requestPortrait, faceIdentityEnabled } from "./faceIdentity";
-import { generateIllustration } from "./illustration";
+import { generateIllustration, storeImage } from "./illustration";
 import { ILLUSTRATION_STYLES, type IllustrationStyle } from "./style_config";
 import { noterDepense, PRIX_ESTIMES } from "./budget";
 import { fetchAsDataUrl } from "./imageFetch";
@@ -60,7 +60,7 @@ function assurerTable(): Promise<void> {
  * confirme : yeux, sourire, cheveux (couleur exacte), teint, signes
  * particuliers. Signale une lumière trompeuse (coucher de soleil, filtre).
  */
-export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; lumiere: "ok" | "chaude" }> {
+export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; traitsEn: string; lumiere: "ok" | "chaude" }> {
   try {
     const r = await falFetch("https://fal.run/openrouter/router/vision", {
       method: "POST",
@@ -70,7 +70,7 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; l
         image_urls: [`data:${photo.mime};base64,${photo.base64}`],
         prompt:
           "Décris, pour un illustrateur, l'apparence visible du personnage de référence sur cette image, en français, sans jamais l'identifier ni le nommer. " +
-          'Réponds UNIQUEMENT en JSON : {"visage": "forme (rond, ovale, fin, allongé…)", "cheveux": "couleur exacte et coiffure", "yeux": "couleur, taille et forme (ex. petits, en amande, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude"} ' +
+          'Réponds UNIQUEMENT en JSON : {"visage": "forme (rond, ovale, fin, allongé…)", "cheveux": "couleur exacte et coiffure", "yeux": "couleur, taille et forme (ex. petits, en amande, plissés quand il sourit)", "sourire": "forme", "teint": "…", "signes": "taches de rousseur, lunettes, fossettes… ou rien", "lumiere": "ok | chaude", "en": "the same description in ONE short English phrase for the illustrator: face shape, hair color, texture and cut, eye color, skin tone, distinctive signs, clothing"} ' +
           '("lumiere" = "chaude" si la photo est prise au coucher du soleil, en lumière dorée ou avec un filtre qui change les couleurs).',
         max_tokens: 400,
         temperature: 0,
@@ -87,9 +87,9 @@ export async function traitsDepuisPhoto(photo: Ref): Promise<{ traits: string; l
       v.teint && `teint ${v.teint}`,
       v.signes && !/^rien|aucun/i.test(v.signes) && v.signes,
     ].filter(Boolean);
-    return { traits: morceaux.join(", ").slice(0, 240), lumiere: v.lumiere === "chaude" ? "chaude" : "ok" };
+    return { traits: morceaux.join(", ").slice(0, 240), traitsEn: String(v.en ?? "").slice(0, 300), lumiere: v.lumiere === "chaude" ? "chaude" : "ok" };
   } catch {
-    return { traits: "", lumiere: "ok" };
+    return { traits: "", traitsEn: "", lumiere: "ok" };
   }
 }
 
@@ -103,21 +103,33 @@ export async function dessinerPortrait(
   style: IllustrationStyle,
   /** Plusieurs portraits d'un coup : le parent choisit celui où il reconnaît son enfant. */
   nombre = 1,
+  /** Les traits en anglais, lus sur la photo (le modèle de ressemblance comprend l'anglais). */
+  traitsEn = "",
 ): Promise<{ portraits: { imageUrl: string; ref: Ref }[] } | { erreur: string; detail?: string }> {
-  // 1. Ressemblance (PuLID), une seule fois pour tous les portraits ; s'il tarde (démarrage à froid), on part de la photo.
-  let identite: Ref | undefined;
-  if (faceIdentityEnabled()) {
-    const p = await requestPortrait({
-      referenceImageUrl: `data:${photo.mime};base64,${photo.base64}`,
-      stylePrompt: ILLUSTRATION_STYLES[style].prompt,
-      appearance: traits,
-    });
-    if (p.image) identite = p.image;
-  }
-  // 2. Le portrait dans le style des pages du livre (même technique, même palette), en `nombre` versions.
+  const n = Math.max(1, Math.min(3, nombre));
   const base = Date.now() % 1_000_000;
+  // 1. Modèle de ressemblance (PuLID) allumé : ses portraits SONT les portraits proposés. Il garde la forme du
+  //    visage ; les repasser dans le dessinateur du livre les ramenait à un visage « standard ».
+  if (faceIdentityEnabled()) {
+    const essais = await Promise.all(
+      Array.from({ length: n }, (_, k) =>
+        requestPortrait({
+          referenceImageUrl: `data:${photo.mime};base64,${photo.base64}`,
+          stylePrompt: ILLUSTRATION_STYLES[style].prompt,
+          appearance: [traitsEn, traits && `Parent's notes (French): ${traits}`].filter(Boolean).join(". "),
+          seed: base + k * 7919,
+        }),
+      ),
+    );
+    const portraits = await Promise.all(
+      essais.filter((p) => p.image).map(async (p, k) => ({ imageUrl: await storeImage(p.image!.base64, p.image!.mime, base + k * 7919), ref: p.image! })),
+    );
+    if (portraits.length) return { portraits };
+    console.error("[portrait] modèle de ressemblance indisponible, repli sur la photo :", essais[0]?.error ?? "");
+  }
+  // 2. Sinon (ou en panne) : le portrait dessiné d'après la photo, dans le style des pages du livre, en `n` versions.
   const essais = await Promise.all(
-    Array.from({ length: Math.max(1, Math.min(3, nombre)) }, (_, k) =>
+    Array.from({ length: n }, (_, k) =>
       generateIllustration({
         style,
         scene:
@@ -128,7 +140,7 @@ export async function dessinerPortrait(
           "Drawn exactly like the pages of this book (same technique, same palette, same light), " +
           `a soft background from the book's world, not a white background. Keep these exact traits: ${traits}.`,
         appearance: traits,
-        referenceImage: identite ?? photo,
+        referenceImage: photo,
         seed: base + k * 7919,
       }),
     ),

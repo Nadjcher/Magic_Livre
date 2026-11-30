@@ -42,6 +42,8 @@ export async function requestPortrait(opts: {
   referenceImageUrl: string;
   stylePrompt: string;
   appearance?: string;
+  /** Graine : plusieurs portraits différents d'une même photo. */
+  seed?: number;
 }): Promise<PortraitResult> {
   const started = Date.now();
   if (!faceIdentityEnabled()) {
@@ -49,9 +51,9 @@ export async function requestPortrait(opts: {
   }
 
   const prompt =
-    "Head-and-shoulders portrait of this reference character (a young child), friendly and smiling, looking at the viewer, " +
-    "soft plain background. Keep the child's real facial identity faithfully. " +
-    (opts.appearance ? `Appearance: ${opts.appearance}. ` : "") +
+    "Head-and-shoulders portrait of a young child, looking at the viewer, calm face with a slight closed-mouth smile, " +
+    "soft cosy background. Keep the child's real face faithfully (face shape, eyes, nose, mouth). " +
+    (opts.appearance ? `${opts.appearance}. ` : "") +
     "Children's picture-book illustration style: " +
     opts.stylePrompt;
 
@@ -67,6 +69,7 @@ export async function requestPortrait(opts: {
           reference_image_url: opts.referenceImageUrl,
           image_size: "square_hd",
           num_inference_steps: 20,
+          ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
           // L'image revient directement en data URI : une étape réseau en moins.
           sync_mode: true,
         }),

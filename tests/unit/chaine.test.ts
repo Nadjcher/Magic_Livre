@@ -49,6 +49,7 @@ async function fausseImage(nom: string): Promise<string> {
 const nomDe = (dataUrl: unknown) => monde.noms.get(String(dataUrl).split(",")[1] ?? "") ?? "?";
 
 vi.mock("@/lib/jetonsFal", () => ({
+  avecJetonFal: <T,>(f: () => Promise<T>) => f(),
   falFetch: async (url: string, init: { body?: string }) => {
     const corps = JSON.parse(init.body ?? "{}") as Record<string, unknown>;
     monde.appels.push({ url, corps });
@@ -81,7 +82,13 @@ vi.mock("@/lib/jetonsFal", () => ({
 vi.mock("@/lib/imageFetch", () => {
   const octets = (url: string) => monde.images.get(decodeURIComponent(url.replace("https://faux.test/", "")));
   return {
-    fetchAllWithTimeout: async (url: string) => {
+    fetchAllWithTimeout: async (url: string, init?: { body?: string }) => {
+      // Le modèle de ressemblance (PuLID) : un portrait, comme un dessin.
+      if (url.includes("flux-pulid")) {
+        monde.appels.push({ url, corps: JSON.parse(init?.body ?? "{}") as Record<string, unknown> });
+        const image = await fausseImage(`PULID-${monde.compteur}`);
+        return { ok: true, status: 200, bytes: Buffer.from(JSON.stringify({ images: [{ url: image }] })), contentType: "application/json" };
+      }
       const b = octets(url);
       return b ? { ok: true, bytes: b, contentType: "image/jpeg" } : { ok: false };
     },
@@ -646,5 +653,27 @@ describe("Dessiner plusieurs fois, et choisir", () => {
     const cles = sql.flatMap((v) => v.filter((x): x is string => typeof x === "string" && x.startsWith(cle)));
     expect(cles).not.toContain(cle);
     expect(cles.filter((c) => /:candidat[123]$/.test(c)).sort()).toEqual([`${cle}:candidat1`, `${cle}:candidat2`, `${cle}:candidat3`]);
+  });
+});
+
+describe("Le modèle de ressemblance allumé (PuLID)", () => {
+  it("les trois portraits proposés viennent de lui, avec les traits en anglais, sans repasser par le dessinateur du livre", async () => {
+    process.env.FACE_PROVIDER = "fal";
+    try {
+      const { dessinerPortrait } = await import("@/lib/heros");
+      const r = await dessinerPortrait(photo, "cheveux bruns", "anim3d", 3, "oval face, short messy dark brown hair, dark brown eyes, light olive skin");
+      if ("erreur" in r) throw new Error(r.erreur);
+      expect(r.portraits).toHaveLength(3);
+      const pulid = monde.appels.filter((a) => a.url.includes("flux-pulid"));
+      expect(pulid).toHaveLength(3);
+      for (const a of pulid) {
+        expect(String(a.corps.prompt)).toContain("dark brown hair");
+        expect(String(a.corps.reference_image_url)).toContain(photo.base64.slice(0, 40));
+      }
+      expect(new Set(pulid.map((a) => a.corps.seed)).size).toBe(3);
+      expect(dessins().filter((a) => !a.url.includes("flux-pulid"))).toHaveLength(0);
+    } finally {
+      process.env.FACE_PROVIDER = "none";
+    }
   });
 });
