@@ -14,7 +14,6 @@ import { PAGES_APERCU, illustrerLivreComplet } from "./storyGenerator";
 import { illustrationsEnabled } from "./illustration";
 import { controleActif } from "./controleIllustrations";
 import { porteQualite } from "./porteQualite";
-import { retenirLivre } from "./retenue";
 import { EN_COURS } from "./illustrationStatus";
 import { getAbonnement } from "./subscription";
 import { alerterAdmin } from "./notifications";
@@ -139,12 +138,12 @@ export async function debloquerLivre(bookId: string): Promise<void> {
       return;
     }
     // La porte de qualité : un livre acheté dont une image manque, est fautive ou n'a pas été vérifiée
-    // n'est pas remis tel quel. Il attend dans l'atelier ; le parent et l'administrateur sont prévenus.
+    // n'est pas remis tel quel : l'agent le répare lui-même (une fois), puis il part.
     const verdict = porteQualite(fusion, { pagesApercu: PAGES_APERCU, imagesAttendues: illustrationsEnabled(), controleAttendu: controleActif() });
     if (!verdict.ok) {
-      console.error("[aperçu] livre débloqué retenu", bookId, verdict.raisons.join(" ; "));
-      await retenirLivre(bookId, fusion, verdict);
-      return;
+      console.error("[aperçu] livre débloqué à réparer", bookId, verdict.raisons.join(" ; "));
+      const { reparerOuLivrer } = await import("./bookPipeline");
+      if (await reparerOuLivrer(bookId, fusion, verdict, req, imageReport ?? null)) return;
     }
     await prisma.book.update({ where: { id: bookId }, data: { pages: fusion, errorMessage: imageReport ?? null } });
   } catch (e) {

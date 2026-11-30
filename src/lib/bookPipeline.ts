@@ -21,7 +21,8 @@ import type { StoryRequest } from "./storyPrompt";
 import { controleActif, controlerIllustrations } from "./controleIllustrations";
 import { porteQualite } from "./porteQualite";
 import { avecDonneesFraiches, retenirLivre } from "./retenue";
-import { EN_RELECTURE_IMAGES } from "./illustrationStatus";
+import { EN_COURS, EN_RELECTURE_IMAGES } from "./illustrationStatus";
+import type { VerdictPorte } from "./porteQualite";
 import { illustrationsEnabled } from "./illustration";
 import { alerterAdmin, notifierLivrePret } from "./notifications";
 
@@ -95,7 +96,7 @@ export async function illustrerLivre({ bookId, req, portrait }: EtapeIllustratio
       await lancerControle({ bookId, req, imageReport: imageReport ?? null });
       return;
     }
-    await terminerLivre(bookId, story, imageReport ?? null, episode);
+    await terminerLivre(bookId, story, imageReport ?? null, episode, req);
   } catch (e) {
     console.error("[livre] illustrations interrompues", bookId, String(e).slice(0, 300));
     // Le texte est déjà enregistré, mais un livre aux images interrompues n'est pas « prêt » :
@@ -144,7 +145,7 @@ export async function controlerLivre({ bookId, req, imageReport }: EtapeControle
   } catch (e) {
     console.error("[livre] relecture des images interrompue", bookId, String(e).slice(0, 200));
   }
-  await terminerLivre(bookId, story, imageReport, false);
+  await terminerLivre(bookId, story, imageReport, false, req);
 }
 
 /** Fabrication interrompue (exception, exécution tuée) : le livre est retenu, jamais marqué « prêt ». */
@@ -164,15 +165,14 @@ export async function retenirInterrompu(bookId: string, raison: string): Promise
 }
 
 /** Livre prêt : enregistré, parent prévenu, livres en attente relancés. */
-async function terminerLivre(bookId: string, story: Story, imageReport: string | null, episode: boolean): Promise<void> {
+async function terminerLivre(bookId: string, story: Story, imageReport: string | null, episode: boolean, req: StoryRequest | null = null): Promise<void> {
   // LA porte de qualité (porteQualite.ts) : image manquante, image restée fautive ou image non
   // vérifiée → le livre n'est JAMAIS montré au parent tel quel, aperçu gratuit compris. Il attend
   // dans l'atelier (« Illustrations à relire ») ; le parent est prévenu (sous 48 h).
   const verdict = porteQualite(story, { pagesApercu: PAGES_APERCU, imagesAttendues: illustrationsEnabled(), controleAttendu: controleActif() });
   if (!verdict.ok) {
-    console.error("[livre] retenu par la porte de qualité", bookId, verdict.raisons.join(" ; "), imageReport ?? "");
-    await retenirLivre(bookId, story, verdict);
-    return;
+    console.error("[livre] porte de qualité : à réparer", bookId, verdict.raisons.join(" ; "), imageReport ?? "");
+    if (await reparerOuLivrer(bookId, story, verdict, req, imageReport)) return;
   }
   // Relu juste avant d'écrire : une commande d'impression enregistrée pendant la vérification n'est pas effacée.
   await prisma.book.update({
@@ -198,4 +198,107 @@ async function terminerLivre(bookId: string, story: Story, imageReport: string |
     const { nombreEnAttente, relancerEnAttente } = await import("./attenteIllustrations");
     if ((await nombreEnAttente()) > 0) await relancerEnAttente().catch(() => undefined);
   }
+}
+
+/* ─── La réparation automatique (aucune relecture humaine) ─── */
+
+/**
+ * Un livre que la porte de qualité refuse n'attend personne : l'agent le répare lui-même, UNE fois,
+ * dans sa propre exécution. Les images restées fautives sont redessinées en scène simple (l'enfant seul
+ * dans le décor : c'est ce qui rate le moins), les images manquantes sont dessinées, puis tout le livre
+ * est revérifié. Après cette réparation, le livre part avec la meilleure version (l'atelier reçoit un
+ * e-mail pour information). Seul un livre dont une image manque encore, ou qui n'a jamais pu être
+ * vérifié (panne du vérificateur), attend dans l'atelier : il ne part jamais avec une page vide.
+ *
+ * Renvoie true si le livre a été pris en charge (réparation lancée, ou retenu), false s'il peut partir.
+ */
+export async function reparerOuLivrer(
+  bookId: string,
+  story: Story,
+  verdict: VerdictPorte,
+  req: StoryRequest | null,
+  imageReport: string | null,
+): Promise<boolean> {
+  if (!story.reparationAuto && req && !story.serie) {
+    const aReparer = preparerReparation(story, verdict, req.childFirstName);
+    await prisma.book.update({
+      where: { id: bookId },
+      data: { status: "generating", title: story.titre, pages: await avecDonneesFraiches(bookId, aReparer), errorMessage: `${EN_COURS}${Date.now()}` },
+    });
+    await lancerReparation({ bookId, req, imageReport });
+    return true;
+  }
+  const manquante = verdict.raisons.some((r) => r.startsWith("image manquante"));
+  const jamaisVerifie = verdict.raisons.some((r) => /non vérifiée|pas été vérifiées/.test(r));
+  if (manquante || jamaisVerifie) {
+    await retenirLivre(bookId, story, verdict);
+    return true;
+  }
+  // Réparé une fois : il part avec la meilleure version ; l'atelier est informé des pages encore douteuses.
+  await alerterAdmin(
+    "un livre est parti après réparation automatique (pour information)",
+    `Livre ${bookId} (« ${story.titre} ») : ${verdict.raisons.join(" ; ")}. Vous pouvez le regarder : ${getAppUrl()}/bibliotheque/${bookId}`,
+  ).catch(() => undefined);
+  return false;
+}
+
+/** Les pages à refaire : image retirée, scène simplifiée (l'enfant seul dans le décor), contrôles remis à zéro. */
+export function preparerReparation(story: Story, verdict: VerdictPorte, prenom: string): Story {
+  const fautives = new Set(verdict.pages);
+  const seul = (scene: string) =>
+    `${prenom} alone in this setting, calm and clearly visible: ${scene.split(/ONLY these characters are visible|Characters in this picture/)[0]!.trim().replace(/[.\s]+$/, "")}. ` +
+    `Only ${prenom} is in the picture, once; no other character, no animal, no plush toy; simple, uncluttered background.`;
+  // Livre fait à partir des planches : la planche validée reste, seule la retouche est refaite.
+  const planches = Boolean(story.planches);
+  return {
+    ...story,
+    reparationAuto: true,
+    couvertureUrl: fautives.has(-1) ? null : story.couvertureUrl,
+    couvertureScene: fautives.has(-1) && !planches && story.couvertureScene ? seul(story.couvertureScene).slice(0, 790) : story.couvertureScene,
+    pages: story.pages.map((p, i) =>
+      fautives.has(i) ? { ...p, imageUrl: null, ...(planches ? {} : { scene_illustration: seul(p.scene_illustration), presents: [] }) } : p,
+    ),
+    imagesARevoir: undefined,
+    controleImages: undefined,
+    retenue: undefined,
+    ficheEcart: undefined,
+  };
+}
+
+/** Déclenche la réparation dans une nouvelle exécution (5 minutes à elle) ; sinon sur place. */
+async function lancerReparation(etape: EtapeControle): Promise<void> {
+  const corps = JSON.stringify(etape);
+  try {
+    const r = await fetch(`${getAppUrl()}/api/internal/reparer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-signature": signer(corps) },
+      body: corps,
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (r.status === 202) return;
+    console.error("[livre] déclenchement de la réparation refusé :", r.status);
+  } catch (e) {
+    console.error("[livre] déclenchement de la réparation impossible :", String(e).slice(0, 160));
+  }
+  await reparerLivre(etape);
+}
+
+/** La réparation : dessine ce qui manque (scènes simplifiées comprises), revérifie tout, puis la porte. */
+export async function reparerLivre({ bookId, req, imageReport }: EtapeControle): Promise<void> {
+  const book = await prisma.book.findUnique({ where: { id: bookId }, select: { pages: true, status: true } });
+  const parsed = storySchema.safeParse(book?.pages);
+  if (!book || !parsed.success || book.status !== "generating") return;
+  let story = parsed.data;
+  const debut = Date.now();
+  try {
+    story = (await illustrateStory(story, req, null, { controle: false })).story;
+    if (controleActif()) {
+      const r = await controlerIllustrations(story, req, debut + 270_000);
+      console.log("[livre] réparation automatique,", r.bilan);
+      story = r.story;
+    }
+  } catch (e) {
+    console.error("[livre] réparation interrompue", bookId, String(e).slice(0, 200));
+  }
+  await terminerLivre(bookId, story, imageReport, false, req);
 }

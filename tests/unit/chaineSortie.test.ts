@@ -217,14 +217,20 @@ describe("Fin de fabrication d'un livre sur mesure", () => {
     expect(monde.alertes.join(" ")).toContain("retenu");
   }, 60_000); // le site attend 3 s avant de réessayer une vérification en panne
 
-  it("image restée fautive après tous les essais (héros en double) : retenu, aperçu gratuit compris", async () => {
+  it("image restée fautive après tous les essais (héros en double) : l'agent répare seul (l'enfant seul dans le décor), puis le livre part ; personne n'attend", async () => {
     const { illustrerLivre } = await import("@/lib/bookPipeline");
     livreEcrit("fautif", true);
     monde.vision = "double";
     await illustrerLivre({ bookId: "fautif", req: req(true), portrait: null });
-    expect(etat("fautif").status).toBe("draft");
-    expect(pagesDe("fautif").imagesARevoir?.length).toBeGreaterThan(0);
-    expect(monde.emails).toEqual(["relecture:fautif"]);
+    const p = etat("fautif").pages as { reparationAuto?: boolean; pages: { scene_illustration: string; imageUrl?: string | null }[] };
+    // Une seule réparation, faite par l'agent : les pages fautives redessinées en scène simple.
+    expect(p.reparationAuto).toBe(true);
+    expect(p.pages.slice(0, 3).some((x) => x.scene_illustration.startsWith("Kamil alone in this setting"))).toBe(true);
+    expect(monde.appels.filter((a) => String(a.corps.prompt ?? "").includes("Kamil alone in this setting")).length).toBeGreaterThan(0);
+    // Le livre part avec sa meilleure version ; le parent reçoit « prêt », jamais « sous 48 h ».
+    expect(etat("fautif").status).toBe("ready");
+    expect(monde.emails).toEqual(["pret:fautif"]);
+    expect(monde.alertes.join(" ")).toContain("après réparation automatique");
   });
 
   it("une image n'a pas pu être dessinée : le livre est retenu au lieu de partir avec une page vide", async () => {
@@ -247,13 +253,13 @@ describe("Une commande d'impression enregistrée pendant la vérification", () =
     expect(etat("commande").status).toBe("ready");
     expect((etat("commande").pages as { impressionsAValider?: { orderId: string }[] }).impressionsAValider?.[0]?.orderId).toBe("cmd1");
   });
-  it("ni quand le livre est retenu", async () => {
+  it("ni quand le livre passe par la réparation automatique", async () => {
     const { illustrerLivre } = await import("@/lib/bookPipeline");
     livreEcrit("commande2");
     monde.vision = "double";
     monde.commandePendant = "commande2";
     await illustrerLivre({ bookId: "commande2", req: req(), portrait: null });
-    expect(etat("commande2").status).toBe("draft");
+    expect(etat("commande2").status).toBe("ready");
     expect((etat("commande2").pages as { impressionsAValider?: { orderId: string }[] }).impressionsAValider?.[0]?.orderId).toBe("cmd1");
   });
 });
@@ -275,14 +281,15 @@ describe("Après l'achat d'un aperçu", () => {
     expect(monde.alertes).toEqual([]);
   });
 
-  it("une page dessinée après l'achat reste fautive : le livre acheté est retenu, pas remis tel quel", async () => {
+  it("une page dessinée après l'achat reste fautive : l'agent répare le livre acheté, puis le remet au parent", async () => {
     const { illustrerLivre } = await import("@/lib/bookPipeline");
     const { debloquerLivre } = await import("@/lib/apercu");
     livreEcrit("achat2", true);
     await illustrerLivre({ bookId: "achat2", req: req(true), portrait: null });
     monde.vision = "double";
     await debloquerLivre("achat2");
-    expect(etat("achat2").status).toBe("draft");
-    expect(monde.alertes.join(" ")).toContain("retenu");
+    expect((etat("achat2").pages as { reparationAuto?: boolean }).reparationAuto).toBe(true);
+    expect(etat("achat2").status).toBe("ready");
+    expect(monde.alertes.join(" ")).toContain("après réparation automatique");
   });
 });
