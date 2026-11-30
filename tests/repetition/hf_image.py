@@ -17,14 +17,14 @@ def dessiner():
                    seed=d["seed"], randomize_seed=False, width=1024, height=1024, num_inference_steps=28, guidance_scale=4,
                    prompt_upsampling=False, api_name="/infer")
 
-# Le service gratuit refuse parfois une demande (machine occupée) : deux nouvelles tentatives.
-for essai in range(3):
+# Le service gratuit refuse parfois une demande (machine occupée, quota du jour) : une nouvelle tentative.
+for essai in range(2):
   try:
     r = dessiner()
     break
   except Exception as e:
     print("essai", essai + 1, "refusé :", repr(e)[:200], "| images :", len(d["images"]), "| consigne :", len(d["prompt"]), file=sys.stderr)
-    if essai == 2:
+    if essai == 1:
       raise
     time.sleep(20)
 print(r[0]["path"] if isinstance(r[0], dict) else r[0])
