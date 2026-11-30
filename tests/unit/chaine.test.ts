@@ -680,3 +680,32 @@ describe("Le modèle de ressemblance allumé (PuLID)", () => {
     }
   });
 });
+
+describe("Toutes les histoires dans tous les styles", () => {
+  it("le Petit Poucet en aquarelle : même texte, pas de planches 3D, chaque image dessinée en aquarelle pour ce livre", async () => {
+    const { maitressePour } = await import("@/lib/histoiresMaitresses");
+    const { histoireDepuisMaitresse } = await import("@/lib/maitresseGenerateur");
+    const { clesPlanches } = await import("@/lib/planches");
+    const { illustrateStory } = await import("@/lib/storyGenerator");
+    const h = maitressePour("petit-poucet", 6)!;
+    // Les planches 3D existent et sont validées : elles ne doivent pas servir à un livre en aquarelle.
+    for (const k of clesPlanches(h)) monde.planches.push({ histoire: h.id, style: "anim3d", cle: k.cle, url: await fausseImage(`planche ${k.cle}`), valide: true });
+    const req = { ...reqBase, style: "aquarelle" as const, mode: "theme" as const, themeId: "petit-poucet" };
+    const story = await histoireDepuisMaitresse(h, req);
+    const en3d = await histoireDepuisMaitresse(h, { ...req, style: "anim3d" as const });
+    expect(story.planches).toBeUndefined();
+    expect(en3d.planches).toBeTruthy();
+    expect(story.pages.map((p) => p.texte)).toEqual(en3d.pages.map((p) => p.texte));
+
+    monde.appels.length = 0;
+    const { story: illustre } = await illustrateStory(story, req, portrait, { controle: false });
+    const d = dessins();
+    expect(d.some((a) => String(a.corps.prompt).startsWith("Image 1 is a finished, approved book page"))).toBe(false);
+    const pages = d.filter((a) => !String(a.corps.prompt).includes("Character model sheet"));
+    expect(pages.length).toBeGreaterThan(5);
+    const { FICHES_STYLE } = await import("@/lib/bibleVisuelle");
+    for (const a of pages) expect(String(a.corps.prompt)).toContain(FICHES_STYLE.aquarelle!.technique);
+    expect(illustre.style).toBe("aquarelle");
+    expect(illustre.pages.every((p) => p.imageUrl)).toBe(true);
+  });
+});

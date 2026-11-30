@@ -27,7 +27,7 @@ import { checkDailyBookLimit, estAdmin } from "@/lib/rateLimit";
 import { generateStory } from "@/lib/storyGenerator";
 import { lancerRelecture, livrer } from "@/lib/livraison";
 import { describeChildFromPhoto } from "@/lib/illustration";
-import { aMaitresse, findThemeById, reserveClub, themeOuvert } from "@/lib/themes";
+import { findThemeById, reserveClub, themeOuvert } from "@/lib/themes";
 import { getAbonnement, inclureLivre } from "@/lib/subscription";
 import type { LongueurKey } from "@/lib/validation";
 import { STYLE_DEFAUT, styleOuvert, stylesPourAge, type IllustrationStyle } from "@/lib/style_config";
@@ -163,9 +163,8 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   });
   if (!child) return { ok: false, message: "Enfant introuvable." };
 
-  // Une histoire toute prête est dessinée dans le style de ses planches validées (la 3D) ;
-  // partout ailleurs, classiques compris, le parent choisit son style.
-  if (input.mode === "theme" && aMaitresse(input.themeId)) input.style = STYLE_DEFAUT;
+  // Toutes les histoires se font dans tous les styles (une histoire toute prête en 3D part de ses planches).
+  if (!input.style) input.style = STYLE_DEFAUT;
   // Seuls les thèmes qui ont une histoire validée sont proposés (les administrateurs peuvent tout tester).
   if (input.mode === "theme" && !themeOuvert(input.themeId, child.age) && !estAdmin(user.email)) {
     return { ok: false, message: "Cette histoire arrive bientôt. Choisissez-en une autre, ou racontez votre idée." };
@@ -177,7 +176,8 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   if (prete && formData.get("genre") !== "fille" && formData.get("genre") !== "garcon") {
     return { ok: false, message: `Indiquez si ${child.firstName} est une fille ou un garçon (étape « Le héros ») : le texte de cette histoire s'accorde avec.` };
   }
-  if (prete && !estAdmin(user.email)) {
+  // Ses planches (en 3D) ne servent qu'en 3D : dans un autre style, ses images sont dessinées pour ce livre.
+  if (prete && input.style === STYLE_DEFAUT && !estAdmin(user.email)) {
     const { planchesPretes } = await import("@/lib/planches");
     if (!(await planchesPretes(prete, STYLE_DEFAUT))) {
       const { alerterAdmin } = await import("@/lib/notifications");

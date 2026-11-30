@@ -176,19 +176,22 @@ export default function CreateBookForm({
   const [extras, setExtras] = useState<Extra[]>([]);
   const majExtra = (i: number, patch: Partial<Extra>) => setExtras((xs) => xs.map((x, k) => (k === i ? { ...x, ...patch } : x)));
   const groupe = groupePourAge(age);
-  // Une histoire toute prête se dessine dans le style de ses planches validées (la 3D) ;
-  // partout ailleurs, classiques compris, le parent choisit son style.
-  const classiqueChoisi = mode === "theme" && aMaitresse(themeId);
+  // Toutes les histoires se font dans tous les styles. Une histoire toute prête propose la 3D d'abord :
+  // ses images partent alors de ses planches validées ; dans un autre style, elles sont dessinées pour ce livre.
   const sansDoudou = mode === "theme" && Boolean(findThemeById(themeId)?.sansDoudou);
   // Histoire toute prête : ses images partent des planches validées, où seuls l'enfant et son doudou changent.
   const histoirePrete = mode === "theme" && aMaitresse(themeId);
-  const stylesAge: IllustrationStyle[] = classiqueChoisi
-    ? [STYLE_DEFAUT]
-    : [STYLE_DEFAUT, ...groupe.styles.filter((k) => k !== STYLE_DEFAUT && stylesPourAge(age).includes(k)), ...stylesPourAge(age).filter((k) => k !== STYLE_DEFAUT && !groupe.styles.includes(k))];
-  const stylePropose = !styleChoisi && styleBibliotheque && !classiqueChoisi ? styleBibliotheque : style;
+  const stylesAge: IllustrationStyle[] = [
+    STYLE_DEFAUT,
+    ...groupe.styles.filter((k) => k !== STYLE_DEFAUT && stylesPourAge(age).includes(k)),
+    ...stylesPourAge(age).filter((k) => k !== STYLE_DEFAUT && !groupe.styles.includes(k)),
+  ];
+  const stylePropose = !styleChoisi && styleBibliotheque && !histoirePrete ? styleBibliotheque : style;
   const styleAffiche: IllustrationStyle =
     stylesAge.includes(stylePropose) && styleOuvert(stylePropose) ? stylePropose : stylesAge.find(styleOuvert) ?? STYLE_DEFAUT;
-  const stylesVisibles = voirStyles ? stylesAge : [styleAffiche, ...stylesAge.filter((s) => s !== styleAffiche && styleOuvert(s))].slice(0, 4);
+  // Ordre fixe : la vignette touchée ne change pas de place (sinon on croit que le clic n'a pas pris).
+  const quatreStyles = stylesAge.filter(styleOuvert).slice(0, 4);
+  const stylesVisibles = voirStyles ? stylesAge : quatreStyles.includes(styleAffiche) ? quatreStyles : [...quatreStyles.slice(0, 3), styleAffiche];
 
   const [erreur, setErreur] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -722,8 +725,10 @@ export default function CreateBookForm({
           <div>
             <h2 className="font-serif text-2xl">Le style des dessins</h2>
             <p className="mt-1 text-sm text-magique-texteClair">
-              {classiqueChoisi
-                ? "Cette histoire toute prête est dessinée en 3D. Pour choisir un autre style de dessin, prenez un autre thème ou « Mon idée à moi »."
+              {histoirePrete
+                ? styleAffiche === STYLE_DEFAUT
+                  ? "En 3D, les images de cette histoire partent de nos dessins déjà vérifiés : c'est le choix le plus sûr. Vous pouvez choisir un autre style."
+                  : "Dans ce style, les images de cette histoire sont dessinées spécialement pour ce livre, puis vérifiées une à une."
                 : styleBibliotheque && styleAffiche === styleBibliotheque
                 ? `Le style de la bibliothèque de ${prenom} est déjà choisi, pour que ses livres se ressemblent. Vous pouvez en changer.`
                 : `Le style conseillé est déjà choisi. Seuls les styles adaptés à ${age} ans sont proposés.`}
