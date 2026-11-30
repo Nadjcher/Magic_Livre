@@ -63,6 +63,8 @@ interface Inventaire {
   characters?: {
     name?: string;
     count?: number;
+    /** Nombre d'individus vus pour ce personnage (un groupe « trois cochons » = 3). */
+    individuals?: number;
     species_seen?: string;
     same_design_as_reference?: boolean;
     size?: string;
@@ -78,6 +80,8 @@ interface Inventaire {
   explicit_rule_violations?: string[];
   /** Défauts de dessin graves, visibles au premier regard (membre en trop, visage fondu, corps fusionnés). */
   anatomy_defects?: string[];
+  /** Yeux du héros et des personnages qui ne vont pas (louchent, tailles différentes, regard fixe et exorbité). */
+  eye_problems?: string[];
   contradictions_with_scene?: string[];
   unexpected_characters?: string[];
   letters_or_text?: boolean;
@@ -87,6 +91,16 @@ interface Inventaire {
 }
 
 export const estPeluche = (d: string) => /plush|cuddly toy|never alive|soft toy/i.test(d);
+/** Combien d'individus un personnage compte (« THREE PIGLETS: … » → 3) ; 1 par défaut. */
+export function nombreAttendu(description: string): number {
+  const mots: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, twin: 2, twins: 2 };
+  // Seulement l'en-tête (« THREE PIGLETS: ») ou le tout début de la description (« three small piglets… ») :
+  // « a bear with two round ears » ne veut pas dire deux ours.
+  const entete = /^\s*([A-Z][A-Z' -]*?)\s*:\s*(.*)$/s.exec(description);
+  const debut = `${entete?.[1] ?? ""} | ${(entete?.[2] ?? description).trim().split(/[,;(]/)[0]!.split(/\s+/).slice(0, 2).join(" ")}`.toLowerCase();
+  const m = /(?:^|[\s|])(two|three|four|five|six|seven|twins?|[2-7])\b/.exec(debut);
+  return m ? mots[m[1]!] ?? Number(m[1]) : 1;
+}
 const estMinuscule = (d: string) => /\btiny\b|toy-figurine|figurine|teacup|egg cup|25 cm/i.test(d);
 const estHumain = (d: string) => /^(human|tiny elf|elf)\b|\bboy\b|\bgirl\b|\belf\b/i.test(d.trim()) && !estPeluche(d);
 /** Espèce attendue d'une peluche (« rabbit », « bear »…), lue dans sa fiche. */
@@ -132,14 +146,15 @@ export async function verifier(
       '- "plush_toys": also before looking at the reference sheets, list EVERY plush / cuddly toy visible in the page, with the animal it ACTUALLY looks like (judge by its ears, muzzle, tail and shape: a dog has a long muzzle and floppy ears, a bear has small round ears and a short muzzle, a cat has pointed ears and whiskers, a rabbit has long ears) and its color. Do not assume what it should be.',
       `- "other_humans": every person in the page other than ${heros.nom} and other than the tiny characters listed below, with "adult_or_child" (judge by size and body proportions) and "dressed_like_hero" (true if wearing the same pyjamas or outfit as ${heros.nom}). [] if none.`,
       `- "hero": how many times ${heros.nom} appears ("count"); his pose ("pose": "standing", "crouching", "kneeling" or "sitting"); the hair color on the REFERENCE sheet ("hair_reference") and on the PAGE ("hair_seen"), each one word among: blond, light brown, chestnut, dark brown, black, red, grey (look at the lit parts of the hair, not the shadows); the hair texture on the REFERENCE sheet ("hair_texture_reference") and on the PAGE ("hair_texture_seen"), each one word among: straight, wavy, curly, coily; the skin tone on the REFERENCE sheet ("skin_reference") and on the PAGE ("skin_seen"), each among: very light, light, medium, tan, brown, dark (judge the lit skin, not the colored light of the scene); whether face and outfit match the reference ("face_and_outfit_match_reference").`,
-      `- "characters": for EACH of these characters: ${cast.length ? cast.map((c) => c.nom).join(", ") : "(none)"}: "name", "count" (how many times it appears, 0 if absent), "species_seen" (what it looks like: rabbit, bear, dog, boy, elf…), "same_design_as_reference" (same species, colors and look as its reference sheet), "top_reaches" (where the top of its head or hat reaches on ${heros.nom}'s body as drawn: "below knee", "knee to chest" or "chest or higher"; judge its OWN body height, ignoring what it stands on: imagine it standing on the same ground as ${heros.nom}), "animal_ears_or_animal_head" (true if it has animal ears or an animal head).`,
+      `- "characters": for EACH of these characters: ${cast.length ? cast.map((c) => c.nom).join(", ") : "(none)"}: "name", "count" (how many times it appears, 0 if absent), "individuals" (COUNT ONE BY ONE how many individual creatures of this kind you see, e.g. 4 if four piglets are visible), "species_seen" (what it looks like: rabbit, bear, dog, boy, elf…), "same_design_as_reference" (same species, colors and look as its reference sheet), "top_reaches" (where the top of its head or hat reaches on ${heros.nom}'s body as drawn: "below knee", "knee to chest" or "chest or higher"; judge its OWN body height, ignoring what it stands on: imagine it standing on the same ground as ${heros.nom}), "animal_ears_or_animal_head" (true if it has animal ears or an animal head).`,
       '- "explicit_rule_violations": ONLY the rules the scene states explicitly with "never", "no", "not", "only" or "exactly" (e.g. "never a paved path", "Poucet is the only small character") that the picture clearly breaks, quoting the rule; [] if none. Do NOT list differences of pose, action, props or details. Descriptions of characters (in parentheses or after a name, e.g. "never alive") are not rules: a plush toy sitting, propped up or held is NOT alive. A picture INSIDE the picture (an open book, a drawing, a painting) is never checked against the scene rules.',
       '- "unexpected_characters": people or creatures that are neither listed above nor mentioned in the scene; [] if none.',
       '- "anatomy_defects": ONLY gross drawing accidents that a parent would notice at first glance: an extra or missing arm or leg, two heads, a melted or badly distorted face, eyes at clearly different heights, a body fused with another character or with an object. Name the character and the defect. Do NOT count fingers, do NOT report stylized cartoon proportions (big head, big eyes, small hands). [] if none; when in doubt, [].',
+      `- "eye_problems": look closely at the EYES of ${heros.nom} and of every character: report when the two eyes of one face do not match each other (looking in different directions, crossed, different sizes or shapes, at different heights), or when they look bulging, staring or wide-open in a vacant or startled way that the scene does not ask for. Big round cartoon eyes are fine when both eyes match and the look is natural. Name the character. [] if none.`,
       '- "letters_or_text", "blank_unpainted_area" (a white or empty unpainted part), "frightening": true or false.',
       `- "style_consistent": ${style || "the whole picture keeps one consistent rendering style"} (true or false).`,
       "Ignore small props (a pencil, a lamp, a cup), small patterns on clothes, and everything shown inside an open book or a picture on the wall.",
-      'JSON only, exactly these keys: {"page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
+      'JSON only, exactly these keys: {"page_hair": "", "heights": [], "plush_toys": [{"animal": "", "color": ""}], "other_humans": [], "hero": {...}, "characters": [...], "explicit_rule_violations": [], "unexpected_characters": [], "anatomy_defects": [], "eye_problems": [], "letters_or_text": false, "blank_unpainted_area": false, "style_consistent": true, "frightening": false}',
     );
   } else lignes.push(
     `The LAST image is the page illustration to check. Scene requested: ${scene}`,
@@ -369,6 +384,7 @@ export function jugerInventaire(
       f.push(`The plush toy ${c.nom} must keep the colour of its reference sheet, not ${bonne.color}.`);
     }
   }
+  for (const d of (v.eye_problems ?? []).slice(0, 2)) if (d?.trim()) f.push(`Fix the eyes: ${d.trim()}. Both eyes of each face match (same size, same direction, natural look).`);
   const vus = v.characters ?? [];
   // Hauteurs mesurées à l'aveugle (fraction de la taille du héros) : un « minuscule » dépasse rarement 0,3.
   const petits = (v.heights ?? []).map((x) => x.fraction).filter((n): n is number => typeof n === "number" && n > 0 && n < 1.5);
@@ -379,7 +395,12 @@ export function jugerInventaire(
       f.push(`${c.nom} is missing: draw ${c.nom} exactly as on the reference sheet.`);
       continue;
     }
-    if ((x.count ?? 1) > 1) f.push(`${c.nom} appears ${x.count} times: draw ${c.nom} only ONCE.`);
+    // Un groupe (« trois cochons ») : le bon nombre d'individus, compté un par un ; sinon un seul exemplaire.
+    const attendus = nombreAttendu(c.description);
+    if (attendus > 1) {
+      const vusN = x.individuals ?? x.count;
+      if (vusN !== undefined && vusN !== attendus) f.push(`Exactly ${attendus} ${c.nom} (seen: ${vusN}): draw exactly ${attendus}, no more, no less.`);
+    } else if ((x.count ?? 1) > 1 || (x.individuals ?? 1) > 1) f.push(`${c.nom} appears ${Math.max(x.count ?? 1, x.individuals ?? 1)} times: draw ${c.nom} only ONCE.`);
     const attendue = peluche ? especeAttendue(c.description) : null;
     const vue = x.species_seen ?? "";
     if (attendue && vue && !memeEspece(attendue, vue) && !f.some((m) => m.includes(`plush toy ${c.nom}`))) {

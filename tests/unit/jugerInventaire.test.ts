@@ -108,3 +108,24 @@ describe("ressemblance de la fiche et couleur du doudou", () => {
     expect(couleursDifferentes(lapin, "brown")).toBe(true);
   });
 });
+
+describe("Le nombre et les yeux (vus sur une vraie image : quatre cochons au lieu de trois, des yeux qui fixent)", () => {
+  const cochons = { nom: "Les cochons", description: "THREE PIGLETS: three small pink piglets standing on two legs; never more than three." };
+  const avec = (individus: number, yeux: string[] = []) =>
+    ({ ...bon, characters: [{ name: "Les cochons", count: 1, individuals: individus, species_seen: "piglets", same_design_as_reference: true }], plush_toys: [], heights: [], eye_problems: yeux }) as never;
+
+  it("un groupe annoncé « trois » doit compter exactement trois individus", async () => {
+    const { nombreAttendu } = await import("@/lib/controleIllustrations");
+    expect(nombreAttendu(cochons.description)).toBe(3);
+    expect(nombreAttendu("BEAR: a brown bear cub with two round ears")).toBe(1);
+    expect(nombreAttendu("TWINS: two little girls with red bows")).toBe(2);
+    expect(jugerInventaire(avec(4), heros, [cochons]).join(" ")).toContain("Exactly 3 Les cochons (seen: 4)");
+    expect(jugerInventaire(avec(3), heros, [cochons]).join(" ")).not.toContain("Exactly 3");
+  });
+
+  it("des yeux qui ne vont pas (regard fixe, yeux qui ne regardent pas au même endroit) font refaire l'image", () => {
+    const f = jugerInventaire(avec(3, ["Léo: eyes bulging and staring, not looking in the same direction"]), heros, [cochons]);
+    expect(f.join(" ")).toContain("Fix the eyes");
+    expect(jugerInventaire(avec(3, []), heros, [cochons]).join(" ")).not.toContain("Fix the eyes");
+  });
+});
