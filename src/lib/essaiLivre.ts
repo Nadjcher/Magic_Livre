@@ -13,7 +13,10 @@ import type { Story } from "./storySchema";
 
 type Images = { portrait?: string | null; fiche?: string | null; couverture: string | null; pages: (string | null)[] };
 export interface Essai {
-  statut: "dessin" | "controle" | "fini" | "erreur";
+  statut: "ecriture" | "relecture" | "dessin" | "controle" | "fini" | "erreur";
+  /** « images » : texte d'essai fixe de 4 pages ; « complet » : une VRAIE histoire écrite et relue par le site. */
+  mode?: "images" | "complet";
+  texte?: { titre: string; pages: string[]; qualite?: Story["qualite"]; plan?: unknown };
   debut: number;
   avant?: number;
   apres?: number;
@@ -86,15 +89,70 @@ async function requete() {
   return { childFirstName: "Léo", childAge: 6, mode: "theme" as const, themeId: "trois-petits-cochons", longueur: "courte" as const, style: "anim3d" as const, photo, genre: "garcon" as const };
 }
 
-/** Un essai est-il en cours (moins de 10 minutes) ? Évite de payer deux fois sur un double clic. */
+/** Un essai est-il en cours (moins de 15 minutes) ? Évite de payer deux fois sur un double clic. */
+export function enCours(e: Essai | null): boolean {
+  return Boolean(e && !["fini", "erreur"].includes(e.statut) && Date.now() - e.debut < 15 * 60_000);
+}
 export async function essaiEnCours(): Promise<boolean> {
-  const e = await lireEssai();
-  return Boolean(e && (e.statut === "dessin" || e.statut === "controle") && Date.now() - e.debut < 10 * 60_000);
+  return enCours(await lireEssai());
 }
 
-/** Étape 1 : portrait (comme sur le site), fiches, couverture et 4 pages, sans contrôle. */
-export async function dessinerEssai(): Promise<void> {
-  const etat: Essai = { statut: "dessin", debut: Date.now(), avant: await depense() };
+/** L'étape suivante dans sa propre exécution (5 minutes à elle) ; sinon sur place. */
+async function suivante(etape: "relire" | "dessiner" | "controler"): Promise<void> {
+  const { signer } = await import("./bookPipeline");
+  const corps = JSON.stringify({ etape });
+  const r = await fetch(`${getAppUrl()}/api/internal/essai`, { method: "POST", headers: { "Content-Type": "application/json", "x-signature": signer(corps) }, body: corps, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  if (r?.status === 202) return;
+  if (etape === "relire") await relireEssai();
+  else if (etape === "dessiner") await dessinerEssai(true);
+  else await controlerEssai();
+}
+
+const texteDe = (st: Story): Essai["texte"] => ({ titre: st.titre, pages: st.pages.map((x) => x.texte), qualite: st.qualite, plan: st.plan });
+
+/** Essai complet, étape 1 : une vraie histoire des Trois Petits Cochons, écrite par l'autrice du site (20 pages). */
+export async function ecrireEssai(): Promise<void> {
+  const etat: Essai = { statut: "ecriture", mode: "complet", debut: Date.now(), avant: await depense() };
+  await ecrire(etat);
+  try {
+    const { generateStory } = await import("./storyGenerator");
+    // Sans la photo : l'écriture n'en a pas besoin (sinon un portrait serait dessiné en plus, et payé).
+    const { photo: _photo, ...req } = await requete();
+    void _photo;
+    const r = await generateStory(req, { illustrer: false, relire: false });
+    if (!r.ok) throw new Error(`écriture : ${r.message}`);
+    await ecrire({ ...etat, statut: "relecture", story: r.story, texte: texteDe(r.story), apres: await depense() });
+    await suivante("relire");
+  } catch (e) {
+    await ecrire({ ...etat, statut: "erreur", erreur: String(e).slice(0, 400), apres: await depense() });
+  }
+}
+
+/** Essai complet, étape 2 : la relectrice note l'histoire (et la fait réécrire si besoin), comme sur le site. */
+export async function relireEssai(): Promise<void> {
+  const etat = await lireEssai();
+  if (!etat?.story || etat.statut !== "relecture") return;
+  try {
+    const { relireHistoire } = await import("./storyGenerator");
+    const { cadrerScenes, consoliderFiche } = await import("./ficheHistoire");
+    const { photo: _photo, ...req } = await requete();
+    void _photo;
+    const relue = cadrerScenes(consoliderFiche(await relireHistoire(etat.story, req)));
+    await ecrire({ ...etat, statut: "dessin", story: relue, texte: texteDe(relue), apres: await depense() });
+    await suivante("dessiner");
+  } catch (e) {
+    await ecrire({ ...etat, statut: "erreur", story: undefined, erreur: String(e).slice(0, 400), apres: await depense() });
+  }
+}
+
+/**
+ * Portrait (comme sur le site), fiches, couverture et pages, sans contrôle. Essai « images » : le texte fixe de
+ * 4 pages. Essai complet (suite de la relecture) : l'histoire écrite, dont la couverture et les 3 premières pages.
+ */
+export async function dessinerEssai(suite = false): Promise<void> {
+  const precedent = suite ? await lireEssai() : null;
+  if (suite && (!precedent?.story || precedent.statut !== "dessin")) return;
+  const etat: Essai = precedent ?? { statut: "dessin", mode: "images", debut: Date.now(), avant: await depense() };
   await ecrire(etat);
   try {
     const { dessinerPortrait, traitsDepuisPhoto } = await import("./heros");
@@ -105,7 +163,8 @@ export async function dessinerEssai(): Promise<void> {
     const pr = await dessinerPortrait(req.photo, lu.traits, "anim3d", 1, lu.traitsEn);
     if ("erreur" in pr) throw new Error(`portrait : ${pr.erreur} ${pr.detail ?? ""}`);
     const portrait = pr.portraits[0]!;
-    const { story } = await illustrateStory(cadrerScenes(consoliderFiche(histoire())), { ...req, appearance: lu.traits }, portrait.ref, { controle: false });
+    const base = precedent?.story ? { ...precedent.story, apercu: true } : cadrerScenes(consoliderFiche(histoire()));
+    const { story } = await illustrateStory(base, { ...req, appearance: lu.traits, apercu: Boolean(precedent?.story) }, portrait.ref, { controle: false });
     const suite: Essai = {
       ...etat,
       statut: "controle",
@@ -115,15 +174,11 @@ export async function dessinerEssai(): Promise<void> {
         portrait: await vignette(portrait.imageUrl),
         fiche: await vignette(story.fiches?.heros),
         couverture: await vignette(story.couvertureUrl),
-        pages: await Promise.all(story.pages.map((x) => vignette(x.imageUrl))),
+        pages: await Promise.all(story.pages.filter((x) => x.imageUrl).map((x) => vignette(x.imageUrl))),
       },
     };
     await ecrire(suite);
-    // Étape 2 dans sa propre exécution (5 minutes à elle) ; sinon sur place.
-    const { signer } = await import("./bookPipeline");
-    const corps = JSON.stringify({ essai: true });
-    const r = await fetch(`${getAppUrl()}/api/internal/essai`, { method: "POST", headers: { "Content-Type": "application/json", "x-signature": signer(corps) }, body: corps, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (r?.status !== 202) await controlerEssai();
+    await suivante("controler");
   } catch (e) {
     await ecrire({ ...etat, statut: "erreur", erreur: String(e).slice(0, 400), apres: await depense() });
   }
@@ -143,7 +198,7 @@ export async function controlerEssai(): Promise<void> {
       story: undefined,
       bilan: r.bilan,
       apres: await depense(),
-      apresControle: { couverture: await vignette(r.story.couvertureUrl), pages: await Promise.all(r.story.pages.map((x) => vignette(x.imageUrl))) },
+      apresControle: { couverture: await vignette(r.story.couvertureUrl), pages: await Promise.all(r.story.pages.filter((x) => x.imageUrl).map((x) => vignette(x.imageUrl))) },
     });
   } catch (e) {
     await ecrire({ ...etat, statut: "erreur", story: undefined, erreur: String(e).slice(0, 400), apres: await depense() });
