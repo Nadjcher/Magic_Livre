@@ -62,7 +62,8 @@ export type IllustrationStyle =
   | "anim3d"
   | "crayon"
   | "classique"
-  | "pixel";
+  | "pixel"
+  | "luxe";
 
 /**
  * Catalogue des styles proposés au parent. L'ordre d'affichage est celui-ci :
@@ -78,6 +79,8 @@ export const ILLUSTRATION_STYLES: Record<
     prompt: string;
     /** Âge minimum conseillé (manga, BD, réaliste… ne conviennent pas aux tout-petits). */
     ageMin: number;
+    /** Style réservé à un univers (pas encore proposé seul dans le formulaire). */
+    universSeulement?: boolean;
   }
 > = {
   // Le style de la maison (choisi le 11 novembre) : par défaut, et imposé pour
@@ -204,6 +207,16 @@ export const ILLUSTRATION_STYLES: Record<
       "pixels, low resolution grid, hard pixel edges, limited flat color palette with dithering, no smooth " +
       "gradients, no painterly brushwork, no realistic rendering; cute chunky sprites with readable faces",
   },
+  // L'univers « Luxe » (décision du 1er déc. 2026) : le luxe est dans le rendu, celui d'un album d'art haut de gamme.
+  luxe: {
+    label: "Luxe",
+    ageMin: 1,
+    description: "Un album d'art : peinture fine, reflets dorés",
+    prompt:
+      "luxurious fine-art children's picture book illustration, richly detailed hand-painted gouache and oil, delicate " +
+      "gold-leaf highlights, deep jewel tones, velvety textures, soft museum-quality light, elegant and timeless",
+    universSeulement: true,
+  },
 };
 
 /**
@@ -231,7 +244,7 @@ export const STYLE_DEFAUT: IllustrationStyle = "anim3d";
 
 export function stylesPourAge(age: number): IllustrationStyle[] {
   return (Object.keys(ILLUSTRATION_STYLES) as IllustrationStyle[]).filter(
-    (k) => age >= ILLUSTRATION_STYLES[k].ageMin,
+    (k) => age >= ILLUSTRATION_STYLES[k].ageMin && !ILLUSTRATION_STYLES[k].universSeulement,
   );
 }
 

@@ -101,6 +101,11 @@ export const FICHES_STYLE: Record<string, FicheStyle> = {
     interdits: "fine details, thin lines, smooth gradients, painterly brushwork, realistic rendering",
     yeux: "simple readable pixel eyes",
   },
+  luxe: {
+    technique: "a luxurious fine-art picture book painting: richly detailed hand-painted gouache and oil, velvety textures, delicate gold-leaf highlights on light and ornaments, the scene running to all four edges of the image",
+    palette: "deep jewel tones (sapphire, emerald, ruby, ivory) warmed by touches of gold",
+    interdits: "3D render, flat cartoon colors, thick outlines, photographic rendering, ANY frame, border or ornamental margin around the picture",
+  },
 };
 
 /** Bloc STYLE de la consigne type pour un style : sa fiche, puis les règles communes de cadrage et de lumière. */

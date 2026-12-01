@@ -134,6 +134,7 @@ async function transformerPhoto(photo: Ref, style: IllustrationStyle, seed: numb
 const STYLE_COURT: Partial<Record<IllustrationStyle, string>> = {
   anim3d: "3D animated film style",
   maison: "hand-painted watercolor and gouache children's book illustration",
+  luxe: "luxurious fine-art painted picture book illustration with delicate gold highlights",
 };
 
 /**

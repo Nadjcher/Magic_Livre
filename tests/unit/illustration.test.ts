@@ -57,6 +57,7 @@ describe("construction du prompt d'illustration", () => {
       "classique",
       "crayon",
       "feerique",
+      "luxe",
       "maison",
       "manga",
       "papier",
@@ -64,6 +65,14 @@ describe("construction du prompt d'illustration", () => {
       "pixel",
       "realiste",
     ]);
+  });
+
+  it("le style « Luxe » existe pour son univers, mais n'est pas proposé seul dans le formulaire", async () => {
+    const { stylesPourAge } = await import("@/lib/style_config");
+    const { UNIVERS } = await import("@/lib/univers");
+    expect(ILLUSTRATION_STYLES.luxe.universSeulement).toBe(true);
+    expect(stylesPourAge(8)).not.toContain("luxe");
+    expect(UNIVERS.map((u) => u.style)).toEqual(["feerique", "aventure", "manga", "luxe"]);
   });
 
   it("chaque style a un libellé, une description et un prompt non vides", () => {
