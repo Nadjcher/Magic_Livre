@@ -31,7 +31,7 @@ function dessinerHF(modele: "flux2" | "kontext", prompt: string, images: string[
   });
   n++;
   const sortie = execFileSync("python3", ["-I", path.resolve("tests/repetition/hf_image.py")], {
-    input: JSON.stringify({ modele, prompt: prompt.slice(0, 3800), images: chemins, seed }),
+    input: JSON.stringify({ modele, prompt, images: chemins, seed }),
     encoding: "utf8",
     timeout: 15 * 60_000,
     env: process.env,

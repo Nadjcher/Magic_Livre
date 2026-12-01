@@ -8,7 +8,11 @@ from gradio_client import Client, handle_file
 
 d = json.loads(sys.stdin.read())
 # La démonstration gratuite de FLUX.2 plante (RuntimeError) au-delà de cinq ou six paragraphes : même consigne, d'un seul bloc.
-d["prompt"] = " ".join(x.strip() for x in d["prompt"].split("\n\n") if x.strip())
+# La démonstration gratuite ne lit que le début d'une longue consigne : la SCÈNE (à la fin sur le site) passe en tête,
+# sinon toutes les pages redessinent la même image.
+blocs = [x.strip() for x in d["prompt"].split("\n\n") if x.strip()]
+blocs.sort(key=lambda x: 0 if x.startswith("SCENE:") else 1)
+d["prompt"] = " ".join(blocs)
 def dessiner():
   if d["modele"] == "kontext":
     c = Client("black-forest-labs/FLUX.1-Kontext-Dev", token=os.environ["HF_TOKEN"], verbose=False)
