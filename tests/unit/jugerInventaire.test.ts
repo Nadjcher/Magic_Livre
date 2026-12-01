@@ -151,3 +151,19 @@ describe("Vus en premier, à l'aveugle : le texte et le nombre d'enfants (examen
     expect(jugerInventaire(v({ children_seen: 1, text_seen: [] }), heros, [])).toEqual([]);
   });
 });
+
+describe("Le visage jugé seul, et les groupes rappelés sur chaque image (essai du 1er déc.)", () => {
+  it("un autre enfant sur la page (visage différent) fait refaire l'image ; « légèrement différent » passe", () => {
+    const v = (face: string) => ({ ...bon, hero: { ...bon.hero, same_child_face: face }, characters: [], plush_toys: [], heights: [] }) as never;
+    expect(jugerInventaire(v("different child"), heros, []).join(" ")).toContain("FACE must be exactly the face of the reference");
+    expect(jugerInventaire(v("slightly different"), heros, []).join(" ")).not.toContain("FACE must be");
+    expect(jugerInventaire(v("same"), heros, []).join(" ")).not.toContain("FACE must be");
+  });
+  it("un groupe de trois est rappelé « exactement trois » dans la fiche et dans la scène de chaque image", async () => {
+    const { fichePersonnages, cadrerScenes } = await import("@/lib/ficheHistoire");
+    const cochons = { nom: "Les cochons", visuel: "THREE PIGLETS: three small pink piglets" };
+    const story = { titre: "x", personnages: "Léo (hero): a yellow t-shirt. Les cochons: THREE PIGLETS: three small pink piglets.", cast: [cochons], pages: Array.from({ length: 4 }, () => ({ texte: "t", scene_illustration: "Léo and the piglets in a meadow", presents: ["Les cochons"] })) };
+    expect(fichePersonnages(story as never, ["Les cochons"])).toContain("EXACTLY 3 of them");
+    expect(cadrerScenes(story as never).pages[0]!.scene_illustration).toContain("Les cochons (exactly 3 of them, count them)");
+  });
+});

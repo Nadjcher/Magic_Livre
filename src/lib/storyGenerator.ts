@@ -27,7 +27,7 @@ import { ILLUSTRATION_STYLES } from "./style_config";
 import { findFormat } from "./bookFormats";
 import { fetchAsDataUrl } from "./imageFetch";
 import { controleActif, controlerIllustrations } from "./controleIllustrations";
-import { avecFiches, correctionsFiche, fichePersonnages, verifierFiche } from "./ficheHistoire";
+import { avecFiches, correctionsFiche, fichePersonnages, nombreAttendu, verifierFiche } from "./ficheHistoire";
 import { blocMaison, HISTOIRE_MAISON } from "./personnagesMaison";
 import { findThemeById, titreDuClassique } from "./themes";
 import { blocModeles, blocTrames, tramesPour, exemplesParIds, exemplesPour, type Exemple } from "./bibliotheque";
@@ -839,7 +839,7 @@ async function addIllustrations(
         heroName: undefined,
         appearance: undefined,
         scene:
-          `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, alone, plain soft light ` +
+          `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, ${nombreAttendu(c.visuel) > 1 ? `EXACTLY ${nombreAttendu(c.visuel)} of them side by side, each fully visible, no one else` : "alone"}, plain soft light ` +
           "background, nothing else, no text or letters. The species must be unmistakable at first glance.",
         ...(sa ? { referenceImage: sa, referenceNom: c.nom } : {}),
         seed: base + 600 + k,

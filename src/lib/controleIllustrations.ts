@@ -56,6 +56,8 @@ interface Inventaire {
     hair_seen?: string;
     hair_same_color_as_reference?: boolean;
     face_and_outfit_match_reference?: boolean;
+    /** Le VISAGE seul comparé à la référence : même enfant (forme, yeux, nez, bouche, âge) ? */
+    same_child_face?: string;
     hair_texture_reference?: string;
     hair_texture_seen?: string;
     skin_reference?: string;
@@ -97,16 +99,8 @@ interface Inventaire {
 }
 
 export const estPeluche = (d: string) => /plush|cuddly toy|never alive|soft toy/i.test(d);
-/** Combien d'individus un personnage compte (« THREE PIGLETS: … » → 3) ; 1 par défaut. */
-export function nombreAttendu(description: string): number {
-  const mots: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, twin: 2, twins: 2 };
-  // Seulement l'en-tête (« THREE PIGLETS: ») ou le tout début de la description (« three small piglets… ») :
-  // « a bear with two round ears » ne veut pas dire deux ours.
-  const entete = /^\s*([A-Z][A-Z' -]*?)\s*:\s*(.*)$/s.exec(description);
-  const debut = `${entete?.[1] ?? ""} | ${(entete?.[2] ?? description).trim().split(/[,;(]/)[0]!.split(/\s+/).slice(0, 2).join(" ")}`.toLowerCase();
-  const m = /(?:^|[\s|])(two|three|four|five|six|seven|twins?|[2-7])\b/.exec(debut);
-  return m ? mots[m[1]!] ?? Number(m[1]) : 1;
-}
+export { nombreAttendu } from "./ficheHistoire";
+import { nombreAttendu } from "./ficheHistoire";
 const estMinuscule = (d: string) => /\btiny\b|toy-figurine|figurine|teacup|egg cup|25 cm/i.test(d);
 const estHumain = (d: string) => /^(human|tiny elf|elf)\b|\bboy\b|\bgirl\b|\belf\b/i.test(d.trim()) && !estPeluche(d);
 /** Espèce attendue d'une peluche (« rabbit », « bear »…), lue dans sa fiche. */
@@ -153,7 +147,7 @@ export async function verifier(
       `- "heights": also BEFORE the reference sheets, for every character other than ${heros.nom} that is clearly smaller than him, its height as a fraction of ${heros.nom}'s height if both stood on the same ground (e.g. 0.25 = a quarter of his height; ignore what it stands on): [{"who": "short description", "fraction": 0.25}].`,
       '- "plush_toys": also before looking at the reference sheets, list EVERY plush / cuddly toy visible in the page, with the animal it ACTUALLY looks like (judge by its ears, muzzle, tail and shape: a dog has a long muzzle and floppy ears, a bear has small round ears and a short muzzle, a cat has pointed ears and whiskers, a rabbit has long ears) and its color. Do not assume what it should be.',
       `- "other_humans": every person in the page other than ${heros.nom} and other than the tiny characters listed below, with "adult_or_child" (judge by size and body proportions) and "dressed_like_hero" (true if wearing the same pyjamas or outfit as ${heros.nom}). [] if none.`,
-      `- "hero": how many times ${heros.nom} appears ("count"); his pose ("pose": "standing", "crouching", "kneeling" or "sitting"); the hair color on the REFERENCE sheet ("hair_reference") and on the PAGE ("hair_seen"), each one word among: blond, light brown, chestnut, dark brown, black, red, grey (look at the lit parts of the hair, not the shadows); the hair texture on the REFERENCE sheet ("hair_texture_reference") and on the PAGE ("hair_texture_seen"), each one word among: straight, wavy, curly, coily; the skin tone on the REFERENCE sheet ("skin_reference") and on the PAGE ("skin_seen"), each among: very light, light, medium, tan, brown, dark (judge the lit skin, not the colored light of the scene); whether face and outfit match the reference ("face_and_outfit_match_reference").`,
+      `- "hero": how many times ${heros.nom} appears ("count"); his pose ("pose": "standing", "crouching", "kneeling" or "sitting"); the hair color on the REFERENCE sheet ("hair_reference") and on the PAGE ("hair_seen"), each one word among: blond, light brown, chestnut, dark brown, black, red, grey (look at the lit parts of the hair, not the shadows); the hair texture on the REFERENCE sheet ("hair_texture_reference") and on the PAGE ("hair_texture_seen"), each one word among: straight, wavy, curly, coily; the skin tone on the REFERENCE sheet ("skin_reference") and on the PAGE ("skin_seen"), each among: very light, light, medium, tan, brown, dark (judge the lit skin, not the colored light of the scene); whether face and outfit match the reference ("face_and_outfit_match_reference"); and, looking ONLY at the FACE, compared with the reference sheet: face shape, eyes (size, shape, spacing), nose, mouth, eyebrows, freckles and apparent age ("same_child_face": "same", "slightly different" or "different child"; a parent would say "that is not my child" = "different child").`,
       `- "characters": for EACH of these characters: ${cast.length ? cast.map((c) => c.nom).join(", ") : "(none)"}: "name", "count" (how many times it appears, 0 if absent), "individuals" (COUNT ONE BY ONE how many individual creatures of this kind you see, e.g. 4 if four piglets are visible), "species_seen" (what it looks like: rabbit, bear, dog, boy, elf…), "same_design_as_reference" (same species, colors and look as its reference sheet), "top_reaches" (where the top of its head or hat reaches on ${heros.nom}'s body as drawn: "below knee", "knee to chest" or "chest or higher"; judge its OWN body height, ignoring what it stands on: imagine it standing on the same ground as ${heros.nom}), "animal_ears_or_animal_head" (true if it has animal ears or an animal head).`,
       '- "explicit_rule_violations": ONLY the rules the scene states explicitly with "never", "no", "not", "only" or "exactly" (e.g. "never a paved path", "Poucet is the only small character") that the picture clearly breaks, quoting the rule; [] if none. Do NOT list differences of pose, action, props or details. Descriptions of characters (in parentheses or after a name, e.g. "never alive") are not rules: a plush toy sitting, propped up or held is NOT alive. A picture INSIDE the picture (an open book, a drawing, a painting) is never checked against the scene rules.',
       '- "unexpected_characters": people or creatures that are neither listed above nor mentioned in the scene; [] if none.',
@@ -372,6 +366,9 @@ export function jugerInventaire(
       f.push(`${heros.nom}'s hair color must be exactly as on the reference (${h.hair_reference ?? "reference"}), not ${vue ?? "different"}.`);
     }
     if (h.face_and_outfit_match_reference === false) f.push(`${heros.nom}'s face and outfit must match the reference sheet.`);
+    if (/different/i.test(h.same_child_face ?? "") && !/slightly/i.test(h.same_child_face ?? "")) {
+      f.push(`${heros.nom}'s FACE must be exactly the face of the reference sheet: the same child, same face shape, eyes, nose, mouth and age.`);
+    }
     if (texturesDifferentes(h.hair_texture_reference, h.hair_texture_seen)) {
       f.push(`${heros.nom}'s hair must be ${h.hair_texture_reference} exactly as on the reference, not ${h.hair_texture_seen}.`);
     }
@@ -604,15 +601,16 @@ export async function controlerIllustrations(
   const graine = Date.now() % 1_000_000;
   /** Dernier recours : la même scène, avec moins de personnages et un décor simple. */
   const sceneSimplifiee = (c: (typeof fautives)[number]) => {
-    const doudous = c.cast.filter((x) => /plush|never alive/i.test(x.description));
-    const gardes = [req.childFirstName, ...doudous.map((x) => x.nom)].join(" and ");
+    // Les personnages de la scène restent (sans eux, l'image ne raconte plus l'histoire) : seuls le décor et
+    // l'action se simplifient. Un groupe garde son nombre exact.
+    const gardes = [req.childFirstName, ...c.cast.map((x) => (nombreAttendu(x.description) > 1 ? `${x.nom} (exactly ${nombreAttendu(x.description)})` : x.nom))].join(", ");
     const base =
       c.i === -1
-        ? `Book cover illustration for the story "${story.titre}": ${req.childFirstName} alone, in a calm emblematic pose`
+        ? `Book cover illustration for the story "${story.titre}": ${req.childFirstName} with the main characters of the story, side by side, in a calm emblematic pose`
         : `SIMPLIFIED version of this scene: ${c.scene}`;
     return {
-      cast: doudous,
-      scene: `${base}. Keep ONLY ${gardes}; remove every other character, crowd and animal. Simple, soft, uncluttered background with at most two elements of the setting. ${req.childFirstName} appears only ONCE, clearly visible, matching the reference exactly.`,
+      cast: c.cast,
+      scene: `${base}. Keep exactly these characters, no one else: ${gardes}. Simple pose, one clear action, every character fully visible and well separated (no overlap), simple soft background with at most two elements of the setting. ${req.childFirstName} appears only ONCE, clearly visible, matching the reference exactly.`,
     };
   };
   // Jusqu'à 2 nouveaux dessins avec la correction demandée, puis la scène

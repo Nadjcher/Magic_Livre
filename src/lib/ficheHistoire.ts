@@ -105,7 +105,12 @@ export function cadrerScenes(story: Story): Story {
     const presents = p.presents ?? [];
     const nommes = presents.filter((n) => nomDans(n, p.scene_illustration));
     const gardes = [...new Set([...nommes, ...presents])].slice(0, PRESENTS_MAX);
-    const visibles = ["the hero (once)", ...gardes].join(", ");
+    // Un groupe (« three piglets ») : son nombre est rappelé sur chaque image où il apparaît.
+    const compte = (n: string) => {
+      const k = nombreAttendu(cast.find((c) => c.nom === n)?.visuel ?? "");
+      return k > 1 ? `${n} (exactly ${k} of them, count them)` : n;
+    };
+    const visibles = ["the hero (once)", ...gardes.map(compte)].join(", ");
     const regle =
       `ONLY these characters are visible: ${visibles}. No other people, animals or creatures, no crowd, no background figures.` +
       // Seulement si le doudou est sur cette image : le nommer ailleurs l'inviterait à apparaître.
@@ -179,7 +184,12 @@ export function fichePersonnages(story: Pick<Story, "personnages" | "cast">, pre
   const debuts = cast.map((c) => p.indexOf(`${c.nom}:`)).filter((i) => i > 0);
   const heros = (debuts.length ? p.slice(0, Math.min(...debuts)) : p).trim();
   const ici = new Set(presents.map((n) => n.toLowerCase()));
-  const lignes = cast.filter((c) => ici.has(c.nom.toLowerCase())).map((c) => `${c.nom}: ${c.visuel}`);
+  const lignes = cast
+    .filter((c) => ici.has(c.nom.toLowerCase()))
+    .map((c) => {
+      const k = nombreAttendu(c.visuel);
+      return `${c.nom}: ${c.visuel}${k > 1 ? ` EXACTLY ${k} of them in the picture, each one fully visible and different as described: count them before drawing.` : ""}`;
+    });
   const regles = /STORY RULES:[\s\S]*$/.exec(p)?.[0] ?? "";
   return [heros, ...lignes, regles].filter(Boolean).join(" ");
 }
@@ -187,4 +197,15 @@ export function fichePersonnages(story: Pick<Story, "personnages" | "cast">, pre
 /** Les fiches de référence d'une image, et la fiche écrite qui ne parle que d'elles. */
 export function avecFiches<T extends { name: string }>(story: Pick<Story, "personnages" | "cast">, refs: T[]): { castRefs: T[]; recurringCharacters: string } {
   return { castRefs: refs, recurringCharacters: fichePersonnages(story, refs.map((r) => r.name)) };
+}
+
+/** Combien d'individus un personnage compte (« THREE PIGLETS: … » → 3) ; 1 par défaut. */
+export function nombreAttendu(description: string): number {
+  const mots: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, twin: 2, twins: 2 };
+  // Seulement l'en-tête (« THREE PIGLETS: ») ou le tout début de la description (« three small piglets… ») :
+  // « a bear with two round ears » ne veut pas dire deux ours.
+  const entete = /^\s*([A-Z][A-Z' -]*?)\s*:\s*(.*)$/s.exec(description);
+  const debut = `${entete?.[1] ?? ""} | ${(entete?.[2] ?? description).trim().split(/[,;(]/)[0]!.split(/\s+/).slice(0, 2).join(" ")}`.toLowerCase();
+  const m = /(?:^|[\s|])(two|three|four|five|six|seven|twins?|[2-7])\b/.exec(debut);
+  return m ? mots[m[1]!] ?? Number(m[1]) : 1;
 }

@@ -217,7 +217,7 @@ describe("Fin de fabrication d'un livre sur mesure", () => {
     expect(monde.alertes.join(" ")).toContain("retenu");
   }, 60_000); // le site attend 3 s avant de réessayer une vérification en panne
 
-  it("image restée fautive après tous les essais (héros en double) : l'agent répare seul (l'enfant seul dans le décor), puis le livre part ; personne n'attend", async () => {
+  it("image restée fautive après tous les essais (héros en double) : l'agent répare seul (même scène, mêmes personnages, plus simple), puis le livre part ; personne n'attend", async () => {
     const { illustrerLivre } = await import("@/lib/bookPipeline");
     livreEcrit("fautif", true);
     monde.vision = "double";
@@ -225,8 +225,8 @@ describe("Fin de fabrication d'un livre sur mesure", () => {
     const p = etat("fautif").pages as { reparationAuto?: boolean; pages: { scene_illustration: string; imageUrl?: string | null }[] };
     // Une seule réparation, faite par l'agent : les pages fautives redessinées en scène simple.
     expect(p.reparationAuto).toBe(true);
-    expect(p.pages.slice(0, 3).some((x) => x.scene_illustration.startsWith("Kamil alone in this setting"))).toBe(true);
-    expect(monde.appels.filter((a) => String(a.corps.prompt ?? "").includes("Kamil alone in this setting")).length).toBeGreaterThan(0);
+    expect(p.pages.slice(0, 3).some((x) => x.scene_illustration.startsWith("SIMPLE version of this scene"))).toBe(true);
+    expect(monde.appels.filter((a) => String(a.corps.prompt ?? "").includes("SIMPLE version of this scene")).length).toBeGreaterThan(0);
     // Le livre part avec sa meilleure version ; le parent reçoit « prêt », jamais « sous 48 h ».
     expect(etat("fautif").status).toBe("ready");
     expect(monde.emails).toEqual(["pret:fautif"]);

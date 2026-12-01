@@ -205,7 +205,7 @@ async function terminerLivre(bookId: string, story: Story, imageReport: string |
 /**
  * Un livre que la porte de qualité refuse n'attend personne : l'agent le répare lui-même, UNE fois,
  * dans sa propre exécution. Les images restées fautives sont redessinées en scène simple (l'enfant seul
- * dans le décor : c'est ce qui rate le moins), les images manquantes sont dessinées, puis tout le livre
+ * avec les mêmes personnages, une action et un décor simples), les images manquantes sont dessinées, puis tout le livre
  * est revérifié. Après cette réparation, le livre part avec la meilleure version (l'atelier reçoit un
  * e-mail pour information). Seul un livre dont une image manque encore, ou qui n'a jamais pu être
  * vérifié (panne du vérificateur), attend dans l'atelier : il ne part jamais avec une page vide.
@@ -245,9 +245,10 @@ export async function reparerOuLivrer(
 /** Les pages à refaire : image retirée, scène simplifiée (l'enfant seul dans le décor), contrôles remis à zéro. */
 export function preparerReparation(story: Story, verdict: VerdictPorte, prenom: string): Story {
   const fautives = new Set(verdict.pages);
+  // Les personnages de la scène restent (sinon l'image ne raconte plus l'histoire) : seuls l'action et le décor se simplifient.
   const seul = (scene: string) =>
-    `${prenom} alone in this setting, calm and clearly visible: ${scene.split(/ONLY these characters are visible|Characters in this picture/)[0]!.trim().replace(/[.\s]+$/, "")}. ` +
-    `Only ${prenom} is in the picture, once; no other character, no animal, no plush toy; simple, uncluttered background.`;
+    `SIMPLE version of this scene, ${prenom} clearly visible once: ${scene.trim().replace(/[.\s]+$/, "")}. ` +
+    "Keep exactly the characters of this scene; one clear action, every character fully visible and well separated (no overlap), simple uncluttered background.";
   // Livre fait à partir des planches : la planche validée reste, seule la retouche est refaite.
   const planches = Boolean(story.planches);
   return {
@@ -256,7 +257,7 @@ export function preparerReparation(story: Story, verdict: VerdictPorte, prenom: 
     couvertureUrl: fautives.has(-1) ? null : story.couvertureUrl,
     couvertureScene: fautives.has(-1) && !planches && story.couvertureScene ? seul(story.couvertureScene).slice(0, 790) : story.couvertureScene,
     pages: story.pages.map((p, i) =>
-      fautives.has(i) ? { ...p, imageUrl: null, ...(planches ? {} : { scene_illustration: seul(p.scene_illustration), presents: [] }) } : p,
+      fautives.has(i) ? { ...p, imageUrl: null, ...(planches ? {} : { scene_illustration: seul(p.scene_illustration) }) } : p,
     ),
     imagesARevoir: undefined,
     controleImages: undefined,
