@@ -7,6 +7,8 @@ import json, os, sys, time
 from gradio_client import Client, handle_file
 
 d = json.loads(sys.stdin.read())
+# La démonstration gratuite de FLUX.2 plante (RuntimeError) au-delà de cinq ou six paragraphes : même consigne, d'un seul bloc.
+d["prompt"] = " ".join(x.strip() for x in d["prompt"].split("\n\n") if x.strip())
 def dessiner():
   if d["modele"] == "kontext":
     c = Client("black-forest-labs/FLUX.1-Kontext-Dev", token=os.environ["HF_TOKEN"], verbose=False)

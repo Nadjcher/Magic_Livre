@@ -112,7 +112,9 @@ describe("Répétition gratuite d'un livre", () => {
     // 2. Le livre : fiches, couverture, pages (consignes du site, histoire d'essai fixe cadrée comme sur le site).
     const { consoliderFiche, cadrerScenes } = await import("@/lib/ficheHistoire");
     const { illustrateStory } = await import("@/lib/storyGenerator");
-    const story = cadrerScenes(consoliderFiche(histoireEssai() as never));
+    // Le quota gratuit du jour (environ dix dessins) : 4 pages par défaut (REPETITION_PAGES pour plus).
+    const essai = histoireEssai();
+    const story = cadrerScenes(consoliderFiche({ ...essai, pages: essai.pages.slice(0, Number(process.env.REPETITION_PAGES || 4)) } as never));
     const req = { childFirstName: "Léo", childAge: 6, mode: "theme" as const, themeId: "trois-petits-cochons", longueur: "moyenne" as const, style: "anim3d" as const, photo };
     const { story: livre } = await illustrateStory(story, req, portrait, { controle: false });
 
