@@ -27,7 +27,7 @@ import { ILLUSTRATION_STYLES } from "./style_config";
 import { findFormat } from "./bookFormats";
 import { fetchAsDataUrl } from "./imageFetch";
 import { controleActif, controlerIllustrations } from "./controleIllustrations";
-import { correctionsFiche, verifierFiche } from "./ficheHistoire";
+import { avecFiches, correctionsFiche, fichePersonnages, verifierFiche } from "./ficheHistoire";
 import { blocMaison, HISTOIRE_MAISON } from "./personnagesMaison";
 import { findThemeById, titreDuClassique } from "./themes";
 import { blocModeles, blocTrames, tramesPour, exemplesParIds, exemplesPour, type Exemple } from "./bibliotheque";
@@ -819,6 +819,7 @@ async function addIllustrations(
       (correction) =>
         generateIllustration({
           ...commun,
+          recurringCharacters: fichePersonnages(story, []),
           scene:
             `Character model sheet of the hero ${heroName}: full body, front view, standing in a friendly relaxed ` +
             "pose with a soft gentle smile, wearing EXACTLY the hero outfit from the character sheet, plain soft light background, nothing else, no text or letters" +
@@ -834,6 +835,7 @@ async function addIllustrations(
       const sa = req.extras?.find((e) => e.photo && e.name.trim().toLowerCase() === c.nom.trim().toLowerCase())?.photo;
       return generateIllustration({
         ...commun,
+        recurringCharacters: fichePersonnages(story, [c.nom]),
         heroName: undefined,
         appearance: undefined,
         scene:
@@ -879,7 +881,7 @@ async function addIllustrations(
       // La vraie photo porte la ressemblance ; à défaut, le portrait validé.
       referenceImage: req.photo ?? visage,
       anchorImage: ancre,
-      castRefs: couvertureFiches,
+      ...avecFiches(story, couvertureFiches),
       seed: base,
     }),
     mapLimit(story.pages, 4, async (p, i) => {
@@ -890,7 +892,7 @@ async function addIllustrations(
         scene: indiceFormat ? `${p.scene_illustration}. ${indiceFormat}` : p.scene_illustration,
         referenceImage: req.photo ?? visage,
         anchorImage: ancre,
-        castRefs: fichesPresentes(p, fiches),
+        ...avecFiches(story, fichesPresentes(p, fiches)),
         seed: base + i + 1,
       });
       if (error) errors.push(error);
@@ -1026,9 +1028,8 @@ export async function illustrerEpisode(story: Story, req: StoryRequest): Promise
     heroName: req.childFirstName,
     appearance: req.appearance,
     premium: req.premium,
-    recurringCharacters: story.personnages,
     anchorImage: ancre,
-    castRefs: fichesPresentes(page, fiches),
+    ...avecFiches(story, fichesPresentes(page, fiches)),
     seed: hashSeed(story.titre + req.childFirstName),
   });
   if (r.error) errors.push(r.error);
@@ -1065,12 +1066,12 @@ async function reparer(story: Story, req: StoryRequest, errors: string[]): Promi
       : generateIllustration({
           ...commun,
           scene: `Book cover illustration for the story "${story.titre}": ${req.childFirstName} in an emblematic moment, NOT a plain portrait`,
-          castRefs: [...fiches.entries()].slice(0, 3).map(([name, f]) => ({ name, ...f })),
+          ...avecFiches(story, [...fiches.entries()].slice(0, 3).map(([name, f]) => ({ name, ...f }))),
           seed: graine,
         }),
     mapLimit(story.pages, 4, async (p, i) => {
       if (p.imageUrl || (story.apercu && i >= PAGES_APERCU)) return p;
-      const r = await generateIllustration({ ...commun, scene: p.scene_illustration, castRefs: fichesPresentes(p, fiches), seed: graine + i + 1 });
+      const r = await generateIllustration({ ...commun, scene: p.scene_illustration, ...avecFiches(story, fichesPresentes(p, fiches)), seed: graine + i + 1 });
       if (r.error) errors.push(r.error);
       return { ...p, imageUrl: r.imageUrl };
     }),

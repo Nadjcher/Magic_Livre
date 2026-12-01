@@ -20,6 +20,7 @@ import { generateIllustration } from "./illustration";
 import type { Story } from "./storySchema";
 import type { StoryRequest } from "./storyPrompt";
 import { falFetch } from "./jetonsFal";
+import { avecFiches } from "./ficheHistoire";
 
 type Ref = { base64: string; mime: string };
 
@@ -626,7 +627,7 @@ export async function controlerIllustrations(
         `. IMPORTANT CORRECTION: ${fix}. ${req.childFirstName} appears only ONCE; every other character looks exactly like its reference sheet.`;
       const r = await avant(
         limite,
-        generateIllustration({ ...commun, scene, castRefs: c.cast.map((x) => ({ name: x.nom, ...x.image })), seed: graine + 50 * k + essai }),
+        generateIllustration({ ...commun, scene, ...avecFiches(story, c.cast.map((x) => ({ name: x.nom, ...x.image }))), seed: graine + 50 * k + essai }),
       );
       if (!r?.imageUrl) break;
       const v = await avant(limite, controler(r.imageUrl, c.scene, c.cast));
@@ -639,7 +640,7 @@ export async function controlerIllustrations(
     const simple = sceneSimplifiee(c);
     const r = await avant(
       limite,
-      generateIllustration({ ...commun, scene: simple.scene, castRefs: simple.cast.map((x) => ({ name: x.nom, ...x.image })), seed: graine + 50 * k + 7 }),
+      generateIllustration({ ...commun, scene: simple.scene, ...avecFiches(story, simple.cast.map((x) => ({ name: x.nom, ...x.image }))), seed: graine + 50 * k + 7 }),
     );
     if (!r?.imageUrl) return null;
     const img = enRef(await fetchAsDataUrl(r.imageUrl, petit));

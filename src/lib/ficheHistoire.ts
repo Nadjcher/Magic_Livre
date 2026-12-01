@@ -166,3 +166,25 @@ export function verifierFiche(story: Story, opts: { age: number; prenom: string 
 export function correctionsFiche(problemes: ProblemeFiche[]): string[] {
   return problemes.filter((p) => p.grave).map((p) => `${p.page ? `p. ${p.page} : ` : ""}${p.message}`);
 }
+
+/**
+ * La fiche des personnages donnée au dessinateur POUR UNE IMAGE : la tenue du héros, puis seulement les
+ * personnages présents sur cette image (et les règles propres à l'histoire). Recevoir la description de tous
+ * les personnages sur chaque page lui faisait dessiner le loup là où il n'est pas, ou mélanger les tenues
+ * (répétition du 1er déc. 2026 : des cochons habillés comme le héros).
+ */
+export function fichePersonnages(story: Pick<Story, "personnages" | "cast">, presents: string[]): string {
+  const p = story.personnages ?? "";
+  const cast = story.cast ?? [];
+  const debuts = cast.map((c) => p.indexOf(`${c.nom}:`)).filter((i) => i > 0);
+  const heros = (debuts.length ? p.slice(0, Math.min(...debuts)) : p).trim();
+  const ici = new Set(presents.map((n) => n.toLowerCase()));
+  const lignes = cast.filter((c) => ici.has(c.nom.toLowerCase())).map((c) => `${c.nom}: ${c.visuel}`);
+  const regles = /STORY RULES:[\s\S]*$/.exec(p)?.[0] ?? "";
+  return [heros, ...lignes, regles].filter(Boolean).join(" ");
+}
+
+/** Les fiches de référence d'une image, et la fiche écrite qui ne parle que d'elles. */
+export function avecFiches<T extends { name: string }>(story: Pick<Story, "personnages" | "cast">, refs: T[]): { castRefs: T[]; recurringCharacters: string } {
+  return { castRefs: refs, recurringCharacters: fichePersonnages(story, refs.map((r) => r.name)) };
+}

@@ -110,3 +110,22 @@ describe("cadrerScenes (idée libre)", () => {
     expect(p.some((x) => !x.grave && /Trop de personnages/.test(x.message))).toBe(true);
   });
 });
+
+describe("Chaque image ne reçoit que la fiche de SES personnages", () => {
+  it("le loup absent de la page n'est pas décrit au dessinateur ; la tenue du héros et les règles de l'histoire restent", async () => {
+    const { fichePersonnages } = await import("@/lib/ficheHistoire");
+    const story = {
+      personnages: "Léo (hero): a mustard yellow t-shirt, blue shorts. Les cochons: THREE PIGLETS: three small pink piglets. Le loup: WOLF: a lanky grey wolf. STORY RULES: the giant is never shown.",
+      cast: [
+        { nom: "Les cochons", visuel: "THREE PIGLETS: three small pink piglets" },
+        { nom: "Le loup", visuel: "WOLF: a lanky grey wolf" },
+      ],
+    };
+    const f = fichePersonnages(story, ["Les cochons"]);
+    expect(f).toContain("mustard yellow t-shirt");
+    expect(f).toContain("THREE PIGLETS");
+    expect(f).not.toContain("WOLF");
+    expect(f).toContain("STORY RULES: the giant is never shown.");
+    expect(fichePersonnages(story, [])).not.toMatch(/PIGLETS|WOLF/);
+  });
+});
