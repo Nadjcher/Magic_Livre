@@ -12,8 +12,8 @@ import { HISTOIRES_MAITRESSES, styleDesPlanches } from "@/lib/histoiresMaitresse
 import { HISTOIRES_UNIVERS } from "@/lib/histoiresUnivers";
 import { universParId } from "@/lib/univers";
 import { findThemeById } from "@/lib/themes";
-import { derniersLivres, etatPlanches, statsRefaites } from "@/lib/planches";
-import { dessinerPlanchesAction, redessinerPlancheAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
+import { derniersLivres, etatPlanches, lirePlanches, planchesARefaire, statsRefaites } from "@/lib/planches";
+import { dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
 
 export const metadata: Metadata = { title: "Planches", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -28,7 +28,8 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
   const histoires = await Promise.all(
     [...HISTOIRES_MAITRESSES, ...HISTOIRES_UNIVERS].map(async (h) => {
       const style = styleDesPlanches(h);
-      return { h, style, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id) };
+      const aRefaire = planchesARefaire(h, await lirePlanches(h.id, style));
+      return { h, style, aRefaire, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id) };
     }),
   );
 
@@ -51,7 +52,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
         </p>
       </header>
 
-      {histoires.map(({ h, style, etat, stats, livres }) => (
+      {histoires.map(({ h, style, aRefaire, etat, stats, livres }) => (
         <section key={h.id} className="carte space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -71,6 +72,15 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                   <input type="hidden" name="style" value={style} />
                   <input type="hidden" name="couverture" value="oui" />
                   <button className="btn-secondaire">Essai du style : la couverture seule (~0,20 $)</button>
+                </form>
+              )}
+              {aRefaire.length > 0 && (
+                <form action={remettreADessinerAction}>
+                  <input type="hidden" name="histoire" value={h.id} />
+                  <input type="hidden" name="style" value={style} />
+                  <button className="btn-secondaire" title={aRefaire.join(", ")}>
+                    Remettre à dessiner les {aRefaire.length} planches à refaire (gratuit)
+                  </button>
                 </form>
               )}
               {etat.dessinees < etat.total && (

@@ -40,7 +40,8 @@ export interface HistoireMaitresse {
   ritournelle: string;
   /** Tenue fixe du héros et fiches des personnages (anglais, pour les images). */
   tenueHeros: string;
-  cast: { nom: string; visuel: string }[];
+  /** fiche : version de la fiche dessinée, à augmenter quand l'apparence change (la fiche et ses pages sont alors redessinées). */
+  cast: { nom: string; visuel: string; fiche?: number }[];
   couverture: string;
   pages: { texte: string; scene: string; presents?: string[] }[];
   passages: Record<string, PassagePerso>;

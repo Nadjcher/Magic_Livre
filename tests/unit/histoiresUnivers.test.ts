@@ -84,3 +84,26 @@ describe("planches des univers", () => {
     expect(construireLivre(h, base, { age: 6 }).planches).toBeUndefined();
   });
 });
+
+describe("planches à refaire", () => {
+  it("une nouvelle version de fiche (Hana) remet à dessiner ses pages non validées, et les pages signalées", async () => {
+    vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+    const { cleFiche, planchesARefaire, clesPlanches } = await import("@/lib/planches");
+    const h = HISTOIRES_UNIVERS.find((x) => x.univers === "manga")!;
+    expect(cleFiche(h, "Hana")).toBe("fiche:Hana:v2");
+    expect(cleFiche(h, "Maître Bambou")).toBe("fiche:Maître Bambou");
+    const ligne = (verdict: string | null, valide = false) => ({ url: "x", valide, deDos: null, verdict });
+    const m = new Map(clesPlanches(h).map((k) => [k.cle, ligne("")]));
+    m.set("fiche:Hana", ligne(null)); // l'ancienne fiche, pas la v2
+    m.set("fiche:Maître Bambou", ligne(null));
+    m.set("p3", ligne("hair colour")); // page de Maître Bambou, signalée
+    m.set("p11", ligne("", true)); // validée : jamais remise à dessiner
+    const r = planchesARefaire(h, m);
+    expect(r).toContain("p3");
+    expect(r).toContain("p1");
+    expect(r).toContain("p13");
+    expect(r).not.toContain("p11");
+    expect(r).not.toContain("p2");
+    expect(r).not.toContain("p17");
+  });
+});

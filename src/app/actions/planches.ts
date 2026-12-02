@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { estAdmin } from "@/lib/rateLimit";
-import { dessinerPlanches, dessinerVersions, histoireParId, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
+import { dessinerPlanches, dessinerVersions, effacerPlanche, histoireParId, lirePlanches, planchesARefaire, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
 import { STYLE_DEFAUT, type IllustrationStyle } from "@/lib/style_config";
 import { styleDesPlanches } from "@/lib/histoiresMaitresses";
 
@@ -27,6 +27,16 @@ export async function dessinerPlanchesAction(formData: FormData): Promise<void> 
       .then((r) => console.log("[planches]", h.id, r.dessinees, "dessinées", r.erreurs.join(" | ").slice(0, 300)))
       .catch((e) => console.error("[planches]", String(e).slice(0, 200))),
   );
+  revalidatePath("/admin/planches");
+}
+
+/** Gratuit : retire les planches à refaire (défaut vu par l'agent, ou personnage dont la fiche a changé), jamais une planche validée. */
+export async function remettreADessinerAction(formData: FormData): Promise<void> {
+  if (!(await admin())) return;
+  const h = histoireParId(String(formData.get("histoire") ?? ""));
+  if (!h) return;
+  const style = String(formData.get("style") ?? "") || styleDesPlanches(h);
+  for (const cle of planchesARefaire(h, await lirePlanches(h.id, style))) await effacerPlanche(h.id, style, cle);
   revalidatePath("/admin/planches");
 }
 

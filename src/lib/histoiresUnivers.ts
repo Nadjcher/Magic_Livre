@@ -365,7 +365,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "faits": "Le dojo flotte au-dessus des nuages ; on y arrive sur un nuage tout rond, avec l'accord de {parent}. Maître Bambou est un vieux panda très calme, Hana une renarde rapide et fière. Le ruban bleu est le porte-bonheur de {prenom}.",
     "tenueHeros": "a red hoodie, dark blue trousers, white sneakers",
     "doudouNeutre": "a plain soft grey plush rabbit with long floppy ears",
-    "reglesImage": "THE HERO'S KITE: a white diamond kite with a big blue cloud painted in its centre, clearly visible. HANA always wears her short purple training jacket with a white belt, on every page. HANA'S KITE: a red diamond kite. THE BLUE RIBBON: a small blue ribbon on the hero's wrist until it is tied to the white kite's tail; at the end, a silver ribbon on the wrist. THE WIND: grey gusts and swirls, never rain, never lightning. Clouds are soft and fluffy; nobody ever falls from a height.",
+    "reglesImage": "THE HERO'S KITE: a white diamond kite with a big blue cloud painted in its centre, clearly visible. HANA is a real fox animal with a purple scarf (no jacket, no human body). THE HERO is a fully human child: no animal ears, no tail. Only ONE child in every picture. HANA'S KITE: a red diamond kite. THE BLUE RIBBON: a small blue ribbon on the hero's wrist until it is tied to the white kite's tail; at the end, a silver ribbon on the wrist. THE WIND: grey gusts and swirls, never rain, never lightning. Clouds are soft and fluffy; nobody ever falls from a height.",
     "cast": [
       {
         "nom": "Maître Bambou",
@@ -373,14 +373,15 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "nom": "Hana",
-        "visuel": "FOX: a young female fox standing on two legs, bright orange fur, white chest and white-tipped tail, amber eyes, a short purple training jacket with a white belt."
+        "visuel": "FOX: a real fox ANIMAL, not a person: a small slender young fox with a fox head and muzzle, bright orange fur, white chest, four slim legs with black socks, a big bushy white-tipped tail, amber eyes; she wears ONLY a small purple scarf around her neck. She may stand up on her hind legs for a moment like a playful animal. Never a human, never a child with fox ears, never clothes.",
+        "fiche": 2
       }
     ],
-    "couverture": "Book cover, medium shot: {prenom} stands facing the viewer in a three-quarter front view on a fluffy cloud in front of a floating mountain with a wooden dojo, holding {doudou} in one arm and, in the other hand, the string of a white diamond kite with a big blue cloud painted in its centre, flying high in the sky behind; Hana the young fox, WEARING HER SHORT PURPLE TRAINING JACKET WITH A WHITE BELT, strikes a lively pose beside {prenom}; bright blue sky in the upper third for the title.",
+    "couverture": "Book cover, medium shot: {prenom} stands facing the viewer in a three-quarter front view on a fluffy cloud in front of a floating mountain with a wooden dojo, holding {doudou} in one arm and, in the other hand, the string of a white diamond kite with a big blue cloud painted in its centre, flying high in the sky behind; at {prenom}'s feet sits Hana, the small orange fox with a purple scarf, looking up happily; bright blue sky in the upper third for the title.",
     "pages": [
       {
         "texte": "Hiiiyaaa ! Hana était déjà en l'air quand {prenom} arriva en haut de l'escalier de nuages. La renarde fit trois saltos, atterrit sur un pied et {le|la} regarda de haut. « C'est toi qui arrives seulement maintenant ? Tu es en retard. Ici, au dojo des nuages, on n'attend personne. »",
-        "scene": "On a floating mountain above the clouds, at the top of a staircase made of clouds, in front of a wooden dojo: Hana (in her purple training jacket) the young fox lands on one foot after a flip and looks down proudly; {prenom}, just arriving, holding {doudou}, a small blue ribbon on the wrist, looks up at her.",
+        "scene": "On a floating mountain above the clouds, at the top of a staircase made of clouds, in front of a wooden dojo: Hana, the small orange fox with a purple scarf lands on one foot after a flip and looks down proudly; {prenom}, just arriving, holding {doudou}, a small blue ribbon on the wrist, looks up at her.",
         "presents": [
           "Hana"
         ]
@@ -399,7 +400,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "« Je suis {prêt|prête} ! On commence quand ? » Maître Bambou lui tendit… un balai. « Maintenant. Balaie la cour. » {prenom} balaya à toute vitesse. Les feuilles s'envolèrent partout, et {il} dut tout recommencer. Hana, perchée sur le toit, riait aux éclats. « Tu ne tiendras pas une journée ! »",
-        "scene": "In the dojo courtyard: {prenom} sweeps much too fast with a broom, leaves flying everywhere; Hana (in her purple training jacket) sits on the dojo roof, laughing; {doudou} sits on the steps right next to {prenom}.",
+        "scene": "In the dojo courtyard: {prenom} sweeps much too fast with a broom, leaves flying everywhere; Hana, the small orange fox with a purple scarf sits on the dojo roof, laughing; {doudou} sits on the steps right next to {prenom}.",
         "presents": [
           "Hana"
         ]
@@ -413,7 +414,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "{prenom} ne comprenait rien à cette phrase. Le deuxième jour, {il} apprit à tenir debout sur une poutre posée sur un nuage. {Il} perdit l'équilibre dix fois, et atterrit dix fois dans le nuage, tout mou. Le troisième jour, à lancer un cerf-volant. {Il} le lança trop fort, et le cerf-volant finit dans un arbre. Hana, elle, réussissait tout du premier coup.",
-        "scene": "In the courtyard: {prenom} wobbles on a low wooden beam laid on a soft fluffy cloud, arms out, about to tumble into the cloud; Hana (in her purple training jacket) watches with a smirk; in the background, a white kite caught in a tree. No plush toy in this picture.",
+        "scene": "In the courtyard: {prenom} wobbles on a low wooden beam laid on a soft fluffy cloud, arms out, about to tumble into the cloud; Hana, the small orange fox with a purple scarf watches with a smirk; in the background, a white kite caught in a tree. No plush toy in this picture.",
         "presents": [
           "Hana"
         ]
@@ -437,14 +438,14 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "Le cinquième jour, {prenom} balaya la cour lentement. Les feuilles restèrent en tas. Le sixième jour, {il} tint sur la poutre jusqu'au bout. {Il} ne courait plus. {Il} respirait. Hana {le|la} regardait du coin de l'œil. Elle ne riait plus du tout.",
-        "scene": "In the courtyard: {prenom} walks calmly to the end of the low wooden beam, breathing, arms relaxed; the swept leaves lie in a neat pile; Hana (in her purple training jacket) watches from the side, serious, no longer laughing; {doudou} sits right next to the beam.",
+        "scene": "In the courtyard: {prenom} walks calmly to the end of the low wooden beam, breathing, arms relaxed; the swept leaves lie in a neat pile; Hana, the small orange fox with a purple scarf watches from the side, serious, no longer laughing; {doudou} sits right next to the beam.",
         "presents": [
           "Hana"
         ]
       },
       {
         "texte": "Le septième jour, c'était le tournoi. Tous les apprentis du ciel étaient là : des singes, des grues, des tortues volantes. Hana passa devant {prenom} sans {le|la} regarder, son cerf-volant rouge à la main. « Prépare-toi à perdre. » {prenom} ne répondit pas. {Il} respirait.",
-        "scene": "Tournament day on the mountain top, colourful pennants: Hana (in her purple training jacket) walks proudly past {prenom} with her red kite, nose in the air; {prenom}, holding {doudou} and a white kite with a blue cloud, breathes calmly.",
+        "scene": "Tournament day on the mountain top, colourful pennants: Hana, the small orange fox with a purple scarf walks proudly past {prenom} with her red kite, nose in the air; {prenom}, holding {doudou} and a white kite with a blue cloud, breathes calmly.",
         "presents": [
           "Hana"
         ]
@@ -456,7 +457,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "Hana lança le sien de toutes ses forces. Il monta, tournoya… et la ficelle lui échappa des mains. Le cerf-volant rouge fila dans la bourrasque. Hana tomba à genoux. Elle avait des larmes dans les yeux. C'était la première fois que {prenom} la voyait triste.",
-        "scene": "In the wind: Hana (in her purple training jacket) kneels on the ground, a tear on her cheek, watching her red kite fly away into the grey gust; {prenom}, holding {doudou}, looks at her with sympathy.",
+        "scene": "On the windy mountain top under a dry grey sky: Hana, the small orange fox with a purple scarf, sits alone on the ground with a tear on her cheek, watching her red kite fly away into the grey gust. No child and no plush toy in this picture.",
         "presents": [
           "Hana"
         ]
@@ -468,28 +469,24 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "Puis {il} s'approcha d'Hana et lui tendit la main. « On le lance ensemble ? Toi, tu cours vite. Moi, je tiens la ficelle et j'attends le bon vent. » La renarde {le|la} regarda, surprise. Puis elle essuya ses yeux et prit sa main. « D'accord. Mais c'est moi qui compte. »",
-        "scene": "On the mountain top: {prenom} holds out a hand to Hana (in her purple training jacket), the white kite in the other hand; Hana wipes her eyes, surprised, and takes the hand; {doudou} sits right next to {prenom}.",
+        "scene": "On the mountain top: on the left, the human child {prenom} kneels and holds out an open hand; on the right, Hana, the small orange fox with a purple scarf, wipes her eye with one paw and lays the other paw in the child's hand; {doudou} sits right next to {prenom}.",
         "presents": [
           "Hana"
         ]
       },
       {
         "texte": "« Un, deux, trois ! » Hana courut, légère comme une plume. {prenom} ne tira pas. {Il} respira et attendit, malgré la bourrasque, malgré les cris des autres. Et soudain, le vent passa sous le papier, juste au bon moment. Le cerf-volant monta, bien droit grâce au ruban, au-dessus de la bourrasque.",
-        "scene": "On the mountain top: Hana (in her purple training jacket) runs, light as a feather; {prenom} holds the string calmly, waiting; the white kite with the blue cloud rises straight, the blue ribbon on its tail; {doudou} sits right next to {prenom}.",
-        "presents": [
-          "Hana"
-        ]
+        "scene": "On the mountain top: {prenom} holds the kite string calmly, waiting, looking up; the white kite with the big blue cloud rises straight into the sky, the blue ribbon on its tail; {doudou} sits right next to {prenom}. No fox in this picture.",
+        "presents": []
       },
       {
         "texte": "Là-haut, il traversa les nuages gris et apparut dans le ciel clair, tout seul, comme une étoile en plein jour. Tous les apprentis levèrent la tête. Même le vent sembla se calmer pour le regarder. Maître Bambou sourit, les yeux fermés, comme s'il le voyait sans regarder.",
-        "scene": "High above grey clouds in a clear blue sky: the white kite with the blue cloud and the blue ribbon flies alone like a star in daylight; far below on the mountain, Maître Bambou smiles with his eyes closed.",
-        "presents": [
-          "Maître Bambou"
-        ]
+        "scene": "High above grey clouds in a clear blue sky: the white kite with the big blue cloud and the blue ribbon flies alone like a star in daylight. No characters at all in this picture.",
+        "presents": []
       },
       {
         "texte": "Le panda s'approcha avec le ruban d'argent. Il le coupa en deux avec ses grosses pattes. « Une moitié pour la renarde qui a couru. Une moitié pour l'enfant qui a attendu. Ensemble, vous avez été plus forts que la bourrasque. » Hana et {prenom} s'inclinèrent {l'un|l'une} devant l'autre.",
-        "scene": "In the dojo courtyard: Maître Bambou holds the two halves of a shining silver ribbon he has just cut in two; {prenom} and Hana (in her purple training jacket) bow to each other. No plush toy in this picture.",
+        "scene": "In the dojo courtyard: Maître Bambou, the old giant panda in a green kimono, stands in the middle holding one half of a shining silver ribbon in each paw; on the left, the human child {prenom} bows; on the right, Hana, the small orange fox with a purple scarf, bows too. Only ONE child. No plush toy in this picture.",
         "presents": [
           "Maître Bambou",
           "Hana"
@@ -497,7 +494,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "Le vent s'était calmé. Le soleil se levait sur la montagne et faisait briller les toits du dojo. Hana s'assit à côté de {prenom}, au bord du nuage. « Demain, je t'apprends les saltos ? » {prenom} sourit. « Et moi, je t'apprends à attendre. »",
-        "scene": "Sunrise on the floating mountain, the dojo roofs glowing gold: {prenom} and Hana (in her purple training jacket) sit side by side on a soft cloud, smiling, far from any edge; {doudou} in {prenom}'s arms.",
+        "scene": "Sunrise on the floating mountain, the dojo roofs glowing gold: the human child {prenom} sits on a soft cloud, hugging {doudou} (a small plush toy held in the arms), smiling; Hana, the small orange fox with a purple scarf, is curled up on the cloud beside the child. Only ONE plush toy, only ONE child.",
         "presents": [
           "Hana"
         ]

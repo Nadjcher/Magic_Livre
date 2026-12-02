@@ -109,6 +109,24 @@ export function autresPersonnages(h: HistoireMaitresse, index: number): { nom: s
   return h.cast.filter((c) => noms.includes(c.nom)).map((c) => ({ nom: c.nom, description: signature(c.visuel) }));
 }
 
+/** Clé de la fiche d'un personnage ; une nouvelle version de sa description (« fiche: 2 ») donne une nouvelle fiche. */
+export function cleFiche(h: HistoireMaitresse, nom: string): string {
+  const v = h.cast.find((c) => c.nom === nom)?.fiche;
+  return v && v > 1 ? `fiche:${nom}:v${v}` : `fiche:${nom}`;
+}
+
+/**
+ * Planches à remettre à dessiner (jamais une planche validée) : celles où l'agent a vu un défaut, et
+ * celles où paraît un personnage dont la fiche a changé (sinon il aurait deux apparences dans le livre).
+ */
+export function planchesARefaire(h: HistoireMaitresse, m: Map<string, LignePlanche>): string[] {
+  const ficheNeuve = new Set(h.cast.filter((c) => !m.has(cleFiche(h, c.nom))).map((c) => c.nom));
+  return clesPlanches(h)
+    .filter((k) => m.has(k.cle) && !m.get(k.cle)!.valide)
+    .filter((k) => Boolean(m.get(k.cle)!.verdict) || autresPersonnages(h, k.index).some((c) => ficheNeuve.has(c.nom)))
+    .map((k) => k.cle);
+}
+
 /** Le doudou dessiné sur les planches de cette histoire. */
 export const doudouDesPlanches = (h: HistoireMaitresse) => h.doudouNeutre ?? DOUDOU_NEUTRE;
 
@@ -272,7 +290,7 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
   const ancre = await lireRef(existantes.get("fiche:enfant")?.url);
   const fiches = new Map<string, Ref>();
   for (const c of livres.homme.cast ?? []) {
-    const r = await lireRef(existantes.get(`fiche:${c.nom}`)?.url);
+    const r = await lireRef(existantes.get(cleFiche(h, c.nom))?.url);
     if (r) fiches.set(c.nom, r);
   }
   /** Un dessin de la planche `k` (sans vérification). */
@@ -331,14 +349,15 @@ export async function dessinerPlanches(
   const fichesVoulues = [
     { cle: "fiche:enfant", scene: `Character model sheet of ${ENFANT}: full body, front view, standing, wearing EXACTLY the hero outfit from the character sheet, plain soft light background, nothing else, no text`, hero: true },
     ...(neutres.homme.cast ?? []).map((c) => ({
-      cle: `fiche:${c.nom}`,
+      cle: cleFiche(h, c.nom),
+      nom: c.nom,
       scene: `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, alone, plain soft light background, nothing else, no text. The species must be unmistakable at first glance.`,
       hero: false,
     })),
   ];
   // Couverture seule (pour juger un style) : seulement les fiches qu'elle utilise (l'enfant, le doudou, les personnages de la couverture).
-  const surCouverture = (f: { cle: string; hero: boolean }) =>
-    f.hero || f.cle === "fiche:Doudou" || (neutres.homme.couvertureScene ?? "").toLowerCase().includes(f.cle.slice("fiche:".length).toLowerCase());
+  const surCouverture = (f: { cle: string; hero: boolean; nom?: string }) =>
+    f.hero || f.nom === "Doudou" || (neutres.homme.couvertureScene ?? "").toLowerCase().includes((f.nom ?? "").toLowerCase());
   await mapLimit(
     fichesVoulues.filter((f) => !existantes.has(f.cle) && (!opts.couvertureSeulement || surCouverture(f))),
     4,
@@ -458,7 +477,7 @@ export async function verifierPlanches(h: HistoireMaitresse, style: Illustration
   };
   const fiches = new Map<string, Ref>();
   for (const c of livres.homme.cast ?? []) {
-    const r = await lireRef(m.get(`fiche:${c.nom}`)?.url);
+    const r = await lireRef(m.get(cleFiche(h, c.nom))?.url);
     if (r) fiches.set(c.nom, r);
   }
   let n = 0;
