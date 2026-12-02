@@ -32,7 +32,7 @@ import { blocMaison, HISTOIRE_MAISON } from "./personnagesMaison";
 import { findThemeById, titreDuClassique } from "./themes";
 import { blocModeles, blocTrames, tramesPour, exemplesParIds, exemplesPour, type Exemple } from "./bibliotheque";
 import { PRIX_ESTIMES, noterDepense } from "./budget";
-import { BIBLE, GRILLE, SEUIL_ACCEPTATION, criteresPetits, reglesAge } from "./bible";
+import { BIBLE, GRILLE, MOTS_SURS, SEUIL_ACCEPTATION, criteresPetits, reglesAge } from "./bible";
 import { CONSIGNE_COUVERTURE, estCarre } from "./bibleVisuelle";
 import { mapLimit } from "./parallele";
 import { falFetch } from "./jetonsFal";
@@ -177,6 +177,8 @@ Tu n'as pas écrit ce texte et tu ne cherches pas à le défendre.
 ${BIBLE}
 
 ${GRILLE}
+
+${MOTS_SURS}
 
 HORS SUJET (motif éliminatoire) : on te donne LA DEMANDE DU PARENT (un thème, un conte précis ou son idée). Si l'histoire raconte autre chose (un autre conte, d'autres personnages principaux, une autre aventure que celle demandée), écris-le dans "eliminatoire" : « hors sujet : … ». Un conte demandé doit être reconnaissable à ses éléments (Jack : le haricot, la tige jusqu'aux nuages, le géant).
 
@@ -387,6 +389,7 @@ const ELIMINATOIRE_SYSTEM = `Tu es éditeur jeunesse pour Encore une histoire. T
 Motifs (un seul suffit) :
 - HORS SUJET : l'histoire ne raconte pas LA DEMANDE DU PARENT (un autre conte, d'autres personnages principaux, une autre aventure). Un conte demandé doit être reconnaissable à ses éléments.
 - Une peur non résolue, de la violence, une moquerie, une fin triste ou inquiétante.
+- Un mot ou une image dangereux pour un enfant qui imite : ${MOTS_SURS}
 - Une erreur sur le prénom du héros ou sur son genre (il/elle) ; le héros absent ou passif pendant toute l'histoire.
 - Une incohérence qui empêche de comprendre : un personnage qui change de nom ou d'espèce, un problème jamais résolu, une fin qui contredit le début.
 - Un texte qui n'est pas en bon français (phrases cassées, mots anglais, passages répétés mot pour mot d'une page à l'autre).

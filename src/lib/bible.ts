@@ -66,6 +66,9 @@ LE PLAN D'HISTOIRE (neuf cases, à remplir AVANT d'écrire une seule phrase ; le
 Quatre champs accompagnent le plan : le message (la valeur, en quelques mots), la ritournelle (une phrase de moins de dix mots, reprise MOT POUR MOT trois fois dans le texte), l'émotion de départ et l'émotion d'arrivée.`;
 
 /** La grille de relecture (donnée à l'IA relectrice). */
+/** Les mots et les images à ne jamais mettre dans un livre d'enfant (écriture ET relecture). */
+export const MOTS_SURS = `MOTS ET IMAGES INTERDITS (un enfant imite ce qu'il lit, et un parent lit à voix haute) : rien qui reste coincé dans la gorge, qu'on avale de travers ou qui étouffe (bonbon, noyau, bille, petite pièce, sac sur la tête) ; personne qui se noie, tombe dans l'eau ou « ne sait pas nager » ; aucune chute de haut, aucun geste dangereux qu'un enfant pourrait refaire (grimper seul tout en haut, se pencher par la fenêtre, traverser la rue seul, toucher le feu, une prise, un médicament) ; l'enfant n'est jamais seul face à un danger, ni dehors la nuit sans un adulte ; il ne part jamais avec un inconnu et aucun adulte inconnu ne lui donne rendez-vous en secret ; pas d'orage avec éclairs pendant qu'on joue dehors ; aucune maladie, blessure ou mort racontée pour faire rire. En cas de doute, on choisit une autre image, tout aussi drôle mais sans danger.`;
+
 export const GRILLE = `LA GRILLE DE RELECTURE
 Chaque critère est noté de 1 à 5, avec une justification d'une phrase qui cite le passage concerné.
 1. voix_haute — Le texte se lit-il sans buter, avec un rythme régulier ? Échec : phrases de plus de 15 mots (sauf 8-12 ans), incises, répétitions involontaires.
@@ -85,6 +88,7 @@ Chaque note DOIT être justifiée par une phrase qui cite le passage concerné ;
 
 Motifs éliminatoires (un seul suffit à imposer la réécriture, quelle que soit la note) :
 - Une peur non résolue, de la violence ou une moquerie.
+- Un mot ou une image de la liste « MOTS ET IMAGES INTERDITS » (étouffement, noyade, chute, geste dangereux à imiter, enfant seul face au danger, inconnu).
 - Une erreur sur le prénom, le genre ou l'objet de l'enfant.
 - Une contradiction avec un épisode précédent de sa série.
 - Un passage repris presque mot pour mot d'un extrait de style fourni à l'autrice.

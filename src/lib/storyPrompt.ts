@@ -11,7 +11,7 @@ import { LONGUEURS } from "./validation";
 import { findThemeById } from "./themes";
 import type { IllustrationStyle } from "./style_config";
 import { findFormat } from "./bookFormats";
-import { BIBLE, PLAN, reglesAge } from "./bible";
+import { BIBLE, MOTS_SURS, PLAN, reglesAge } from "./bible";
 import { dePrenom } from "./titrePrenom";
 
 /** Prompt système fixe (indépendant de la saisie). */
@@ -36,6 +36,7 @@ ORIGINALITÉ : une idée forte, née du thème, et une résolution maline trouv�
 
 RÈGLES IMPÉRATIVES :
 - Ton doux et bienveillant ; aucune violence, aucune moquerie, aucune peur non résolue.
+- ${MOTS_SURS}
 - Le prénom fourni est le héros ; il apparaît sur chaque page et il agit.
 - N'invente AUCUN fait sur l'enfant qui ne figure pas dans sa fiche ou sa mémoire (pas de frère, d'animal ou de goût inventés).
 - Cohérence : chaque personnage garde le même nom, le même genre (il/elle) et la même apparence du début à la fin. Aucun personnage ne porte la tenue du héros.
@@ -110,6 +111,7 @@ Originalité (très important) :
 Règles impératives :
 - Ton doux, bienveillant, jamais effrayant ni triste durablement. Fin heureuse et rassurante.
 - AUCUNE violence, AUCUNE peur extrême, AUCUN contenu inadapté.
+- ${MOTS_SURS}
 - Le prénom fourni est le héros ; il apparaît dans chaque page et agit.
 - N'utilise JAMAIS de personnage ou marque sous droits (Disney, Pixar, Marvel, DC, Nintendo, Pokémon, films, séries...). Invente des personnages originaux.
 - Titre évocateur et poétique (pas générique).
