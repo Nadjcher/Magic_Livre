@@ -1,4 +1,4 @@
-# Les quatre histoires des univers — textes à valider (version 2)
+# Les quatre histoires des univers — textes validés (2 décembre 2026)
 
 Réécrites le 2 décembre 2026 : la première version avait le même début (le soir, au lit), la même structure
 (trois essais) et la même fin (retour au lit) pour les quatre. Chacune a maintenant son début, sa forme et sa fin.
@@ -29,7 +29,7 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 4.** « Avant le coucher du soleil, sinon ils fanent pour toujours. » Pétale regarda les étiquettes en plissant les yeux. « Mais je ne sais plus qui habite où. Et les grands ne me voient pas. Toi, tu pourrais leur parler ? » Léo baissa la tête. Parler aux grands, ce n'était pas son fort.
 
-**Page 5.** Il regarda Lapinou. Lapinou avait l'air partant. Alors Léo glissa les cinq graines dans sa poche, prit Lapinou dans ses bras, et Pétale s'installa tout contre Lapinou, comme dans un hamac. Mamie prit son panier : « Je t'accompagne, je t'attendrai devant chaque porte. » « Première étiquette, lut Pétale : un cerf-volant rouge. La boulangère. »
+**Page 5.** Il regarda Lapinou. Lapinou avait l'air d'accord. Alors Léo glissa les cinq graines dans sa poche, prit Lapinou dans ses bras, et Pétale s'installa tout contre Lapinou, comme dans un hamac. Mamie prit son panier : « Je t'accompagne, je t'attendrai devant chaque porte. » « Première étiquette, lut Pétale : un cerf-volant rouge. La boulangère. »
 
 **Page 6.** À la boulangerie, Madame Rose comptait ses croissants en soupirant. Léo resta derrière la porte, le cœur qui cognait. « Vas-y », souffla Pétale. Léo entra, tendit la graine sans rien dire, et ressortit en courant. La graine roula sous le comptoir. Madame Rose ne la vit même pas.
 
@@ -41,7 +41,7 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 10.** Monsieur Albert taillait sa haie, l'air grognon. Il ne parlait jamais à personne. Léo s'arrêta devant le portail. Ses jambes voulaient faire demi-tour. Mais il pensa à Madame Rose qui riait. « Bonjour, Monsieur Albert. J'ai quelque chose à vous. » Sa voix tremblait à peine.
 
-**Page 11.** La graine s'ouvrit en une fleur qui avait la forme d'une oreille de chien. Le vieux monsieur la regarda longtemps. « Quand j'étais petit, je voulais un chien. Mes parents disaient non. Après, j'ai oublié. » Il se gratta la tête et regarda Mamie, qui attendait au portail. « Le refuge est à côté. Vous viendriez avec moi, tous les deux, samedi ? »
+**Page 11.** La graine s'ouvrit en une fleur qui avait la forme d'une oreille de chien. Le vieux monsieur la regarda longtemps. « Quand j'étais petit, je voulais un chien. Mes parents disaient non. Après, j'ai oublié. » Il se gratta la tête et regarda Mamie, qui attendait au portail. « Le refuge est à côté. Vous viendriez avec moi, samedi ? »
 
 **Page 12.** La troisième graine était pour Madame Jo, la voisine d'en face : « Un gâteau trop grand ». Léo frappa à sa porte sans même hésiter. Madame Jo pleura un peu, rit beaucoup, et sortit sa vieille recette du gâteau à sept étages. « Il faudra un apprenti pâtissier. Ça t'intéresse ? »
 
@@ -51,11 +51,11 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 15.** Il prit la graine. Elle était tiède, et elle battait doucement, comme un tout petit cœur. Il savait. C'était son propre souhait, celui qu'il n'avait jamais osé dire à personne, parce qu'il avait peur qu'on se moque. Il le connaissait par cœur.
 
-**Page 16.** Ils rentrèrent à la maison, Léo tenant la main de Mamie, la graine serrée dans l'autre, Lapinou sous le bras, Pétale perchée dessus. Dans le jardin, Léo s'arrêta devant Mamie. Aujourd'hui, il avait parlé à une boulangère, à un grognon, à un facteur. Il pouvait bien parler à Mamie.
+**Page 16.** Léo rentra à la maison en tenant la main de Mamie, la graine serrée dans l'autre, Lapinou sous le bras, Pétale perchée dessus. Dans le jardin, Léo s'arrêta devant Mamie. Aujourd'hui, il avait parlé à une boulangère, à un grognon, à un facteur. Il pouvait bien parler à Mamie.
 
 **Page 17.** « Mamie… j'aimerais avoir un jardin à moi. Un tout petit. Rien qu'à moi. » La graine s'ouvrit dans sa main en une pousse verte, minuscule et brillante. Mamie le regarda, les yeux tout brillants. « Tu sais quoi ? Le coin près du cerisier est libre. Il t'attendait. »
 
-**Page 18.** Ils prirent une pelle, un seau, et creusèrent ensemble. Léo planta la pousse lui-même et l'arrosa avec l'arrosoir vert, en vérifiant d'abord qu'il n'y avait personne dans le bec. Pétale, assise sur le bord du seau, riait si fort que son chapeau s'envola. Encore.
+**Page 18.** Léo et Mamie prirent une pelle, un seau, et creusèrent ensemble. Léo planta la pousse lui-même et l'arrosa avec l'arrosoir vert, en vérifiant d'abord qu'il n'y avait personne dans le bec. Pétale, assise sur le bord du seau, riait si fort que son chapeau s'envola. Encore.
 
 **Page 19.** Le soleil était orange quand Pétale bâilla. « Tournée finie. Personne n'a fané, et c'est grâce à toi. » Elle vola jusqu'au cerisier. « Je repasserai voir ton jardin. Enfin, si je n'oublie pas. » Elle disparut dans les feuilles en laissant une traînée de poussière dorée.
 
@@ -74,7 +74,7 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 3.** 18 h 15. Mamie enfila son ciré jaune. « Je vais chez Gustave avec de la soupe. Toi, tu restes au chaud. » Mais Léo enfila aussi ses bottes, attrapa Lapinou et sa lampe de poche. « Je viens. Gustave est mon copain. » Mamie hésita, puis lui tendit la main.
 
-**Page 4.** 18 h 40. La voiture de Mamie s'arrêta au pied du phare, et ils coururent jusqu'à la porte, trempés. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »
+**Page 4.** 18 h 40. La voiture de Mamie s'arrêta au pied du phare, et Mamie et Léo coururent jusqu'à la porte sous la pluie battante. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »
 
 **Page 5.** 19 heures. Une mouette entra par la fenêtre, toute ébouriffée. « Bonsoir-je-suis-Capucine-j'ai-vu-le-bateau-de-Jules-il-est-derrière-les-rochers-noirs-il-tourne-en-rond ! » Léo ouvrit de grands yeux. Une mouette qui parle ? Gustave haussa les épaules en reniflant. « Elle parle. Beaucoup trop. Mais elle voit tout, même dans le brouillard. Et ce soir, on a besoin de ses yeux. »
 
@@ -104,7 +104,7 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 18.** 21 h 30. Léo et Mamie redescendirent les cent vingt marches, main dans la main. En bas, Gustave les attendait. Assis dans ses couvertures, il lui tendit une vieille casquette de gardien. « Elle est un peu grande. Mais un jour, elle t'ira. Et ce jour-là, le phare aura besoin de toi. »
 
-**Page 19.** 6 heures du matin. La tempête était finie. Quelqu'un frappa à la porte de la maison de vacances. C'était Jules, le pêcheur, avec des croissants chauds et un panier de crevettes. « On m'a dit qu'un enfant avait rallumé le phare, et qu'il ne quittait jamais son doudou. C'est pour toi ! »
+**Page 19.** 6 heures du matin. La tempête était finie. Quelqu'un frappa à la porte de la maison de vacances. C'était Jules, le pêcheur, avec des croissants chauds et un panier de crevettes. « On m'a dit que Léo avait rallumé le phare, et qu'il ne quittait jamais son doudou. C'est pour toi ! »
 
 **Page 20.** Ils prirent le petit-déjeuner tous ensemble : Mamie, Gustave, Jules, Léo, Lapinou et Capucine, qui volait les miettes. La mer était calme et toute rose. Léo portait sa casquette trop grande. Il savait maintenant qu'il pouvait compter sur eux. Et qu'eux pouvaient compter sur lui.
 
@@ -172,7 +172,7 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 
 **Page 5.** « Quand l'avez-vous vue pour la dernière fois ? » demanda Léo, de sa voix la plus sérieuse. La Reine réfléchit. « Elle était là, près des grandes portes, en train de se préparer. Elle répétait la grande valse. Et puis, plus rien. » Léo s'approcha des portes avec sa loupe.
 
-**Page 6.** Par terre, sur le marbre, il découvrit une petite traînée de poussière dorée. Elle filait le long du mur, comme un chemin de sucre glace. « Premier indice », murmura Léo. Lapinou, dans ses bras, semblait d'accord. Ils suivirent la traînée à travers la salle de bal.
+**Page 6.** Par terre, sur le marbre, il découvrit une petite traînée de poussière dorée. Elle filait le long du mur, comme un chemin de sucre glace. « Premier indice », murmura Léo. Lapinou, dans ses bras, semblait d'accord. Il suivit la traînée à travers la salle de bal.
 
 **Page 7.** La traînée passait devant la Grande Ourse, une énorme étoile grognon assise dans un fauteuil. « Vous avez vu passer Lumi ? » La Grande Ourse bâilla. « La petite ? Elle est passée en courant. Je lui ai dit qu'elle était trop petite pour la grande valse. C'est vrai, non ? »
 

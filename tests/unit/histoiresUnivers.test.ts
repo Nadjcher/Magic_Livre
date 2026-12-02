@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { consoliderFiche, verifierFiche, caracteresMax, PRESENTS_MAX } from "@/lib/ficheHistoire";
+import { remplir, type Personnalisation } from "@/lib/histoiresMaitresses";
+import { HISTOIRES_UNIVERS } from "@/lib/histoiresUnivers";
+import type { Story } from "@/lib/storySchema";
+
+const base: Personnalisation = { prenom: "Léo", fille: false, doudou: "Lapinou", sonDoudou: "son lapin", doudouVisuel: "a soft grey plush rabbit", parent: "Mamie", passages: {} };
+const variantes: Personnalisation[] = [
+  base,
+  { ...base, prenom: "Marie-Charlotte", fille: true, doudou: "", sonDoudou: "sa girafe", parent: "Papi" },
+  { ...base, prenom: "Inès", fille: true, doudou: "Gigi", sonDoudou: "sa girafe", parent: "Maman" },
+  { ...base, prenom: "Noé", parent: "Papa", doudou: "", sonDoudou: "son doudou" },
+];
+const PROCHE_LECTURE = { feerique: "Mamie", aventure: "Mamie", manga: "Maman", luxe: "Papa" } as const;
+
+describe("histoires des univers", () => {
+  const md = readFileSync("contenu/univers-histoires.md", "utf8").split("\n## ").slice(1);
+
+  HISTOIRES_UNIVERS.forEach((h, n) => {
+    it(`« ${h.titre} » : le texte est mot pour mot le texte validé`, () => {
+      const lu = [...md[n]!.matchAll(/\*\*Page \d+\.\*\* (.+)/g)].map((m) => m[1]!.trim());
+      const p = { ...base, parent: PROCHE_LECTURE[h.univers] };
+      expect(h.pages.map((pg) => remplir(pg.texte, p, h))).toEqual(lu);
+    });
+
+    for (const v of variantes) {
+      it(`« ${h.titre} » pour ${v.prenom} (${v.fille ? "fille" : "garçon"}, ${v.parent}, ${v.doudou || v.sonDoudou}) : rien d'oublié`, () => {
+        const story = consoliderFiche({
+          titre: remplir(h.titre, v, h),
+          pages: h.pages.map((pg) => ({ texte: remplir(pg.texte, v, h), scene_illustration: remplir(pg.scene, { ...v, doudou: v.doudou || "Doudou" }, h), presents: pg.presents?.map((x) => remplir(x, v, h)) })),
+          cast: [{ nom: v.doudou || "Doudou", visuel: `PLUSH TOY, never alive: ${v.doudouVisuel}` }, ...h.cast],
+        } as Story);
+        expect(verifierFiche(story, { age: h.ageMin, prenom: v.prenom }).filter((x) => x.grave)).toEqual([]);
+        for (const pg of story.pages) {
+          expect(pg.texte).not.toMatch(/[{}[\]|]/);
+          expect(pg.texte.length).toBeLessThanOrEqual(caracteresMax(h.ageMin));
+        }
+        if (v.fille) expect(story.pages.map((pg) => pg.texte).join(" ")).not.toMatch(/(pas tout seul|tout rouge|suis prêt|être venu|énervé|assis à sa fenêtre|monté dessus|se sentit tout petit|Il dénoua|sans le regarder)(?!\p{L})/u);
+      });
+    }
+
+    it(`« ${h.titre} » : scènes sûres et simples`, () => {
+      for (const pg of h.pages) {
+        // L'enfant et au plus deux autres, le doudou compris (les images chargées ratent).
+        expect((pg.presents ?? []).length + (pg.scene.includes("{doudou}") ? 1 : 0)).toBeLessThanOrEqual(PRESENTS_MAX);
+        // Le proche n'est jamais dessiné de face, et il est fourni au dessinateur quand il est sur l'image.
+        expect(pg.scene.includes("{parent}")).toBe((pg.presents ?? []).includes("{parent}"));
+        if (pg.scene.includes("{parent}")) expect(pg.scene).toContain("face not shown");
+        expect(`${pg.texte} ${pg.scene}`).not.toMatch(/\b(gorge|noy|nager|éclairs?|orage|flamme|jetée|lightning|flame|candle|jetty)\b/i);
+      }
+    });
+  });
+
+  it("l'accord suit l'enfant", () => {
+    const h = HISTOIRES_UNIVERS[0]!;
+    expect(remplir(h.pages[6]!.texte, base, h)).toContain("tout rouge");
+    expect(remplir(h.pages[6]!.texte, { ...base, fille: true }, h)).toContain("toute rouge");
+  });
+});

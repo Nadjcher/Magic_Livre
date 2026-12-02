@@ -13,6 +13,7 @@
  *   {parent}            « Papa », « Maman », « Mamie » ou « Papi »
  *   {dit_parent}        « dit-il » / « dit-elle »
  *   {petit_parent}      « petit » / « petite »
+ *   {tout rouge|toute rouge}  accord selon l'enfant : masculin | féminin (histoires des univers)
  *   [[cle]]             passage personnalisé (voir `passages`), sinon texte par défaut
  */
 
@@ -979,6 +980,8 @@ export function remplir(texte: string, p: Personnalisation, h: HistoireMaitresse
   const nomme = p.doudou.trim();
   const de = elision(p.prenom) ? "d'" : "de ";
   return texte
+    // Accord selon l'enfant : « {tout rouge|toute rouge} ».
+    .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, m: string, f: string) => (p.fille ? f : m))
     .replace(/\[\[(\w+)\]\]/g, (_, cle: string) => p.passages[cle] ?? h.passages[cle]?.defaut ?? "")
     .replaceAll("{de_prenom}", `${de}${p.prenom}`)
     .replaceAll("{prenom}", p.prenom)

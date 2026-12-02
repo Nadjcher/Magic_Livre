@@ -125,7 +125,7 @@ export function cadrerScenes(story: Story): Story {
 export function verifierFiche(story: Story, opts: { age: number; prenom: string }): ProblemeFiche[] {
   const problemes: ProblemeFiche[] = [];
   const max = caracteresMax(opts.age);
-  const marqueur = /\{[a-z_]+\}|\[\[\w*\]\]/i;
+  const marqueur = /\{[a-z_]+\}|\{[^{}|]*\|[^{}|]*\}|\[\[\w*\]\]/i;
 
   if (marqueur.test(story.titre)) problemes.push({ grave: true, message: "Le titre contient un marqueur non remplacé." });
   const protegesTitre = findProtectedNames(story.titre);
