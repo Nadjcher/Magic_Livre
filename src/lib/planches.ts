@@ -20,6 +20,7 @@ import { noterDepense, PRIX_ESTIMES } from "./budget";
 import { fetchAsDataUrl } from "./imageFetch";
 import { generateIllustration, retoucherPlanche } from "./illustration";
 import { HISTOIRES_MAITRESSES, type HistoireMaitresse, type Personnalisation } from "./histoiresMaitresses";
+import { HISTOIRES_UNIVERS } from "./histoiresUnivers";
 import { construireLivre } from "./maitresseGenerateur";
 import { consoliderFiche, signature } from "./ficheHistoire";
 import { CONSIGNE_COUVERTURE, grillePour } from "./bibleVisuelle";
@@ -58,7 +59,7 @@ export function persoNeutre(variante: Variante, h?: HistoireMaitresse): Personna
 }
 
 export function histoireParId(id: string | undefined): HistoireMaitresse | undefined {
-  return HISTOIRES_MAITRESSES.find((h) => h.id === id);
+  return [...HISTOIRES_MAITRESSES, ...HISTOIRES_UNIVERS].find((h) => h.id === id);
 }
 
 export interface ClePlanche {
@@ -312,7 +313,12 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
  * Dessine les planches manquantes d'une histoire (fiches neutres d'abord),
  * jusqu'à `limite` (horodatage). À relancer tant qu'il en manque.
  */
-export async function dessinerPlanches(h: HistoireMaitresse, style: IllustrationStyle, limite: number): Promise<{ dessinees: number; erreurs: string[] }> {
+export async function dessinerPlanches(
+  h: HistoireMaitresse,
+  style: IllustrationStyle,
+  limite: number,
+  opts: { couvertureSeulement?: boolean } = {},
+): Promise<{ dessinees: number; erreurs: string[] }> {
   const existantes = await lirePlanches(h.id, style);
   const erreurs: string[] = [];
   let dessinees = 0;
@@ -330,8 +336,11 @@ export async function dessinerPlanches(h: HistoireMaitresse, style: Illustration
       hero: false,
     })),
   ];
+  // Couverture seule (pour juger un style) : seulement les fiches qu'elle utilise (l'enfant, le doudou, les personnages de la couverture).
+  const surCouverture = (f: { cle: string; hero: boolean }) =>
+    f.hero || f.cle === "fiche:Doudou" || (neutres.homme.couvertureScene ?? "").toLowerCase().includes(f.cle.slice("fiche:".length).toLowerCase());
   await mapLimit(
-    fichesVoulues.filter((f) => !existantes.has(f.cle)),
+    fichesVoulues.filter((f) => !existantes.has(f.cle) && (!opts.couvertureSeulement || surCouverture(f))),
     4,
     async (f, k) => {
       const r = await generateIllustration({
@@ -354,7 +363,7 @@ export async function dessinerPlanches(h: HistoireMaitresse, style: Illustration
   const { ancre, dessiner } = await preparerDessin(h, style, existantes);
 
   // 2. Pages et couverture (les deux variantes du parent quand il apparaît).
-  const aDessiner = clesPlanches(h).filter((k) => !existantes.has(k.cle));
+  const aDessiner = clesPlanches(h).filter((k) => !existantes.has(k.cle) && (!opts.couvertureSeulement || k.index === -1));
   await mapLimit(aDessiner, 4, async (k, n) => {
     if (Date.now() > limite) return;
     const seed = 91_000 + n + Math.floor(Math.random() * 500);

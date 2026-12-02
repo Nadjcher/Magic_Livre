@@ -8,10 +8,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { estAdmin } from "@/lib/rateLimit";
-import { HISTOIRES_MAITRESSES } from "@/lib/histoiresMaitresses";
+import { HISTOIRES_MAITRESSES, styleDesPlanches } from "@/lib/histoiresMaitresses";
+import { HISTOIRES_UNIVERS } from "@/lib/histoiresUnivers";
+import { universParId } from "@/lib/univers";
 import { findThemeById } from "@/lib/themes";
 import { derniersLivres, etatPlanches, statsRefaites } from "@/lib/planches";
-import { STYLE_DEFAUT } from "@/lib/style_config";
 import { dessinerPlanchesAction, redessinerPlancheAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
 
 export const metadata: Metadata = { title: "Planches", robots: { index: false, follow: false } };
@@ -23,9 +24,12 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
   const { redessin } = await props.searchParams;
   const user = await getCurrentUser();
   if (!user || !estAdmin(user.email)) notFound();
-  const style = STYLE_DEFAUT;
+  // Chaque histoire a ses planches dans un seul style : la 3D, ou celui de son univers.
   const histoires = await Promise.all(
-    HISTOIRES_MAITRESSES.map(async (h) => ({ h, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id) })),
+    [...HISTOIRES_MAITRESSES, ...HISTOIRES_UNIVERS].map(async (h) => {
+      const style = styleDesPlanches(h);
+      return { h, style, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id) };
+    }),
   );
 
   return (
@@ -47,12 +51,12 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
         </p>
       </header>
 
-      {histoires.map(({ h, etat, stats, livres }) => (
+      {histoires.map(({ h, style, etat, stats, livres }) => (
         <section key={h.id} className="carte space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl">
-                {findThemeById(h.themeId)?.titre ?? h.themeId} — <span className="italic">{h.titre.replace(" {de_prenom}", "").replace("{prenom}", "…")}</span>
+                {h.univers ? `Univers ${universParId(h.univers)?.nom} (pas encore proposé aux parents)` : findThemeById(h.themeId)?.titre ?? h.themeId} — <span className="italic">{h.titre.replace(" {de_prenom}", "").replace("{prenom}", "…")}</span>
               </h2>
               <p className="text-sm text-magique-texteClair">
                 {etat.dessinees}/{etat.total} dessinées · {etat.validees}/{etat.total} validées
@@ -61,6 +65,14 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {h.univers && !etat.planches.some((p) => p.cle === "couverture" && p.url) && (
+                <form action={dessinerPlanchesAction}>
+                  <input type="hidden" name="histoire" value={h.id} />
+                  <input type="hidden" name="style" value={style} />
+                  <input type="hidden" name="couverture" value="oui" />
+                  <button className="btn-secondaire">Essai du style : la couverture seule (~0,20 $)</button>
+                </form>
+              )}
               {etat.dessinees < etat.total && (
                 <form action={dessinerPlanchesAction}>
                   <input type="hidden" name="histoire" value={h.id} />

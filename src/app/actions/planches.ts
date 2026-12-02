@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/session";
 import { estAdmin } from "@/lib/rateLimit";
 import { dessinerPlanches, dessinerVersions, histoireParId, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
 import { STYLE_DEFAUT, type IllustrationStyle } from "@/lib/style_config";
+import { styleDesPlanches } from "@/lib/histoiresMaitresses";
 
 async function admin(): Promise<boolean> {
   const user = await getCurrentUser();
@@ -20,9 +21,9 @@ export async function dessinerPlanchesAction(formData: FormData): Promise<void> 
   if (!(await admin())) return;
   const h = histoireParId(String(formData.get("histoire") ?? ""));
   if (!h) return;
-  const style = (String(formData.get("style") ?? "") || STYLE_DEFAUT) as IllustrationStyle;
+  const style = (String(formData.get("style") ?? "") || styleDesPlanches(h)) as IllustrationStyle;
   waitUntil(
-    dessinerPlanches(h, style, Date.now() + 250_000)
+    dessinerPlanches(h, style, Date.now() + 250_000, { couvertureSeulement: formData.get("couverture") === "oui" })
       .then((r) => console.log("[planches]", h.id, r.dessinees, "dessinées", r.erreurs.join(" | ").slice(0, 300)))
       .catch((e) => console.error("[planches]", String(e).slice(0, 200))),
   );

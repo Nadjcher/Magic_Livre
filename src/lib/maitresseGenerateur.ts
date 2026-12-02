@@ -11,10 +11,9 @@ import { env } from "./env";
 import { noterDepense, PRIX_ESTIMES } from "./budget";
 import type { Story } from "./storySchema";
 import type { StoryRequest } from "./storyPrompt";
-import { adapterNoms, possessif, remplir, type HistoireMaitresse, type Personnalisation } from "./histoiresMaitresses";
+import { adapterNoms, possessif, remplir, styleDesPlanches, type HistoireMaitresse, type Personnalisation } from "./histoiresMaitresses";
 import { falFetch } from "./jetonsFal";
 import { lireDoudou, visuelDoudou } from "./doudous";
-import { STYLE_DEFAUT } from "./style_config";
 
 interface Lecture {
   fille?: boolean;
@@ -154,9 +153,9 @@ export function construireLivre(h: HistoireMaitresse, p: Personnalisation, opts:
     plan: { ritournelle: h.ritournelle, objet_cle: `${p.sonDoudou}${p.doudou ? ` ${p.doudou}` : ""}` },
     style: opts.style,
     meta: { age: opts.age, format: "album", themeId: h.themeId, mode: "theme", trame: h.id, modeles: [h.id] },
-    // Les images partent des planches validées de cette histoire : elles existent en 3D seulement. Dans un
-    // autre style, pas de planches : les images sont dessinées pour ce livre (puis vérifiées), à partir des scènes.
-    ...(!opts.style || opts.style === STYLE_DEFAUT ? { planches: { histoire: h.id, variante: varianteParent(p.parent) } } : {}),
+    // Les images partent des planches validées de cette histoire, qui existent dans un seul style (la 3D, ou
+    // celui de son univers). Dans un autre style, pas de planches : les images sont dessinées pour ce livre.
+    ...((!opts.style && !h.univers) || opts.style === styleDesPlanches(h) ? { planches: { histoire: h.id, variante: varianteParent(p.parent) } } : {}),
     couvertureScene: remplir(h.couverture, pImage, h),
   };
 }

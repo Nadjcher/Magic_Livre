@@ -18,6 +18,8 @@
  */
 
 import { elision } from "./titrePrenom";
+import { universParId, type Univers } from "./univers";
+import { STYLE_DEFAUT, type IllustrationStyle } from "./style_config";
 
 export interface PassagePerso {
   /** Ce que le passage doit faire dans l'intrigue (consigne pour l'IA). */
@@ -58,6 +60,13 @@ export interface HistoireMaitresse {
   remplacants?: Record<string, string>;
   /** Doudou « neutre » des planches (anglais), si l'ours en peluche par défaut prêterait à confusion (histoire avec des ours). */
   doudouNeutre?: string;
+  /** Histoire d'un univers : ses planches sont dessinées dans le style de cet univers (sinon en 3D). */
+  univers?: Univers["id"];
+}
+
+/** Le style dans lequel les planches de cette histoire sont dessinées. */
+export function styleDesPlanches(h: Pick<HistoireMaitresse, "univers">): IllustrationStyle {
+  return (h.univers && universParId(h.univers)?.style) || STYLE_DEFAUT;
 }
 
 const TENUE = "soft yellow pyjamas with small orange moons, felt slippers";

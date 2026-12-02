@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { consoliderFiche, verifierFiche, caracteresMax, PRESENTS_MAX } from "@/lib/ficheHistoire";
 import { remplir, type Personnalisation } from "@/lib/histoiresMaitresses";
@@ -56,5 +56,31 @@ describe("histoires des univers", () => {
     const h = HISTOIRES_UNIVERS[0]!;
     expect(remplir(h.pages[6]!.texte, base, h)).toContain("tout rouge");
     expect(remplir(h.pages[6]!.texte, { ...base, fille: true }, h)).toContain("toute rouge");
+  });
+});
+
+describe("planches des univers", () => {
+  it("chaque histoire est dessinée dans le style de son univers", async () => {
+    const { styleDesPlanches } = await import("@/lib/histoiresMaitresses");
+    const { universParId } = await import("@/lib/univers");
+    for (const h of HISTOIRES_UNIVERS) expect(styleDesPlanches(h)).toBe(universParId(h.univers)!.style);
+    expect(styleDesPlanches({})).toBe("anim3d");
+  });
+
+  it("une planche par page (deux quand le proche est dessiné), couverture comprise", async () => {
+    vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+    const { clesPlanches } = await import("@/lib/planches");
+    for (const h of HISTOIRES_UNIVERS) {
+      const avecProche = h.pages.filter((p) => p.scene.includes("{parent}")).length;
+      expect(clesPlanches(h).length).toBe(21 + avecProche);
+    }
+  });
+
+  it("un livre d'univers part des planches seulement dans le style de l'univers", async () => {
+    const { construireLivre } = await import("@/lib/maitresseGenerateur");
+    const h = HISTOIRES_UNIVERS.find((x) => x.univers === "manga")!;
+    expect(construireLivre(h, base, { style: "manga", age: 6 }).planches?.histoire).toBe(h.id);
+    expect(construireLivre(h, base, { style: "anim3d", age: 6 }).planches).toBeUndefined();
+    expect(construireLivre(h, base, { age: 6 }).planches).toBeUndefined();
   });
 });
