@@ -27,7 +27,7 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 
 **Page 4.** « Avant le coucher du soleil, sinon ils fanent pour toujours. » Pétale regarda les étiquettes en plissant les yeux. « Mais je ne sais plus qui habite où. Et les grands ne me voient pas. Toi, tu pourrais leur parler ? » Léo baissa la tête. Parler aux grands, ce n'était pas son fort.
 
-**Page 5.** Il regarda Lapinou. Lapinou, lui, avait l'air partant. Alors Léo glissa les cinq graines dans la poche de la salopette de Lapinou, et Pétale s'installa dans son oreille, comme dans un hamac. Mamie prit son panier : « Je t'accompagne, je t'attendrai devant chaque porte. » « Première étiquette, lut-elle : un cerf-volant rouge. La boulangère. »
+**Page 5.** Il regarda Lapinou. Lapinou, lui, avait l'air partant. Alors Léo glissa les cinq graines dans la poche de la salopette de Lapinou, et Pétale s'installa dans son oreille, comme dans un hamac. Mamie prit son panier : « Je t'accompagne, je t'attendrai devant chaque porte. » « Première étiquette, lut Pétale : un cerf-volant rouge. La boulangère. »
 
 **Page 6.** À la boulangerie, Madame Rose comptait ses croissants en soupirant. Léo resta derrière la porte, le cœur qui cognait. « Vas-y », souffla Pétale. Léo entra, tendit la graine sans rien dire, et ressortit en courant. La graine roula sous le comptoir. Madame Rose ne la vit même pas.
 
@@ -41,7 +41,7 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 
 **Page 11.** La graine s'ouvrit en une fleur qui avait la forme d'une oreille de chien. Le vieux monsieur la regarda longtemps. « Quand j'étais petit, je voulais un chien. Mes parents disaient non. Après, j'ai oublié. » Il se gratta la tête et regarda Mamie, restée au portail. « Le refuge est à côté. Vous viendriez avec moi, tous les deux, samedi ? »
 
-**Page 12.** La troisième graine était pour Mamie Jo, la voisine d'en face : « Un gâteau trop grand ». Léo frappa à sa porte sans même hésiter. Mamie Jo pleura un peu, rit beaucoup, et sortit sa vieille recette du gâteau à sept étages. « Il faudra un apprenti pâtissier. Ça t'intéresse ? »
+**Page 12.** La troisième graine était pour Madame Jo, la voisine d'en face : « Un gâteau trop grand ». Léo frappa à sa porte sans même hésiter. Madame Jo pleura un peu, rit beaucoup, et sortit sa vieille recette du gâteau à sept étages. « Il faudra un apprenti pâtissier. Ça t'intéresse ? »
 
 **Page 13.** La quatrième était pour le facteur : « Un vélo bleu ». Il passait justement sur le trottoir, à pied, en traînant un sac trop lourd. Léo l'appela. « Monsieur ! Votre vélo bleu ! » Le facteur s'arrêta net, ouvrit la main, et la graine y fleurit, bleue comme une roue toute neuve.
 
@@ -66,13 +66,13 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 - **Message** : on peut compter sur les autres, et les autres peuvent compter sur nous. **Émotion** : dépassé → confiant.
 - **Personnages** : Léo, Lapinou, Gustave (le vieux gardien du phare, enrhumé), Capucine (une mouette qui parle beaucoup trop).
 
-**Page 1.** La tempête durait depuis trois jours. Chez Mamie, au bord de la mer, les volets claquaient et la pluie tambourinait sur le toit comme mille petits doigts impatients. Léo, le nez collé à la vitre, regardait le phare tout au bout de la jetée. Ce soir, il ne s'allumait pas.
+**Page 1.** La tempête durait depuis trois jours. Chez Mamie, au bord de la mer, les volets claquaient et la pluie tambourinait sur le toit comme mille petits doigts impatients. Léo, le nez collé à la vitre, regardait le phare tout au bout du chemin des dunes. Ce soir, il ne s'allumait pas.
 
 **Page 2.** 18 heures. Le téléphone sonna. Mamie décrocha, écouta, et son visage devint tout pâle. « C'est le port. Le bateau de Jules, le pêcheur, n'est pas rentré. Et Gustave, le gardien du phare, a un si gros rhume qu'il doit rester au lit. Sans phare, Jules ne trouvera jamais l'entrée du port. »
 
 **Page 3.** 18 h 15. Mamie enfila son ciré jaune. « Je vais chez Gustave avec de la soupe. Toi, tu restes au chaud. » Mais Léo enfila aussi ses bottes, attrapa Lapinou et sa lampe de poche. « Je viens. Gustave est mon copain. » Mamie hésita, puis lui tendit la main.
 
-**Page 4.** 18 h 40. Ils arrivèrent trempés au pied du phare. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »
+**Page 4.** 18 h 40. La voiture de Mamie s'arrêta au pied du phare, et ils coururent jusqu'à la porte, trempés. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »
 
 **Page 5.** 19 heures. Une mouette entra par la fenêtre, toute ébouriffée. « Bonsoir-je-suis-Capucine-j'ai-vu-le-bateau-de-Jules-il-est-derrière-les-rochers-noirs-il-tourne-en-rond ! » Léo ouvrit de grands yeux. Une mouette qui parle ? Gustave haussa les épaules en reniflant. « Elle parle. Beaucoup trop. Mais elle voit tout, même dans le brouillard. Et ce soir, on a besoin de ses yeux. »
 
@@ -88,11 +88,11 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 
 **Page 11.** 20 heures. « Tu n'es pas tout seul », grésilla la voix de Gustave. « Capucine, tu as le bec le plus solide de la côte. » La mouette se posa sur le levier. « Toi, tu tires, moi, je cogne, et on compte jusqu'à trois ! » Un, deux, trois… Clonk !
 
-**Page 12.** 20 h 05. Le levier céda d'un coup. Une petite flamme s'alluma au cœur de la lampe. Mais elle était si faible, si jaune, qu'on aurait dit une bougie au fond d'une grotte. Capucine regarda par la fenêtre. « Je ne la vois même pas d'ici, alors Jules… »
+**Page 12.** 20 h 05. Le levier céda d'un coup. Une petite lumière s'alluma au cœur de la lampe. Mais elle était si faible, si jaune, qu'on aurait dit une bougie au fond d'une grotte. Capucine regarda par la fenêtre. « Je ne la vois même pas d'ici, alors Jules… »
 
 **Page 13.** 20 h 10. Léo réfléchit très fort. Les verres étaient couverts de sel, comme des lunettes après une baignade. « Il faut les nettoyer ! » Il enleva son pull et frotta, frotta. Capucine frotta avec ses ailes. Lapinou, assis sur le rebord de la lampe, surveillait la mer comme un vrai matelot.
 
-**Page 14.** 20 h 25. Les verres brillaient. La flamme, derrière eux, grandit, s'étira, et un rayon blanc partit vers la mer. Mais il restait immobile, tourné vers les rochers. « Il faut qu'il tourne, dit Gustave à la radio. Sinon Jules croira que c'est une étoile. »
+**Page 14.** 20 h 25. Les verres brillaient. La lumière, derrière eux, grandit, s'étira, et un rayon blanc partit vers la mer. Mais il restait immobile, tourné vers les rochers. « Il faut qu'il tourne, dit Gustave à la radio. Sinon Jules croira que c'est une étoile. »
 
 **Page 15.** 20 h 30. Léo trouva une grande manivelle. Elle était dure, mais il la tourna, tour après tour. Le rayon se mit à balayer la mer, lentement, comme un grand bras qui fait signe. Ses bras étaient tout fatigués. À côté de lui, Mamie l'encourageait : « Tiens bon ! »
 
@@ -115,7 +115,7 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 
 **Page 1.** Hiiiyaaa ! Hana était déjà en l'air quand Léo arriva en haut de l'escalier de nuages. La renarde fit trois saltos, atterrit sur un pied et le regarda de haut. « Toi, tu es le nouveau ? Tu es en retard. Ici, au dojo des nuages, on n'attend personne. »
 
-**Page 2.** Léo serra Lapinou. Il ne savait même pas comment il était arrivé là. Il avait juste suivi un nuage tout rond, en sortant de l'école. Autour de lui, une montagne flottait dans le ciel, avec un dojo en bois au toit recourbé et une cloche qui tintait au vent.
+**Page 2.** Léo serra Lapinou. Tout à l'heure, un nuage tout rond s'était posé dans le jardin, et Maman avait souri : « Vas-y, et reviens nous raconter. » Il était monté dessus. Maintenant, autour de lui, une montagne flottait dans le ciel, avec un dojo en bois au toit recourbé et une cloche qui tintait au vent.
 
 **Page 3.** Un vieux panda en kimono vert balayait les marches, très, très lentement. « Bienvenue, Léo. Je suis Maître Bambou. Dans sept jours, c'est le grand tournoi des cerfs-volants. Le vainqueur reçoit le ruban d'argent. » Léo ouvrit grand les yeux. Un tournoi ! Il adorait gagner.
 
@@ -160,9 +160,9 @@ Pour la lecture, l'enfant s'appelle **Léo** et son doudou **Lapinou** ; sur le 
 - **Message** : chacun a sa place et sa lumière. **Émotion** : intimidé → rayonnant.
 - **Personnages** : Léo, Lapinou, la Reine de la Nuit (grande, douce, une cape bleu nuit brodée d'or), Lumi (la plus petite étoile), et quelques étoiles témoins.
 
-**Page 1.** « La plus petite étoile a disparu. » C'est ce qui était écrit, en lettres d'or, sur l'enveloppe glissée sous la porte de Léo. Et en dessous, plus petit : « Nous avons besoin du meilleur chercheur d'étoiles. On nous a dit que c'était toi. Le carrosse passe à minuit. »
+**Page 1.** « La plus petite étoile a disparu. » C'est ce qui était écrit, en lettres d'or, sur l'enveloppe que Papa trouva sous la porte, au moment du coucher. Il lut la suite à voix haute : « Nous avons besoin du meilleur chercheur d'étoiles. On nous a dit que c'était toi. Le carrosse passe à minuit. »
 
-**Page 2.** À minuit pile, un carrosse de verre tiré par deux cygnes de lumière s'arrêta devant la fenêtre. Léo laissa un mot sur son oreiller pour Papa : « Parti chercher une étoile, je rentre avant le matin. » Puis il attrapa Lapinou et une loupe. Un vrai chercheur a toujours une loupe. Le carrosse s'envola au-dessus des toits, des clochers et des nuages endormis.
+**Page 2.** À minuit pile, un carrosse de verre tiré par deux cygnes de lumière s'arrêta devant la fenêtre. Papa l'ouvrit et fit un clin d'œil à Léo : « Vas-y, je t'attends avec un chocolat chaud. » Léo attrapa Lapinou et une loupe. Un vrai chercheur a toujours une loupe. Le carrosse s'envola au-dessus des toits, des clochers et des nuages endormis.
 
 **Page 3.** Tout en haut du ciel brillait un palais de verre bleu et d'or, illuminé comme un lustre géant. Dans la salle de bal, des centaines d'étoiles attendaient, en robes et en capes. Mais personne ne dansait. La musique s'était arrêtée. Léo se sentit tout petit, en pyjama, avec son lapin.
 
