@@ -125,7 +125,7 @@ export function construireLivre(h: HistoireMaitresse, p: Personnalisation, opts:
     ...h.cast.map((c) => `${c.nom}: ${c.visuel}`),
     `${p.parent}: an ADULT ${p.parent === "Maman" || p.parent === "Mamie" ? "woman" : "man"}${p.parent === "Mamie" || p.parent === "Papi" ? " with grey hair" : ""}, twice the hero's height, in a dark green knitted sweater and beige trousers (never pyjamas, never dressed like the hero); only a hand, a silhouette from behind or a profile in shadow, never a detailed face.`,
     // Règles propres à cette histoire (Poucet, le géant, le crayon blanc…) : jointes à chaque illustration.
-    h.reglesImage ? `STORY RULES: ${h.reglesImage}` : "",
+    h.reglesImage ? `STORY RULES: ${remplir(h.reglesImage, { ...p, doudou: nomFiche }, h)}` : "",
   ]
     .filter(Boolean)
     .join(" ");

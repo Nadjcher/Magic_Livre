@@ -22,7 +22,7 @@ import { generateIllustration, retoucherPlanche } from "./illustration";
 import { HISTOIRES_MAITRESSES, type HistoireMaitresse, type Personnalisation } from "./histoiresMaitresses";
 import { HISTOIRES_UNIVERS } from "./histoiresUnivers";
 import { construireLivre } from "./maitresseGenerateur";
-import { consoliderFiche, signature } from "./ficheHistoire";
+import { consoliderFiche, fichePersonnages, signature } from "./ficheHistoire";
 import { CONSIGNE_COUVERTURE, grillePour } from "./bibleVisuelle";
 import { couleursDifferentes, cheveuxDifferents, especeAttendue, estPeluche, memeEspece, teintsDifferents, texturesDifferentes, verifier } from "./controleIllustrations";
 import { mapLimit } from "./parallele";
@@ -365,7 +365,8 @@ export async function dessinerPlanches(
       const r = await generateIllustration({
         ...commun,
         ...(f.hero ? {} : { heroName: undefined, appearance: undefined }),
-        recurringCharacters: neutres.homme.personnages,
+        // Comme pour les livres : la fiche ne parle que de ce personnage (sinon tout le casting se dessine autour).
+        recurringCharacters: fichePersonnages(neutres.homme, "nom" in f ? [f.nom] : []),
         scene: f.scene,
         seed: 90_000 + k,
       });

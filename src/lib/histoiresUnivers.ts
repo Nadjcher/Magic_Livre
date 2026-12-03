@@ -203,7 +203,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "cast": [
       {
         "nom": "Gustave",
-        "visuel": "OLD MAN: an old lighthouse keeper with a short white beard, a red runny nose, wrapped in thick woollen blankets."
+        "visuel": "OLD MAN: an old lighthouse keeper with a short white beard, a round rosy-pink nose (a clean nose, never dripping, nothing on his face), wrapped in thick woollen blankets."
       },
       {
         "nom": "Capucine",
@@ -237,7 +237,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "18 h 40. La voiture de {parent} s'arrêta au pied du phare, et {parent} et {prenom} coururent jusqu'à la porte sous la pluie battante. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »",
-        "scene": "Inside the lighthouse's ground-floor room, warm lamp light: old Gustave, wrapped in three blankets in an armchair, sneezes, his nose red as a cherry; {prenom}, wet from the rain, holding {doudou}, looks at him with concern; behind, the first steps of a spiral staircase with a handrail.",
+        "scene": "Inside the lighthouse's ground-floor room, warm lamp light: old Gustave, wrapped in three blankets in an armchair, sneezes into a big white handkerchief, his nose round and pink like a cherry; {prenom}, wet from the rain, holding {doudou}, looks at him with concern; behind, the first steps of a spiral staircase with a handrail.",
         "presents": [
           "Gustave"
         ]
