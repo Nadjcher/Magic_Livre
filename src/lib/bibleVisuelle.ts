@@ -141,7 +141,8 @@ export function consigneHeros(nom: string | undefined, traits: string | undefine
 export function personnagesFixes(o: { scene: string; fiche?: string; autres: string[] }): string {
   const scene = o.scene;
   const tout = `${scene} ${o.autres.join(" ")}`;
-  const doudou = /\b(plush|cuddly|teddy|doudou)\b/i.test(scene);
+  // « No plush toy in this picture » parle aussi de peluche : ce n'est pas une raison de donner les règles du doudou.
+  const doudou = /\b(plush|cuddly|teddy|doudou)\b/i.test(scene.replace(/\bno (plush|cuddly) toy[^.;]*/gi, ""));
   const famille = /\b(parent|mother|father|mum|mom|dad|papa|maman|mamie|papi|grand(ma|pa|mother|father|parent)|sister|brother|aunt|uncle)\b/i.test(tout);
   const petits = o.autres.length > 0 && /\btiny\b|figurine|teacup|egg cup/i.test(o.fiche ?? "");
   const regles: string[] = [];

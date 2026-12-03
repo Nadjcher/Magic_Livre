@@ -21,8 +21,8 @@ import { fetchAsDataUrl } from "./imageFetch";
 import { generateIllustration, retoucherPlanche } from "./illustration";
 import { HISTOIRES_MAITRESSES, type HistoireMaitresse, type Personnalisation } from "./histoiresMaitresses";
 import { HISTOIRES_UNIVERS } from "./histoiresUnivers";
-import { construireLivre } from "./maitresseGenerateur";
-import { consoliderFiche, fichePersonnages, signature } from "./ficheHistoire";
+import { construireLivre, ligneParent } from "./maitresseGenerateur";
+import { consoliderFiche, signature } from "./ficheHistoire";
 import { CONSIGNE_COUVERTURE, grillePour } from "./bibleVisuelle";
 import { couleursDifferentes, cheveuxDifferents, especeAttendue, estPeluche, memeEspece, teintsDifferents, texturesDifferentes, verifier } from "./controleIllustrations";
 import { mapLimit } from "./parallele";
@@ -125,6 +125,29 @@ export function planchesARefaire(h: HistoireMaitresse, m: Map<string, LignePlanc
     .filter((k) => m.has(k.cle) && !m.get(k.cle)!.valide)
     .filter((k) => Boolean(m.get(k.cle)!.verdict) || autresPersonnages(h, k.index).some((c) => ficheNeuve.has(c.nom)))
     .map((k) => k.cle);
+}
+
+/** La ligne de l'enfant neutre dans la fiche des personnages (sa tenue seule). */
+const ligneEnfant = (h: HistoireMaitresse) => `${ENFANT} (hero): ${h.tenueHeros} — same outfit on every page.`;
+
+/**
+ * La fiche des personnages d'UNE planche : l'enfant, puis seulement ceux qui y paraissent (doudou,
+ * parent, autres personnages), et les règles de l'histoire. Lister tout le casting sur chaque page
+ * faisait apparaître des personnages absents de la scène (répétition du Phare).
+ */
+export function fichePlanche(h: HistoireMaitresse, livre: Story, k: ClePlanche, noms: string[]): string {
+  const brute = k.index >= 0 ? h.pages[k.index]?.scene ?? "" : h.couverture;
+  const visuel = new Map((livre.cast ?? []).map((c) => [c.nom, c.visuel]));
+  const autres = noms.filter((n) => n !== "Doudou" && visuel.has(n)).map((n) => `${n}: ${visuel.get(n)}`);
+  return [
+    ligneEnfant(h),
+    k.doudou ? `Doudou (the child's cuddly toy, never alive): ${doudouDesPlanches(h)}` : "",
+    ...autres,
+    avecParent(brute) ? ligneParent(persoNeutre(k.variante ?? "homme").parent) : "",
+    /STORY RULES:[\s\S]*$/.exec(livre.personnages ?? "")?.[0] ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Le doudou dessiné sur les planches de cette histoire. */
@@ -316,7 +339,7 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
         heroName: ENFANT,
         appearance: APPARENCE_NEUTRE,
         carre: true,
-        recurringCharacters: livre.personnages,
+        recurringCharacters: fichePlanche(h, livre, k, refs.map((r) => r.name)),
         scene: k.doudou ? `${consigne} ${CADRAGE_DOUDOU}` : consigne,
         anchorImage: ancre ?? undefined,
         castRefs: refs,
@@ -351,7 +374,7 @@ export async function dessinerPlanches(
     ...(neutres.homme.cast ?? []).map((c) => ({
       cle: cleFiche(h, c.nom),
       nom: c.nom,
-      scene: `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, alone, plain soft light background, nothing else, no text. The species must be unmistakable at first glance.`,
+      scene: `Character model sheet of ${c.nom}: ${c.visuel}. Full body, front view, alone, plain soft light background, nothing else, no text. The species must be unmistakable at first glance.${c.nom === "Doudou" ? " ONE single plush toy, holding nothing, no second toy." : ""}`,
       hero: false,
     })),
   ];
@@ -366,7 +389,7 @@ export async function dessinerPlanches(
         ...commun,
         ...(f.hero ? {} : { heroName: undefined, appearance: undefined }),
         // La fiche ne parle que de ce personnage (sinon tout le casting, enfant compris, se dessine autour).
-        recurringCharacters: "nom" in f ? `${f.nom}: ${neutres.homme.cast?.find((c) => c.nom === f.nom)?.visuel ?? ""}` : fichePersonnages(neutres.homme, []),
+        recurringCharacters: "nom" in f ? `${f.nom}: ${neutres.homme.cast?.find((c) => c.nom === f.nom)?.visuel ?? ""}` : ligneEnfant(h),
         scene: f.scene,
         seed: 90_000 + k,
       });

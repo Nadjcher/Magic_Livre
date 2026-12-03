@@ -199,7 +199,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "resume": "Une nuit de tempête, le phare s'éteint et le bateau de Jules ne trouve plus le port. Avec {parent}, une mouette trop bavarde et un vieux gardien enrhumé, {prenom} monte les cent vingt marches pour rallumer la lumière.",
     "faits": "Le phare est au bout du chemin des dunes. La lampe est électrique, jamais une flamme. {parent} monte toujours juste derrière {prenom} ; Gustave, enrhumé, reste en bas et guide par la radio. Capucine est une mouette qui parle.",
     "tenueHeros": "a navy-and-white striped long-sleeve top, dark blue dungarees, red rubber boots",
-    "reglesImage": "THE LIGHTHOUSE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall. Inside: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. The child is never alone at the top: {parent} is always nearby except when the scene says no people are visible. Night pages: deep-blue night with warm, readable light.",
+    "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. The child is never alone at the top: {parent} is always nearby except when the scene says no people are visible. Night pages: deep-blue night with warm, readable light.",
     "cast": [
       {
         "nom": "Gustave",

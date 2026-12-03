@@ -109,6 +109,11 @@ export function varianteParent(parent: Personnalisation["parent"]): "homme" | "f
   return parent === "Maman" || parent === "Mamie" ? "femme" : "homme";
 }
 
+/** La ligne du parent dans la fiche des personnages (jamais de visage détaillé). */
+export function ligneParent(parent: Personnalisation["parent"]): string {
+  return `${parent}: an ADULT ${parent === "Maman" || parent === "Mamie" ? "woman" : "man"}${parent === "Mamie" || parent === "Papi" ? " with grey hair" : ""}, twice the hero's height, in a dark green knitted sweater and beige trousers (never pyjamas, never dressed like the hero); only a hand, a silhouette from behind or a profile in shadow, never a detailed face.`;
+}
+
 /**
  * Le livre d'une histoire toute prête pour une personnalisation donnée, sans
  * aucun appel à l'IA. Sert aussi à dessiner les planches (enfant « neutre »).
@@ -123,7 +128,7 @@ export function construireLivre(h: HistoireMaitresse, p: Personnalisation, opts:
     `${p.prenom} (hero): ${h.tenueHeros} — same outfit on every page.`,
     fiche,
     ...h.cast.map((c) => `${c.nom}: ${c.visuel}`),
-    `${p.parent}: an ADULT ${p.parent === "Maman" || p.parent === "Mamie" ? "woman" : "man"}${p.parent === "Mamie" || p.parent === "Papi" ? " with grey hair" : ""}, twice the hero's height, in a dark green knitted sweater and beige trousers (never pyjamas, never dressed like the hero); only a hand, a silhouette from behind or a profile in shadow, never a detailed face.`,
+    ligneParent(p.parent),
     // Règles propres à cette histoire (Poucet, le géant, le crayon blanc…) : jointes à chaque illustration.
     h.reglesImage ? `STORY RULES: ${remplir(h.reglesImage, { ...p, doudou: nomFiche }, h)}` : "",
   ]

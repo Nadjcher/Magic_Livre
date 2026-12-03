@@ -107,3 +107,28 @@ describe("planches à refaire", () => {
     expect(r).not.toContain("p17");
   });
 });
+
+describe("fiche des personnages d'une planche", () => {
+  const fiche = async (cle: string) => {
+    const { clesPlanches, fichePlanche, persoNeutre } = await import("@/lib/planches");
+    const { construireLivre } = await import("@/lib/maitresseGenerateur");
+    const h = HISTOIRES_UNIVERS.find((x) => x.id === "univers-aventure-phare")!;
+    const k = clesPlanches(h).find((x) => x.cle === cle)!;
+    const l = consoliderFiche(construireLivre(h, persoNeutre(k.variante ?? "homme", h), { style: "aventure", age: 4 }));
+    return fichePlanche(h, l, k, k.index >= 0 ? l.pages[k.index]!.presents ?? [] : []);
+  };
+  it("ne nomme que les personnages présents sur la planche", async () => {
+    const p20 = await fiche("p20");
+    expect(p20).toContain("Capucine:");
+    expect(p20).toContain("Jules:");
+    expect(p20).not.toContain("Gustave:");
+    expect(p20).not.toContain("cuddly toy");
+    expect(p20).not.toContain("Papa: an ADULT");
+  });
+  it("garde le doudou et le parent quand ils sont dans la scène", async () => {
+    expect(await fiche("p11")).toContain("cuddly toy");
+    expect(await fiche("p7:homme")).toContain("Papa: an ADULT man");
+    expect(await fiche("p7:femme")).toContain("Maman: an ADULT woman");
+    expect(await fiche("p7:homme")).not.toContain("{parent}");
+  });
+});
