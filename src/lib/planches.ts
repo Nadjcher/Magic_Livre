@@ -365,8 +365,8 @@ export async function dessinerPlanches(
       const r = await generateIllustration({
         ...commun,
         ...(f.hero ? {} : { heroName: undefined, appearance: undefined }),
-        // Comme pour les livres : la fiche ne parle que de ce personnage (sinon tout le casting se dessine autour).
-        recurringCharacters: fichePersonnages(neutres.homme, "nom" in f ? [f.nom] : []),
+        // La fiche ne parle que de ce personnage (sinon tout le casting, enfant compris, se dessine autour).
+        recurringCharacters: "nom" in f ? `${f.nom}: ${neutres.homme.cast?.find((c) => c.nom === f.nom)?.visuel ?? ""}` : fichePersonnages(neutres.homme, []),
         scene: f.scene,
         seed: 90_000 + k,
       });

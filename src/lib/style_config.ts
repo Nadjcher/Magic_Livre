@@ -314,11 +314,15 @@ export function buildIllustrationPrompt(opts: {
 }): string {
   // Styles de la bible visuelle (maison, 3D) : la « consigne type ».
   if (estCarre(opts.style) && !opts.coloring) {
+    const sansHeros = "heroName" in opts && !opts.heroName;
     return [
       consigneStylePour(opts.style),
-      consigneHeros(opts.heroName, opts.appearance, opts.style),
+      // Fiche d'un autre personnage (heroName donné vide exprès) : pas de consigne du héros, sinon l'enfant s'invite sur la fiche.
+      sansHeros ? "" : consigneHeros(opts.heroName, opts.appearance, opts.style),
       opts.recurringCharacters?.trim()
-        ? `CHARACTER SHEET (the hero always wears exactly this outfit; recurring characters drawn exactly as described, identical on every page): ${opts.recurringCharacters.trim()}`
+        ? sansHeros
+          ? `CHARACTER SHEET (drawn exactly as described): ${opts.recurringCharacters.trim()}`
+          : `CHARACTER SHEET (the hero always wears exactly this outfit; recurring characters drawn exactly as described, identical on every page): ${opts.recurringCharacters.trim()}`
         : "",
       personnagesFixes({ scene: opts.scene, fiche: opts.recurringCharacters, autres: (opts.castRefs ?? []).map((c) => c.name) }),
       `SCENE: ${opts.scene}`,
