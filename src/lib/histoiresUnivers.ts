@@ -22,7 +22,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "resume": "Une fée tête en l'air coincée dans l'arrosoir, cinq graines magiques à livrer avant le coucher du soleil : {prenom} va devoir parler aux grands. Et la dernière graine n'a pas de nom…",
     "faits": "Pétale est une fée haute comme une cuillère ; les grands ne la voient pas. Chaque graine est un souhait oublié qui fleurit quand on le rend avec une phrase. {parent} accompagne {prenom} et attend devant chaque porte.",
     "tenueHeros": "a mustard-yellow long-sleeve top under green dungarees with a front pocket, red rubber boots",
-    "reglesImage": "THE SEEDS: small glowing golden seeds, each with a tiny blank paper tag (never any writing). THE WISH FLOWERS: tiny glowing flowers shaped like what was wished (a kite, a dog's ear, a bicycle wheel). THE GREEN WATERING CAN is always EMPTY, no water inside. Pétale stays tiny on every page, never human-sized. No water danger, no traffic: the street is quiet and the child stays on the pavement.",
+    "reglesImage": "WHEN THEY APPEAR: the seeds are small glowing golden seeds, each with a tiny blank paper tag; the wish flowers are tiny glowing flowers shaped like what was wished (a kite, a dog's ear, a bicycle wheel); the green watering can is empty. Pétale stays tiny on every page (the size of a spoon), never human-sized. In village street scenes: a quiet pedestrian lane, the child on the pavement.",
     "cast": [
       {
         "nom": "Pétale",
@@ -365,7 +365,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "faits": "Le dojo flotte au-dessus des nuages ; on y arrive sur un nuage tout rond, avec l'accord de {parent}. Maître Bambou est un vieux panda très calme, Hana une renarde rapide et fière. Le ruban bleu est le porte-bonheur de {prenom}.",
     "tenueHeros": "a red hoodie, dark blue trousers, white sneakers",
     "doudouNeutre": "a plain soft grey plush rabbit with long floppy ears",
-    "reglesImage": "THE HERO'S KITE: a white diamond kite with a big blue cloud painted in its centre, clearly visible. HANA is a real fox animal with a purple scarf (no jacket, no human body). THE HERO is a fully human child: no animal ears, no tail. Only ONE child in every picture. HANA'S KITE: a red diamond kite. THE BLUE RIBBON: a small blue ribbon on the hero's wrist until it is tied to the white kite's tail; at the end, a silver ribbon on the wrist. THE WIND: grey gusts and swirls, never rain, never lightning. Clouds are soft and fluffy; nobody ever falls from a height.",
+    "reglesImage": "THE HERO is a fully human child: no animal ears, no tail. Only ONE child in every picture. WHEN HANA IS IN THE PICTURE: a real fox animal with a purple scarf (no jacket, no human body). WHEN THEY APPEAR: the hero's kite is a white diamond kite with a big blue cloud painted in its centre; Hana's kite is a red diamond kite; a small blue ribbon on the hero's wrist until it is tied to the white kite's tail, and at the end a silver ribbon on the wrist. THE WIND: grey gusts and swirls under a dry sky. Clouds are soft and fluffy; everyone stays safely on the ground or on the clouds.",
     "cast": [
       {
         "nom": "Maître Bambou",
@@ -520,7 +520,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "faits": "{parent} a lu l'invitation et laisse partir {prenom} en carrosse, avec un chocolat chaud au retour. Lumi est la plus petite étoile ; elle se cache dans une boîte à musique. La danse de la maison : on tape deux fois des pieds, on secoue les bras, on tourne.",
     "tenueHeros": "navy-blue pyjamas with tiny golden stars, soft felt slippers",
     "doudouNeutre": "a plain soft grey plush rabbit with long floppy ears",
-    "reglesImage": "THE PALACE: blue glass and gold, crystal chandeliers, white marble floors. STAR-PEOPLE: softly glowing five-pointed stars with gentle faces, wearing little gowns and capes. THE MUSIC BOX: a big golden music box. Elegant, refined painting. The child never climbs out of a window.",
+    "reglesImage": "IN PALACE SCENES: blue glass and gold, crystal chandeliers, white marble floors. STAR-PEOPLE: each one is a softly glowing five-pointed STAR with a gentle face (a star shape, never a human body, never a girl or a lady); a tiny gown or cape is simply draped over the star. WHEN IT APPEARS: the music box is a big golden music box. Elegant, refined painting. THE GLASS CARRIAGE: the child always sits safely inside it.",
     "cast": [
       {
         "nom": "La Reine de la Nuit",
