@@ -70,8 +70,8 @@ function consignesCast(cast: CastRef[], premierIndex: number): string[] {
   return cast.map(
     (c, k) =>
       `Reference image ${premierIndex + k} is the character sheet of ${c.name}: draw ${c.name} EXACTLY like this ` +
-      "(SAME SPECIES — a crab stays a crab, a map stays a map —, same shape, colors, outfit and accessories), " +
-      "never as another animal or person.",
+      "(same species, same shape, colors, outfit and accessories), never as another animal or person; " +
+      "take only the character from it, never its background.",
   );
 }
 
@@ -411,8 +411,8 @@ async function falImage(
   if (anchor) {
     consignes.push(
       `Reference image ${reference ? 2 : 1} shows the hero as already drawn in this book: keep EXACTLY the ` +
-        "same character design, outfit and art style. Do NOT copy its pose, framing or vignette shape: draw a " +
-        "completely NEW full-bleed scene that follows the description below.",
+        "same character design, outfit and art style. Do NOT copy its pose, framing, vignette shape or background: draw a " +
+        "completely NEW full-bleed scene, in the place the description below gives.",
     );
   }
   consignes.push(...consignesCast(cast, (reference ? 1 : 0) + (anchor ? 1 : 0) + 1));
