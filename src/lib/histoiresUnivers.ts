@@ -199,7 +199,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "resume": "Une nuit de tempête, le phare s'éteint et le bateau de Jules ne trouve plus le port. Avec {parent}, une mouette trop bavarde et un vieux gardien enrhumé, {prenom} monte les cent vingt marches pour rallumer la lumière.",
     "faits": "Le phare est au bout du chemin des dunes. La lampe est électrique, jamais une flamme. {parent} monte toujours juste derrière {prenom} ; Gustave, enrhumé, reste en bas et guide par la radio. Capucine est une mouette qui parle.",
     "tenueHeros": "a navy-and-white striped long-sleeve top, dark blue dungarees, red rubber boots",
-    "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. The child is never alone at the top: {parent} is always nearby except when the scene says no people are visible. Night pages: deep-blue night with warm, readable light.",
+    "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. Draw ONLY the people the scene names, nobody else. Night pages: deep-blue night with warm, readable light.",
     "fiches": 2,
     "cast": [
       {
@@ -257,7 +257,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
       },
       {
         "texte": "19 h 20. {parent} s'agenouilla. « Tu n'iras pas {tout seul|toute seule}. Je monte juste derrière toi, marche après marche, et Capucine vole devant. Toi, tu fais {le gardien|la gardienne}. » Gustave lui tendit un gros trousseau de clés. « Et moi, je te dis quoi faire, par la radio. » {prenom} prit les clés.",
-        "scene": "At the foot of the spiral staircase: {parent} (seen from behind, face not shown) kneels in front of {prenom}; Gustave, in his blankets, holds out a big ring of old keys; {prenom} reaches for the keys with both hands. No plush toy in this picture.",
+        "scene": "At the foot of the spiral staircase: old Gustave, in his blankets, holds out a big ring of old keys to {prenom}, who reaches for them with both hands, smiling; at the edge of the picture, only the hand and dark green sleeve of {parent} (face not shown) rests on {prenom}'s shoulder. No plush toy in this picture.",
         "presents": [
           "{parent}",
           "Gustave"
