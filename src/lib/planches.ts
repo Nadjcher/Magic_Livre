@@ -111,9 +111,12 @@ export function autresPersonnages(h: HistoireMaitresse, index: number): { nom: s
 
 /** Clé de la fiche d'un personnage ; une nouvelle version de sa description (« fiche: 2 ») donne une nouvelle fiche. */
 export function cleFiche(h: HistoireMaitresse, nom: string): string {
-  const v = h.cast.find((c) => c.nom === nom)?.fiche;
+  const v = h.cast.find((c) => c.nom === nom)?.fiche ?? h.fiches;
   return v && v > 1 ? `fiche:${nom}:v${v}` : `fiche:${nom}`;
 }
+
+/** Clé de la fiche de l'enfant neutre (nouvelle version quand toutes les fiches sont redessinées). */
+export const cleFicheEnfant = (h: HistoireMaitresse) => (h.fiches && h.fiches > 1 ? `fiche:enfant:v${h.fiches}` : "fiche:enfant");
 
 /**
  * Planches à remettre à dessiner (jamais une planche validée) : celles où l'agent a vu un défaut, et
@@ -121,9 +124,11 @@ export function cleFiche(h: HistoireMaitresse, nom: string): string {
  */
 export function planchesARefaire(h: HistoireMaitresse, m: Map<string, LignePlanche>): string[] {
   const ficheNeuve = new Set(h.cast.filter((c) => !m.has(cleFiche(h, c.nom))).map((c) => c.nom));
+  // Nouvelle fiche de l'enfant (ou du doudou) : toutes les planches non validées en découlent.
+  const toutesNeuves = !m.has(cleFicheEnfant(h)) || !m.has(cleFiche(h, "Doudou"));
   return clesPlanches(h)
     .filter((k) => m.has(k.cle) && !m.get(k.cle)!.valide)
-    .filter((k) => Boolean(m.get(k.cle)!.verdict) || autresPersonnages(h, k.index).some((c) => ficheNeuve.has(c.nom)))
+    .filter((k) => toutesNeuves || Boolean(m.get(k.cle)!.verdict) || autresPersonnages(h, k.index).some((c) => ficheNeuve.has(c.nom)))
     .map((k) => k.cle);
 }
 
@@ -310,7 +315,7 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
     homme: consoliderFiche(construireLivre(h, persoNeutre("homme", h), { style, age: h.ageMin })),
     femme: consoliderFiche(construireLivre(h, persoNeutre("femme", h), { style, age: h.ageMin })),
   };
-  const ancre = await lireRef(existantes.get("fiche:enfant")?.url);
+  const ancre = await lireRef(existantes.get(cleFicheEnfant(h))?.url);
   const fiches = new Map<string, Ref>();
   for (const c of livres.homme.cast ?? []) {
     const r = await lireRef(existantes.get(cleFiche(h, c.nom))?.url);
@@ -370,7 +375,7 @@ export async function dessinerPlanches(
 
   // 1. Fiches neutres : l'enfant, puis chaque personnage (doudou neutre compris).
   const fichesVoulues = [
-    { cle: "fiche:enfant", scene: `Character model sheet of ${ENFANT}: full body, front view, standing, wearing EXACTLY the hero outfit from the character sheet, plain soft light background, nothing else, no text`, hero: true },
+    { cle: cleFicheEnfant(h), scene: `Character model sheet of ${ENFANT}: full body, front view, standing, wearing EXACTLY the hero outfit from the character sheet, plain soft light background, nothing else, no text`, hero: true },
     ...(neutres.homme.cast ?? []).map((c) => ({
       cle: cleFiche(h, c.nom),
       nom: c.nom,
@@ -493,7 +498,7 @@ async function agentPlanche(
 /** Fait vérifier par l'agent les planches dessinées qui n'ont pas encore d'avis (jusqu'à `limite`). */
 export async function verifierPlanches(h: HistoireMaitresse, style: IllustrationStyle, limite: number, toutes = false): Promise<number> {
   const m = await lirePlanches(h.id, style);
-  const ancre = await lireRef(m.get("fiche:enfant")?.url);
+  const ancre = await lireRef(m.get(cleFicheEnfant(h))?.url);
   if (!ancre) return 0;
   const livres = {
     homme: consoliderFiche(construireLivre(h, persoNeutre("homme", h), { style, age: h.ageMin })),

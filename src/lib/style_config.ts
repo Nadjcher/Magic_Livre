@@ -316,7 +316,10 @@ export function buildIllustrationPrompt(opts: {
   if (estCarre(opts.style) && !opts.coloring) {
     const sansHeros = "heroName" in opts && !opts.heroName;
     return [
-      consigneStylePour(opts.style),
+      // Une fiche de personnage se dessine sur un fond uni : les pages recopiaient le pré de la fiche (répétition du Phare).
+      /^Character model sheet/.test(opts.scene)
+        ? consigneStylePour(opts.style).replace("Full-bleed scenery to every edge, square format, no empty area.", "Plain soft light background, no scenery, no landscape, square format.")
+        : consigneStylePour(opts.style),
       // Fiche d'un autre personnage (heroName donné vide exprès) : pas de consigne du héros, sinon l'enfant s'invite sur la fiche.
       sansHeros ? "" : consigneHeros(opts.heroName, opts.appearance, opts.style),
       opts.recurringCharacters?.trim()

@@ -96,6 +96,8 @@ describe("planches à refaire", () => {
     const m = new Map(clesPlanches(h).map((k) => [k.cle, ligne("")]));
     m.set("fiche:Hana", ligne(null)); // l'ancienne fiche, pas la v2
     m.set("fiche:Maître Bambou", ligne(null));
+    m.set("fiche:enfant", ligne(null));
+    m.set("fiche:Doudou", ligne(null));
     m.set("p3", ligne("hair colour")); // page de Maître Bambou, signalée
     m.set("p11", ligne("", true)); // validée : jamais remise à dessiner
     const r = planchesARefaire(h, m);
@@ -130,5 +132,23 @@ describe("fiche des personnages d'une planche", () => {
     expect(await fiche("p7:homme")).toContain("Papa: an ADULT man");
     expect(await fiche("p7:femme")).toContain("Maman: an ADULT woman");
     expect(await fiche("p7:homme")).not.toContain("{parent}");
+  });
+});
+
+describe("version de toutes les fiches", () => {
+  it("le Phare redessine ses fiches avec les nouvelles consignes, et ses planches non validées", async () => {
+    const { cleFiche, cleFicheEnfant, planchesARefaire } = await import("@/lib/planches");
+    const h = HISTOIRES_UNIVERS.find((x) => x.id === "univers-aventure-phare")!;
+    expect(cleFicheEnfant(h)).toBe("fiche:enfant:v2");
+    expect(cleFiche(h, "Doudou")).toBe("fiche:Doudou:v2");
+    const ligne = (valide: boolean) => ({ url: "x", valide, deDos: null, verdict: null });
+    const m = new Map([["fiche:enfant", ligne(true)], ["fiche:Doudou", ligne(true)], ["couverture", ligne(true)], ["p1", ligne(false)]]);
+    expect(planchesARefaire(h, m)).toEqual(["p1"]);
+  });
+  it("une fiche de personnage se dessine sur fond uni", async () => {
+    const { buildIllustrationPrompt } = await import("@/lib/style_config");
+    const p = buildIllustrationPrompt({ style: "aventure", scene: "Character model sheet of Gustave: an old man." } as never);
+    expect(p).toContain("Plain soft light background");
+    expect(p).not.toContain("Full-bleed scenery");
   });
 });
