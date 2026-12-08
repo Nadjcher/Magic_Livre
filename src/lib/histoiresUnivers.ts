@@ -200,6 +200,7 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "faits": "Le phare est au bout des dunes. La lampe est électrique, jamais une flamme. {parent} monte toujours juste derrière {prenom}. Gustave, le gardien, est enrhumé et reste en bas. Capucine est une mouette qui parle beaucoup trop.",
     "tenueHeros": "a navy-and-white striped long-sleeve top, dark blue dungarees, red rubber boots",
     "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. Draw ONLY the people the scene names, nobody else. Night pages: deep-blue night with warm, readable light. THE GROWN-UP is never drawn in full: at most a hand and a dark green sleeve at the edge of the picture.",
+    "premium": true,
     "cast": [
       {
         "nom": "Gustave",

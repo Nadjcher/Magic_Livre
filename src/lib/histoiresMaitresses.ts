@@ -45,6 +45,8 @@ export interface HistoireMaitresse {
   cast: { nom: string; visuel: string; fiche?: number }[];
   /** Version de TOUTES les fiches (enfant, doudou, personnages), à augmenter quand les consignes de fiche changent. */
   fiches?: number;
+  /** Planches dessinées par le meilleur dessinateur (plus cher, environ 0,08 $ le dessin) : elles ne se dessinent qu'une fois. */
+  premium?: boolean;
   couverture: string;
   pages: { texte: string; scene: string; presents?: string[] }[];
   passages: Record<string, PassagePerso>;

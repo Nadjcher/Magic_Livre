@@ -71,7 +71,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                   <input type="hidden" name="histoire" value={h.id} />
                   <input type="hidden" name="style" value={style} />
                   <input type="hidden" name="couverture" value="oui" />
-                  <button className="btn-secondaire">Essai du style : la couverture seule (~0,20 $)</button>
+                  <button className="btn-secondaire">Essai du style : la couverture seule (~{h.premium ? "0,35" : "0,20"} $)</button>
                 </form>
               )}
               {aRefaire.length > 0 && (
@@ -88,7 +88,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                   <input type="hidden" name="histoire" value={h.id} />
                   <input type="hidden" name="style" value={style} />
                   <button className="btn-primaire">
-                    Dessiner les {etat.total - etat.dessinees} planches manquantes (~{((etat.total - etat.dessinees) * 0.05 + 0.15).toFixed(2)} $)
+                    Dessiner les {etat.total - etat.dessinees} planches manquantes (~{((etat.total - etat.dessinees) * (h.premium ? 0.085 : 0.05) + 0.15).toFixed(2)} $)
                   </button>
                 </form>
               )}
@@ -271,7 +271,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                         <input type="hidden" name="style" value={style} />
                         <input type="hidden" name="cle" value={p.cle} />
                         <p className="text-sm text-white">
-                          Trois nouvelles versions sont dessinées (environ 0,15 $). Cette planche reste en service jusqu'à ce que vous en choisissiez une.
+                          Trois nouvelles versions sont dessinées (environ {h.premium ? "0,25" : "0,15"} $). Cette planche reste en service jusqu'à ce que vous en choisissiez une.
                         </p>
                         <button className="w-full rounded-full bg-rose-300 px-3 py-2 text-sm font-bold text-nuit">Oui, dessiner trois versions</button>
                       </form>

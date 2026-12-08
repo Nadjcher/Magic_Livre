@@ -341,6 +341,7 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
       refs,
       dessin: generateIllustration({
         style,
+        premium: h.premium,
         heroName: ENFANT,
         appearance: APPARENCE_NEUTRE,
         carre: true,
@@ -371,7 +372,7 @@ export async function dessinerPlanches(
   const neutres = {
     homme: consoliderFiche(construireLivre(h, persoNeutre("homme", h), { style, age: h.ageMin })),
   };
-  const commun = { style, heroName: ENFANT, appearance: APPARENCE_NEUTRE, carre: true };
+  const commun = { style, premium: h.premium, heroName: ENFANT, appearance: APPARENCE_NEUTRE, carre: true };
 
   // 1. Fiches neutres : l'enfant, puis chaque personnage (doudou neutre compris).
   const fichesVoulues = [
