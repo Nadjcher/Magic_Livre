@@ -188,19 +188,18 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "passages": {}
   },
   {
-    "id": "univers-aventure-phare",
+    "id": "univers-aventure-phare-2",
     "univers": "aventure",
-    "themeId": "univers-aventure-phare",
+    "themeId": "univers-aventure-phare-2",
     "ageMin": 4,
     "ageMax": 8,
     "ouverte": false,
     "titre": "Le phare du bout du monde",
-    "ritournelle": "« Tu n'es pas tout seul. »",
-    "resume": "Une nuit de tempête, le phare s'éteint et le bateau de Jules ne trouve plus le port. Avec {parent}, une mouette trop bavarde et un vieux gardien enrhumé, {prenom} monte les cent vingt marches pour rallumer la lumière.",
-    "faits": "Le phare est au bout du chemin des dunes. La lampe est électrique, jamais une flamme. {parent} monte toujours juste derrière {prenom} ; Gustave, enrhumé, reste en bas et guide par la radio. Capucine est une mouette qui parle.",
+    "ritournelle": "« Un phare, ça ne dort jamais. »",
+    "resume": "Une nuit de tempête, le phare s'éteint et le bateau de Jules ne trouve plus le port. Avec {parent} et une mouette bien trop bavarde, {prenom} monte les cent vingt marches pour rallumer la lumière.",
+    "faits": "Le phare est au bout des dunes. La lampe est électrique, jamais une flamme. {parent} monte toujours juste derrière {prenom}. Gustave, le gardien, est enrhumé et reste en bas. Capucine est une mouette qui parle beaucoup trop.",
     "tenueHeros": "a navy-and-white striped long-sleeve top, dark blue dungarees, red rubber boots",
-    "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. Draw ONLY the people the scene names, nobody else. Night pages: deep-blue night with warm, readable light.",
-    "fiches": 2,
+    "reglesImage": "ONLY WHEN THE SCENE SHOWS THE LIGHTHOUSE FROM OUTSIDE: a tall white-and-red striped lighthouse at the end of a sandy dune path, never on a jetty or a sea wall (indoor scenes stay indoors, no lighthouse drawn outside). Inside the lighthouse: a spiral staircase WITH A HANDRAIL. THE LAMP is electric: never a flame, never fire, never candles. Draw ONLY the people the scene names, nobody else. Night pages: deep-blue night with warm, readable light. THE GROWN-UP is never drawn in full: at most a hand and a dark green sleeve at the edge of the picture.",
     "cast": [
       {
         "nom": "Gustave",
@@ -218,137 +217,90 @@ export const HISTOIRES_UNIVERS: (HistoireMaitresse & { univers: "feerique" | "av
     "couverture": "Book cover, medium shot: {prenom} stands facing the viewer in a three-quarter front view on a sandy dune path at dusk, in red rubber boots, holding {doudou} in both arms against the chest; behind, a tall white-and-red striped lighthouse sends a warm beam across a deep-blue sky; Capucine the seagull glides beside {prenom}; deep-blue sky in the upper third for the title.",
     "pages": [
       {
-        "texte": "La tempête durait depuis trois jours. Dans la maison de vacances, au bord de la mer, les volets claquaient et la pluie tambourinait sur le toit comme mille petits doigts impatients. {prenom}, le nez collé à la vitre, regardait le phare tout au bout du chemin des dunes. Ce soir, il ne s'allumait pas.",
-        "scene": "Dusk in a cosy seaside holiday house: {prenom} kneels on a window seat behind the closed window, nose to the rain-streaked glass, hugging {doudou}; outside, at the end of a sandy dune path, a tall white-and-red lighthouse stands dark against a stormy grey sky.",
+        "texte": "La tempête soufflait si fort que la maison craquait comme un vieux bateau. {prenom} colla son nez à la vitre. Au bout des dunes, le phare était tout noir. « {parent}… un phare, ça ne dort jamais, hein ? »",
+        "scene": "Night in a cosy seaside holiday house, warm lamp light inside: {prenom} kneels on a window seat behind the CLOSED window, nose against the rain-streaked glass, hugging {doudou}; outside, far away at the end of a sandy dune path, a tall white-and-red striped lighthouse stands dark against a stormy blue-grey sky.",
         "presents": []
       },
       {
-        "texte": "18 heures. Le téléphone sonna. {parent} décrocha, écouta, et son visage devint tout pâle. « C'est le port. Le bateau de Jules, le pêcheur, n'est pas rentré. Et Gustave, le gardien du phare, a un si gros rhume qu'il doit rester au lit. Sans phare, Jules ne trouvera jamais l'entrée du port. »",
-        "scene": "The holiday house living room in the evening, rain on the windows: {parent} (seen from behind, face not shown) holds an old telephone to the ear; {prenom}, holding {doudou}, looks up, worried.",
-        "presents": [
-          "{parent}"
-        ]
+        "texte": "Driiing ! C'était Gustave, le gardien du phare. « Atchoum ! J'ai un rhume énorme, la lampe est en panne, et le bateau de Jules n'est pas rentré ! » Sans lumière, Jules ne trouverait jamais le port.",
+        "scene": "The holiday house living room in the evening: an old black telephone rings loudly on a small wooden table, little curved sound lines around it; {prenom}, holding {doudou}, stares at it with wide eyes; rain streaks the dark window.",
+        "presents": []
       },
       {
-        "texte": "18 h 15. {parent} enfila son ciré jaune. « Je vais chez Gustave avec de la soupe. Toi, tu restes au chaud. » Mais {prenom} enfila aussi ses bottes, attrapa {doudou} et sa lampe de poche. « Je viens. Gustave est mon copain. » {parent} hésita, puis lui tendit la main.",
-        "scene": "In the entrance hall: {parent} (seen from behind, face not shown), in a yellow raincoat over the dark green sweater and carrying a pot of soup, holds out a hand; {prenom}, in red rubber boots, holding {doudou} and a small torch, takes the hand.",
-        "presents": [
-          "{parent}"
-        ]
+        "texte": "{prenom} enfila ses bottes et attrapa {doudou}. « Je viens. Même un gardien a besoin d'aide. » {parent} {le|la} regarda longtemps. Puis {elle_parent} lui prit la main.",
+        "scene": "In the entrance hall: {prenom} sits on a little bench pulling on red rubber boots, {doudou} tucked under one arm, looking up, determined; only a grown-up's hand and a dark green sleeve at the edge of the picture reaches down toward {prenom}.",
+        "presents": []
       },
       {
-        "texte": "18 h 40. La voiture de {parent} s'arrêta au pied du phare, et {parent} et {prenom} coururent jusqu'à la porte sous la pluie battante. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »",
-        "scene": "Inside the lighthouse's ground-floor room, warm lamp light: old Gustave, wrapped in three blankets in an armchair, sneezes into a big white handkerchief, his nose round and pink like a cherry; {prenom}, wet from the rain, holding {doudou}, looks at him with concern; behind, the first steps of a spiral staircase with a handrail.",
+        "texte": "Au phare, Gustave était roulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Il faut allumer la lampe à la main. Tout en haut. Cent vingt marches. » {prenom} leva les yeux. Cent vingt ! C'était beaucoup.",
+        "scene": "Inside the lighthouse's ground-floor room, warm lamp light: old Gustave, wrapped in three blankets in an armchair, sneezes into a big white handkerchief, his nose round and pink; {prenom}, holding {doudou}, looks up at a spiral staircase with a handrail that disappears high above.",
         "presents": [
           "Gustave"
         ]
       },
       {
-        "texte": "19 heures. Une mouette entra par la fenêtre, toute ébouriffée. « Bonsoir-je-suis-Capucine-j'ai-vu-le-bateau-de-Jules-il-est-derrière-les-rochers-noirs-il-tourne-en-rond ! » {prenom} ouvrit de grands yeux. Une mouette qui parle ? Gustave haussa les épaules en reniflant. « Elle parle. Beaucoup trop. Mais elle voit tout, même dans le brouillard. Et ce soir, on a besoin de ses yeux. »",
-        "scene": "In the lighthouse room: Capucine, a ruffled seagull who has just flown in through the window, talks very fast, wings spread; {prenom}, holding {doudou}, stares at her wide-eyed.",
+        "texte": "Par la fenêtre entra une mouette toute ébouriffée. « Bonsoir-je-suis-Capucine-je-parle-beaucoup-je-viens-avec-vous-c'est-par-où ? » Gustave soupira : « Elle parle trop. Mais elle voit dans le noir. »",
+        "scene": "In the lighthouse room: Capucine, a ruffled white-and-grey seagull, has just landed on the inside window sill, wings spread, beak wide open, talking very fast; {prenom}, holding {doudou}, stares at her with wide eyes and a surprised smile.",
         "presents": [
           "Capucine"
         ]
       },
       {
-        "texte": "19 h 10. « Il faut quelqu'un en haut pour allumer la lampe à la main, expliqua Gustave. Quelqu'un de léger, qui ne glisse pas. » Tout le monde regarda {prenom}. Cent vingt marches, dans le noir, avec le vent qui hurlait. {prenom} serra {doudou} contre {lui|elle}. C'était beaucoup trop pour {lui|elle}.",
-        "scene": "At the foot of a very tall spiral staircase with a handrail disappearing up into the dark: {prenom} squeezes {doudou} tight and looks up anxiously; rain lashes the small window.",
+        "texte": "Alors ils montèrent. {parent} juste derrière, Capucine devant, et {prenom} au milieu, une main sur la rampe. Capucine racontait toute sa vie. {prenom} riait. Et quand on rit, on a moins peur.",
+        "scene": "On the spiral staircase inside the lighthouse, lit by small warm wall lamps: {prenom} climbs, one hand on the handrail, laughing; Capucine flutters just ahead, chattering; behind {prenom}, only a grown-up's hand and a dark green sleeve at the edge of the picture, on the handrail. No plush toy in this picture.",
+        "presents": [
+          "Capucine"
+        ]
+      },
+      {
+        "texte": "« Cent vingt ! » Tout en haut dormait la grande lampe, comme un œuf dans un nid de verre. {prenom} tira sur le levier rouge. {Il} tira encore. Rien. Le levier était collé par le sel.",
+        "scene": "The lamp room at the top of the lighthouse, night outside the windows: a big unlit electric lamp sits inside huge round glass lenses like an egg in a glass nest; {prenom} pulls with both hands on a rusty red lever, straining; {doudou} sits on the floor right next to {prenom}.",
         "presents": []
       },
       {
-        "texte": "19 h 20. {parent} s'agenouilla. « Tu n'iras pas {tout seul|toute seule}. Je monte juste derrière toi, marche après marche, et Capucine vole devant. Toi, tu fais {le gardien|la gardienne}. » Gustave lui tendit un gros trousseau de clés. « Et moi, je te dis quoi faire, par la radio. » {prenom} prit les clés.",
-        "scene": "At the foot of the spiral staircase: old Gustave, in his blankets, holds out a big ring of old keys to {prenom}, who reaches for them with both hands, smiling; at the edge of the picture, only the hand and dark green sleeve of {parent} (face not shown) rests on {prenom}'s shoulder. No plush toy in this picture.",
+        "texte": "{prenom} avait envie de pleurer. {parent} posa la main sur son épaule : « Tu n'es pas {tout seul|toute seule}. » Capucine se posa sur le levier. « Toi, tu tires, moi, je cogne. Un, deux, trois… » CLONK !",
+        "scene": "In the lamp room: Capucine perches on the rusty red lever and knocks it with her beak; {prenom}, eyes a little teary but smiling, pulls the lever with both hands; only a grown-up's hand and a dark green sleeve at the edge of the picture rests on {prenom}'s shoulder. No plush toy in this picture.",
         "presents": [
-          "{parent}",
-          "Gustave"
+          "Capucine"
         ]
       },
       {
-        "texte": "19 h 30. {prenom} monta, en tenant bien la rampe. Une, deux, trois… Juste derrière {lui|elle}, {parent} comptait : « Vingt ! Trente ! » Capucine voletait devant {lui|elle} en racontant l'histoire de sa grand-tante, qui avait volé un sandwich à un touriste. Ça faisait rire {prenom}. Et quand on rit, on a moins peur.",
-        "scene": "On the spiral staircase lit by small wall lamps: {prenom} climbs, one hand on the handrail, laughing (no plush toy in this picture); Capucine flutters just ahead; {parent} (seen from behind, face not shown) climbs right behind.",
+        "texte": "Une lumière s'alluma. Toute petite. Toute jaune. « Jules ne la verra jamais », murmura Capucine. Et pour une fois, elle ne dit rien d'autre.",
+        "scene": "In the lamp room: a weak little yellow electric glow deep inside the big lamp behind salt-crusted glass; Capucine stands silent on the window ledge, looking out at the dark sea, worried; {prenom}, holding {doudou}, looks at the tiny light, disappointed.",
         "presents": [
-          "Capucine",
-          "{parent}"
+          "Capucine"
         ]
       },
       {
-        "texte": "19 h 45. « Cent vingt ! » {prenom} poussa la trappe. {Il} était tout en haut. La grande lampe dormait au milieu de ses énormes verres, comme un œuf dans un nid de cristal. Dehors, la mer était noire. La radio grésilla : « Bravo, {prenom} ! Maintenant, cherche le levier rouge. »",
-        "scene": "The lamp room at the top of the lighthouse: {prenom}, holding {doudou}, pokes the head up through an open trapdoor and discovers a big unlit electric lamp inside huge round glass panels, like an egg in a crystal nest; black sea and rain outside; a small radio hangs on a hook.",
+        "texte": "{prenom} regarda les grandes vitres, couvertes de sel comme des lunettes après la baignade. « Il faut les nettoyer ! » {Il} frotta avec sa manche. Capucine frotta avec ses ailes.",
+        "scene": "In the lamp room: {prenom} rubs the salt-crusted glass panels with a sleeve, concentrating; Capucine wipes the glass with her wings; {doudou} sits on the ledge at the base of the lamp, watching.",
+        "presents": [
+          "Capucine"
+        ]
+      },
+      {
+        "texte": "Et soudain, la lumière jaillit ! Un grand rayon blanc traversa la nuit, par-dessus les vagues. Un phare, ça ne dort jamais.",
+        "scene": "Seen from outside at night: the tall white-and-red striped lighthouse at the end of the sandy dune path sends a bright white beam far over the dark sea and the waves. No people visible.",
         "presents": []
       },
       {
-        "texte": "19 h 50. {prenom} trouva le levier rouge. {Il} tira. {Il} tira encore, de toutes ses forces. Le levier ne bougea pas d'un millimètre. Il était rouillé, collé par le sel. « Il ne bouge pas ! » cria {prenom} dans la radio. {Il} avait envie de pleurer. {parent}, qui reprenait son souffle, posa la main sur son épaule.",
-        "scene": "In the lamp room: {prenom} pulls with both hands on a rusty red lever that will not move, eyes full of tears; {doudou} sits on the floor right next to {prenom}; {parent} (seen from behind, face not shown) lays a hand on {prenom}'s shoulder.",
-        "presents": [
-          "{parent}"
-        ]
-      },
-      {
-        "texte": "20 heures. « Tu n'es pas {tout seul|toute seule} », grésilla la voix de Gustave. « Capucine, tu as le bec le plus solide de la côte. » La mouette se posa sur le levier. « Toi, tu tires, moi, je cogne, et on compte jusqu'à trois ! » Un, deux, trois… Clonk !",
-        "scene": "In the lamp room: Capucine perches on the red lever and knocks it with her beak while {prenom} pulls with both hands, counting; a small radio crackles on the wall; {doudou} sits right next to {prenom}.",
+        "texte": "Tout au loin, un petit bateau fit demi-tour et suivit le rayon jusqu'au port. Capucine cria de joie si fort que Gustave l'entendit d'en bas. « Atchoum ! Bravo ! »",
+        "scene": "Night over the dark sea: a small fishing boat with a bright lantern turns around and follows the lighthouse's white beam toward a little harbour; Capucine flies above it, beak open, squawking with joy. No people visible.",
         "presents": [
           "Capucine"
         ]
       },
       {
-        "texte": "20 h 05. Le levier céda d'un coup. Une petite lumière s'alluma au cœur de la lampe. Mais elle était si faible, si jaune, qu'on aurait dit une bougie au fond d'une grotte. Capucine regarda par la fenêtre. « Je ne la vois même pas d'ici, alors Jules… »",
-        "scene": "In the lamp room: a weak little yellow electric light glows deep inside the big lamp behind salt-crusted glass; Capucine looks out of the window, worried; {prenom}, holding {doudou}, looks at the faint glow.",
-        "presents": [
-          "Capucine"
-        ]
-      },
-      {
-        "texte": "20 h 10. {prenom} réfléchit très fort. Les verres étaient couverts de sel, comme des lunettes après une baignade. « Il faut les nettoyer ! » {Il} enleva son pull et frotta, frotta. Capucine frotta avec ses ailes. Sur le rebord de la lampe, {doudou} surveillait la mer comme un vrai matelot.",
-        "scene": "In the lamp room: {prenom} rubs the salt-crusted glass panels with a rolled-up navy jumper; Capucine wipes the glass with her wings; {doudou} sits on the ledge at the base of the lamp right next to {prenom}, facing the sea like a little sailor.",
-        "presents": [
-          "Capucine"
-        ]
-      },
-      {
-        "texte": "20 h 25. Les verres brillaient. La lumière, derrière eux, grandit, s'étira, et un rayon blanc partit vers la mer. Mais il restait immobile, tourné vers les rochers. « Il faut qu'il tourne, dit Gustave à la radio. Sinon Jules croira que c'est une étoile. »",
-        "scene": "Seen from outside at night: the lighthouse, its glass now clean, sends a bright white beam over the dark sea toward black rocks; rain and waves far below. No people visible.",
-        "presents": []
-      },
-      {
-        "texte": "20 h 30. {prenom} trouva une grande manivelle. Elle était dure, mais {il} la tourna, tour après tour. Le rayon se mit à balayer la mer, lentement, comme un grand bras qui fait signe. Ses bras étaient tout fatigués. À côté {de lui|d'elle}, {parent} l'encourageait : « Tiens bon ! »",
-        "scene": "In the lamp room: {prenom} turns a big crank handle with both hands, tired but determined; the white beam sweeps across the dark sea outside; {doudou} sits on the floor right next to {prenom}; {parent} (seen from behind, face not shown) cheers beside {prenom}.",
-        "presents": [
-          "{parent}"
-        ]
-      },
-      {
-        "texte": "20 h 50. « Je le vois ! hurla Capucine. Il fait demi-tour ! Il suit la lumière ! » Pou-ouh ! Pou-ouh ! La corne du bateau de Jules répondit dans la nuit. {prenom} tournait toujours la manivelle, et à chaque tour, {il} se sentait un peu plus {grand|grande}.",
-        "scene": "Outside at night on the dark sea: a small fishing boat with a bright lantern turns around and follows the lighthouse beam; Capucine flies above it, squawking with joy. No people visible.",
-        "presents": [
-          "Capucine"
-        ]
-      },
-      {
-        "texte": "21 h 15. Le bateau entra dans le port. {prenom} vit de tout petits bonhommes sauter sur le quai et agiter les bras vers le phare. Vers {lui|elle}. Gustave grésilla dans la radio, la voix toute émue : « Tu as réussi, {prenom}. » « On a réussi », corrigea {prenom}.",
-        "scene": "At the top window of the lighthouse: {prenom}, holding {doudou}, looks down proudly at the little harbour far below, where a fishing boat is moored and tiny figures on the quay wave their arms (far away, no faces).",
-        "presents": []
-      },
-      {
-        "texte": "21 h 30. {prenom} et {parent} redescendirent les cent vingt marches, main dans la main. En bas, Gustave les attendait. Assis dans ses couvertures, il lui tendit une vieille casquette de gardien. « Elle est un peu grande. Mais un jour, elle t'ira. Et ce jour-là, le phare aura besoin de toi. »",
-        "scene": "At the foot of the spiral staircase: old Gustave, in his blankets, holds out an old navy lighthouse keeper's cap, much too big; {prenom}, holding {doudou}, takes it, beaming.",
-        "presents": [
-          "Gustave"
-        ]
-      },
-      {
-        "texte": "6 heures du matin. La tempête était finie. Quelqu'un frappa à la porte de la maison de vacances. C'était Jules, le pêcheur, avec des croissants chauds et un panier de crevettes. « On m'a dit que {prenom} avait rallumé le phare, et qu'{il} ne quittait jamais son doudou. C'est pour toi ! »",
-        "scene": "Dawn at the door of the holiday house, the storm is over, pink sky: Jules the fisherman holds out a basket of warm croissants and a basket of shrimp; {prenom}, holding {doudou}, opens the door in surprise.",
+        "texte": "Au matin, la tempête était partie. Jules frappa à la porte avec un panier de croissants tout chauds. « Il paraît qu'{un nouveau gardien|une nouvelle gardienne} a rallumé le phare cette nuit ? » {prenom} rougit jusqu'aux oreilles.",
+        "scene": "Morning at the open door of the holiday house, the storm is over, soft pink sky: Jules the fisherman holds out a basket of warm croissants with a big smile; {prenom}, holding {doudou}, blushes, cheeks pink.",
         "presents": [
           "Jules"
         ]
       },
       {
-        "texte": "Ils prirent le petit-déjeuner tous ensemble : {parent}, Gustave, Jules, {prenom}, {doudou} et Capucine, qui volait les miettes. La mer était calme et toute rose. {prenom} portait sa casquette trop grande. {Il} savait maintenant qu'{il} pouvait compter sur eux. Et qu'eux pouvaient compter sur {lui|elle}.",
-        "scene": "Breakfast at a wooden table by the window at sunrise, calm pink sea outside: {prenom}, wearing the oversized keeper's cap, smiles (no plush toy in this picture); Capucine steals croissant crumbs on the table; Jules raises his cup; several cups and a basket of croissants on the table.",
-        "presents": [
-          "Capucine",
-          "Jules"
-        ]
+        "texte": "Le soir, {prenom} s'endormit avant même la fin de son histoire, {doudou} dans les bras. Au bout des dunes, le phare veillait. Un phare, ça ne dort jamais. Mais {un gardien|une gardienne}, si.",
+        "scene": "Night in a cosy bedroom lit by a small warm lamp: {prenom} sleeps peacefully in bed under the duvet, hugging {doudou}; through the closed window, far away at the end of the dunes, the lighthouse beam shines softly in the night.",
+        "presents": []
       }
     ],
     "passages": {}

@@ -72,7 +72,7 @@ describe("planches des univers", () => {
     const { clesPlanches } = await import("@/lib/planches");
     for (const h of HISTOIRES_UNIVERS) {
       const avecProche = h.pages.filter((p) => p.scene.includes("{parent}")).length;
-      expect(clesPlanches(h).length).toBe(21 + avecProche);
+      expect(clesPlanches(h).length).toBe(1 + h.pages.length + avecProche);
     }
   });
 
@@ -111,38 +111,39 @@ describe("planches à refaire", () => {
 });
 
 describe("fiche des personnages d'une planche", () => {
-  const fiche = async (cle: string) => {
+  const fiche = async (id: string, cle: string) => {
     const { clesPlanches, fichePlanche, persoNeutre } = await import("@/lib/planches");
     const { construireLivre } = await import("@/lib/maitresseGenerateur");
-    const h = HISTOIRES_UNIVERS.find((x) => x.id === "univers-aventure-phare")!;
+    const h = HISTOIRES_UNIVERS.find((x) => x.id === id)!;
     const k = clesPlanches(h).find((x) => x.cle === cle)!;
-    const l = consoliderFiche(construireLivre(h, persoNeutre(k.variante ?? "homme", h), { style: "aventure", age: 4 }));
+    const l = consoliderFiche(construireLivre(h, persoNeutre(k.variante ?? "homme", h), { style: h.univers, age: 4 }));
     return fichePlanche(h, l, k, k.index >= 0 ? l.pages[k.index]!.presents ?? [] : []);
   };
   it("ne nomme que les personnages présents sur la planche", async () => {
-    const p20 = await fiche("p20");
-    expect(p20).toContain("Capucine:");
-    expect(p20).toContain("Jules:");
-    expect(p20).not.toContain("Gustave:");
-    expect(p20).not.toContain("cuddly toy");
-    expect(p20).not.toContain("Papa: an ADULT");
+    const p13 = await fiche("univers-aventure-phare-2", "p13");
+    expect(p13).toContain("Jules:");
+    expect(p13).not.toContain("Gustave:");
+    expect(p13).not.toContain("Capucine:");
+    expect(p13).not.toContain("Papa: an ADULT");
+    expect(await fiche("univers-aventure-phare-2", "p6")).not.toContain("cuddly toy");
   });
   it("garde le doudou et le parent quand ils sont dans la scène", async () => {
-    expect(await fiche("p11")).toContain("cuddly toy");
-    expect(await fiche("p7:homme")).toContain("Papa: an ADULT man");
-    expect(await fiche("p7:femme")).toContain("Maman: an ADULT woman");
-    expect(await fiche("p7:homme")).not.toContain("{parent}");
+    expect(await fiche("univers-aventure-phare-2", "p10")).toContain("cuddly toy");
+    expect(await fiche("univers-feerique-jardin", "p11:homme")).toContain("Papa: an ADULT man");
+    expect(await fiche("univers-feerique-jardin", "p11:femme")).toContain("Maman: an ADULT woman");
+    expect(await fiche("univers-feerique-jardin", "p11:homme")).not.toContain("{parent}");
   });
 });
 
 describe("version de toutes les fiches", () => {
-  it("le Phare redessine ses fiches avec les nouvelles consignes, et ses planches non validées", async () => {
+  it("une nouvelle version de toutes les fiches redessine les planches non validées", async () => {
     const { cleFiche, cleFicheEnfant, planchesARefaire } = await import("@/lib/planches");
-    const h = HISTOIRES_UNIVERS.find((x) => x.id === "univers-aventure-phare")!;
+    const h = { ...HISTOIRES_UNIVERS.find((x) => x.id === "univers-aventure-phare-2")!, fiches: 2 };
     expect(cleFicheEnfant(h)).toBe("fiche:enfant:v2");
     expect(cleFiche(h, "Doudou")).toBe("fiche:Doudou:v2");
     const ligne = (valide: boolean) => ({ url: "x", valide, deDos: null, verdict: null });
     const m = new Map([["fiche:enfant", ligne(true)], ["fiche:Doudou", ligne(true)], ["couverture", ligne(true)], ["p1", ligne(false)]]);
+    expect(cleFicheEnfant({ ...h, fiches: undefined })).toBe("fiche:enfant");
     expect(planchesARefaire(h, m)).toEqual(["p1"]);
   });
   it("une fiche de personnage se dessine sur fond uni", async () => {

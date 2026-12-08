@@ -12,6 +12,7 @@
  *   {son_doudou} {doudou}  « son lapin Pompon », ou « son lapin » sans nom, « son doudou » sans doudou
  *   {parent}            « Papa », « Maman », « Mamie » ou « Papi »
  *   {dit_parent}        « dit-il » / « dit-elle »
+ *   {elle_parent}       « il » / « elle » (le proche)
  *   {petit_parent}      « petit » / « petite »
  *   {tout rouge|toute rouge}  accord selon l'enfant : masculin | féminin (histoires des univers)
  *   [[cle]]             passage personnalisé (voir `passages`), sinon texte par défaut
@@ -1006,6 +1007,7 @@ export function remplir(texte: string, p: Personnalisation, h: HistoireMaitresse
     .replaceAll("{doudou}", nomme || p.sonDoudou)
     .replaceAll("{parent}", p.parent)
     .replaceAll("{dit_parent}", feminin ? "dit-elle" : "dit-il")
+    .replaceAll("{elle_parent}", feminin ? "elle" : "il")
     .replaceAll("{petit_parent}", feminin ? "petite" : "petit")
     // Doudou sans nom en début de phrase : « Son doudou était là », pas « son doudou ».
     .replace(/(^|[.!?…]\s+|«\s)(son|sa) /g, (_, avant: string, mot: string) => `${avant}${mot[0]!.toUpperCase()}${mot.slice(1)} `);

@@ -66,49 +66,35 @@ Papa, Maman, Mamie ou Papi : chaque phrase marche avec les quatre. 20 pages, 4 �
 ## 2. Aventure — Le phare du bout du monde
 
 - **Message** : on peut compter sur les autres, et les autres peuvent compter sur nous. **Émotion** : dépassé → confiant.
-- **Personnages** : Léo, Lapinou, Gustave (le vieux gardien du phare, enrhumé), Capucine (une mouette qui parle beaucoup trop).
+- **Personnages** : Léo, Lapinou, Gustave (le gardien du phare, enrhumé), Capucine (une mouette qui parle beaucoup trop), Jules (le pêcheur).
 
-**Page 1.** La tempête durait depuis trois jours. Dans la maison de vacances, au bord de la mer, les volets claquaient et la pluie tambourinait sur le toit comme mille petits doigts impatients. Léo, le nez collé à la vitre, regardait le phare tout au bout du chemin des dunes. Ce soir, il ne s'allumait pas.
+**Page 1.** La tempête soufflait si fort que la maison craquait comme un vieux bateau. Léo colla son nez à la vitre. Au bout des dunes, le phare était tout noir. « Mamie… un phare, ça ne dort jamais, hein ? »
 
-**Page 2.** 18 heures. Le téléphone sonna. Mamie décrocha, écouta, et son visage devint tout pâle. « C'est le port. Le bateau de Jules, le pêcheur, n'est pas rentré. Et Gustave, le gardien du phare, a un si gros rhume qu'il doit rester au lit. Sans phare, Jules ne trouvera jamais l'entrée du port. »
+**Page 2.** Driiing ! C'était Gustave, le gardien du phare. « Atchoum ! J'ai un rhume énorme, la lampe est en panne, et le bateau de Jules n'est pas rentré ! » Sans lumière, Jules ne trouverait jamais le port.
 
-**Page 3.** 18 h 15. Mamie enfila son ciré jaune. « Je vais chez Gustave avec de la soupe. Toi, tu restes au chaud. » Mais Léo enfila aussi ses bottes, attrapa Lapinou et sa lampe de poche. « Je viens. Gustave est mon copain. » Mamie hésita, puis lui tendit la main.
+**Page 3.** Léo enfila ses bottes et attrapa Lapinou. « Je viens. Même un gardien a besoin d'aide. » Mamie le regarda longtemps. Puis elle lui prit la main.
 
-**Page 4.** 18 h 40. La voiture de Mamie s'arrêta au pied du phare, et Mamie et Léo coururent jusqu'à la porte sous la pluie battante. Gustave était enroulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Le moteur de la lampe est en panne, et je ne tiens pas debout. Il y a cent vingt marches, et je n'arrive même pas à la première. »
+**Page 4.** Au phare, Gustave était roulé dans trois couvertures, le nez rouge comme une cerise. « Atchoum ! Il faut allumer la lampe à la main. Tout en haut. Cent vingt marches. » Léo leva les yeux. Cent vingt ! C'était beaucoup.
 
-**Page 5.** 19 heures. Une mouette entra par la fenêtre, toute ébouriffée. « Bonsoir-je-suis-Capucine-j'ai-vu-le-bateau-de-Jules-il-est-derrière-les-rochers-noirs-il-tourne-en-rond ! » Léo ouvrit de grands yeux. Une mouette qui parle ? Gustave haussa les épaules en reniflant. « Elle parle. Beaucoup trop. Mais elle voit tout, même dans le brouillard. Et ce soir, on a besoin de ses yeux. »
+**Page 5.** Par la fenêtre entra une mouette toute ébouriffée. « Bonsoir-je-suis-Capucine-je-parle-beaucoup-je-viens-avec-vous-c'est-par-où ? » Gustave soupira : « Elle parle trop. Mais elle voit dans le noir. »
 
-**Page 6.** 19 h 10. « Il faut quelqu'un en haut pour allumer la lampe à la main, expliqua Gustave. Quelqu'un de léger, qui ne glisse pas. » Tout le monde regarda Léo. Cent vingt marches, dans le noir, avec le vent qui hurlait. Léo serra Lapinou contre lui. C'était beaucoup trop pour lui.
+**Page 6.** Alors ils montèrent. Mamie juste derrière, Capucine devant, et Léo au milieu, une main sur la rampe. Capucine racontait toute sa vie. Léo riait. Et quand on rit, on a moins peur.
 
-**Page 7.** 19 h 20. Mamie s'agenouilla. « Tu n'iras pas tout seul. Je monte juste derrière toi, marche après marche, et Capucine vole devant. Toi, tu fais le gardien. » Gustave lui tendit un gros trousseau de clés. « Et moi, je te dis quoi faire, par la radio. » Léo prit les clés.
+**Page 7.** « Cent vingt ! » Tout en haut dormait la grande lampe, comme un œuf dans un nid de verre. Léo tira sur le levier rouge. Il tira encore. Rien. Le levier était collé par le sel.
 
-**Page 8.** 19 h 30. Léo monta, en tenant bien la rampe. Une, deux, trois… Juste derrière lui, Mamie comptait : « Vingt ! Trente ! » Capucine voletait devant lui en racontant l'histoire de sa grand-tante, qui avait volé un sandwich à un touriste. Ça faisait rire Léo. Et quand on rit, on a moins peur.
+**Page 8.** Léo avait envie de pleurer. Mamie posa la main sur son épaule : « Tu n'es pas tout seul. » Capucine se posa sur le levier. « Toi, tu tires, moi, je cogne. Un, deux, trois… » CLONK !
 
-**Page 9.** 19 h 45. « Cent vingt ! » Léo poussa la trappe. Il était tout en haut. La grande lampe dormait au milieu de ses énormes verres, comme un œuf dans un nid de cristal. Dehors, la mer était noire. La radio grésilla : « Bravo, Léo ! Maintenant, cherche le levier rouge. »
+**Page 9.** Une lumière s'alluma. Toute petite. Toute jaune. « Jules ne la verra jamais », murmura Capucine. Et pour une fois, elle ne dit rien d'autre.
 
-**Page 10.** 19 h 50. Léo trouva le levier rouge. Il tira. Il tira encore, de toutes ses forces. Le levier ne bougea pas d'un millimètre. Il était rouillé, collé par le sel. « Il ne bouge pas ! » cria Léo dans la radio. Il avait envie de pleurer. Mamie, qui reprenait son souffle, posa la main sur son épaule.
+**Page 10.** Léo regarda les grandes vitres, couvertes de sel comme des lunettes après la baignade. « Il faut les nettoyer ! » Il frotta avec sa manche. Capucine frotta avec ses ailes.
 
-**Page 11.** 20 heures. « Tu n'es pas tout seul », grésilla la voix de Gustave. « Capucine, tu as le bec le plus solide de la côte. » La mouette se posa sur le levier. « Toi, tu tires, moi, je cogne, et on compte jusqu'à trois ! » Un, deux, trois… Clonk !
+**Page 11.** Et soudain, la lumière jaillit ! Un grand rayon blanc traversa la nuit, par-dessus les vagues. Un phare, ça ne dort jamais.
 
-**Page 12.** 20 h 05. Le levier céda d'un coup. Une petite lumière s'alluma au cœur de la lampe. Mais elle était si faible, si jaune, qu'on aurait dit une bougie au fond d'une grotte. Capucine regarda par la fenêtre. « Je ne la vois même pas d'ici, alors Jules… »
+**Page 12.** Tout au loin, un petit bateau fit demi-tour et suivit le rayon jusqu'au port. Capucine cria de joie si fort que Gustave l'entendit d'en bas. « Atchoum ! Bravo ! »
 
-**Page 13.** 20 h 10. Léo réfléchit très fort. Les verres étaient couverts de sel, comme des lunettes après une baignade. « Il faut les nettoyer ! » Il enleva son pull et frotta, frotta. Capucine frotta avec ses ailes. Sur le rebord de la lampe, Lapinou surveillait la mer comme un vrai matelot.
+**Page 13.** Au matin, la tempête était partie. Jules frappa à la porte avec un panier de croissants tout chauds. « Il paraît qu'un nouveau gardien a rallumé le phare cette nuit ? » Léo rougit jusqu'aux oreilles.
 
-**Page 14.** 20 h 25. Les verres brillaient. La lumière, derrière eux, grandit, s'étira, et un rayon blanc partit vers la mer. Mais il restait immobile, tourné vers les rochers. « Il faut qu'il tourne, dit Gustave à la radio. Sinon Jules croira que c'est une étoile. »
-
-**Page 15.** 20 h 30. Léo trouva une grande manivelle. Elle était dure, mais il la tourna, tour après tour. Le rayon se mit à balayer la mer, lentement, comme un grand bras qui fait signe. Ses bras étaient tout fatigués. À côté de lui, Mamie l'encourageait : « Tiens bon ! »
-
-**Page 16.** 20 h 50. « Je le vois ! hurla Capucine. Il fait demi-tour ! Il suit la lumière ! » Pou-ouh ! Pou-ouh ! La corne du bateau de Jules répondit dans la nuit. Léo tournait toujours la manivelle, et à chaque tour, il se sentait un peu plus grand.
-
-**Page 17.** 21 h 15. Le bateau entra dans le port. Léo vit de tout petits bonhommes sauter sur le quai et agiter les bras vers le phare. Vers lui. Gustave grésilla dans la radio, la voix toute émue : « Tu as réussi, Léo. » « On a réussi », corrigea Léo.
-
-**Page 18.** 21 h 30. Léo et Mamie redescendirent les cent vingt marches, main dans la main. En bas, Gustave les attendait. Assis dans ses couvertures, il lui tendit une vieille casquette de gardien. « Elle est un peu grande. Mais un jour, elle t'ira. Et ce jour-là, le phare aura besoin de toi. »
-
-**Page 19.** 6 heures du matin. La tempête était finie. Quelqu'un frappa à la porte de la maison de vacances. C'était Jules, le pêcheur, avec des croissants chauds et un panier de crevettes. « On m'a dit que Léo avait rallumé le phare, et qu'il ne quittait jamais son doudou. C'est pour toi ! »
-
-**Page 20.** Ils prirent le petit-déjeuner tous ensemble : Mamie, Gustave, Jules, Léo, Lapinou et Capucine, qui volait les miettes. La mer était calme et toute rose. Léo portait sa casquette trop grande. Il savait maintenant qu'il pouvait compter sur eux. Et qu'eux pouvaient compter sur lui.
-
----
+**Page 14.** Le soir, Léo s'endormit avant même la fin de son histoire, Lapinou dans les bras. Au bout des dunes, le phare veillait. Un phare, ça ne dort jamais. Mais un gardien, si.
 
 ## 3. Manga — Le dojo des nuages
 
