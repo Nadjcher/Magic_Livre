@@ -8,6 +8,7 @@
  */
 
 import "server-only";
+import { estTramePrete } from "./products";
 import { prisma } from "./prisma";
 import { getAppUrl } from "./appUrl";
 import { signer, lancerIllustrations } from "./bookPipeline";
@@ -36,7 +37,7 @@ function eliminee(story: Story): boolean {
 export async function livrer(l: Livraison, story: Story): Promise<void> {
   // Fiche consolidée par le code (gratuit) : chaque scène décrit ses personnages, présents à jour.
   const brute = { ...story, ...l.complement } as Story;
-  const maitresse = brute.meta?.trame?.startsWith("maitresse-");
+  const maitresse = estTramePrete(brute.meta?.trame);
   // Personnages « maison » validés : leur visuel remplace celui inventé (texte, scènes et dessin concordent).
   const harmonisee = maitresse ? brute : await harmoniserCast(brute, l.req.style ?? "feerique").catch(() => brute);
   const consolidee = consoliderFiche(harmonisee);

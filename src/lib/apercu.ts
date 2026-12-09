@@ -6,6 +6,7 @@
  */
 
 import "server-only";
+import { estTramePrete } from "./products";
 import { prisma } from "./prisma";
 import { budgetDepasse } from "./budget";
 import { reserver, liberer } from "./idempotence";
@@ -79,7 +80,7 @@ export async function peutDebloquer(userId: string, bookId: string): Promise<boo
   // Le Club ne débloque que les histoires toutes prêtes (peu coûteuses) ; un livre sur mesure se débloque par l'achat.
   const livre = await prisma.book.findFirst({ where: { id: bookId, userId }, select: { pages: true } });
   const trame = (livre?.pages as { meta?: { trame?: unknown } } | null)?.meta?.trame;
-  if (typeof trame !== "string" || !trame.startsWith("maitresse-")) return false;
+  if (!estTramePrete(trame)) return false;
   const ab = await getAbonnement(userId);
   return ab.actif;
 }

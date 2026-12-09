@@ -24,6 +24,7 @@ describe("Stratégie de vente du 23 novembre", () => {
     const surMesure = { meta: { trame: "depart:trame-quete", mode: "libre" } };
     expect(estHistoirePrete(prete)).toBe(true);
     expect(estHistoirePrete(surMesure)).toBe(false);
+    expect(estHistoirePrete({ meta: { trame: "univers-aventure-phare-2" } })).toBe(true);
     expect(estHistoirePrete(null)).toBe(false);
     expect(prixLivreCents(prete, 699)).toBe(699);
     expect(prixLivreCents(surMesure, 699)).toBe(990);

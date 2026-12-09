@@ -65,8 +65,11 @@ export const VENTE_EXTRAS = process.env.NEXT_PUBLIC_VENTE_EXTRAS === "true";
 
 /** Un livre fait à partir d'une histoire toute prête (texte et dessins de base validés une fois pour toutes). */
 export function estHistoirePrete(pages: unknown): boolean {
-  const trame = (pages as { meta?: { trame?: unknown } } | null)?.meta?.trame;
-  return typeof trame === "string" && trame.startsWith("maitresse-");
+  return estTramePrete((pages as { meta?: { trame?: unknown } } | null)?.meta?.trame);
+}
+/** Trame d'une histoire toute prête : les histoires maîtresses (« maitresse-… ») et les univers (« univers-… »). */
+export function estTramePrete(trame: unknown): boolean {
+  return typeof trame === "string" && (trame.startsWith("maitresse-") || trame.startsWith("univers-"));
 }
 /** Prix du livre numérique : histoire toute prête au prix de base, livre sur mesure à 9,90 €. */
 export function prixLivreCents(pages: unknown, baseCents: number): number {
