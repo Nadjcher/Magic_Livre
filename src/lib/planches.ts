@@ -145,7 +145,8 @@ export function fichePlanche(h: HistoireMaitresse, livre: Story, k: ClePlanche, 
   const visuel = new Map((livre.cast ?? []).map((c) => [c.nom, c.visuel]));
   const autres = noms.filter((n) => n !== "Doudou" && visuel.has(n)).map((n) => `${n}: ${visuel.get(n)}`);
   return [
-    ligneEnfant(h),
+    // Scène sans l'enfant (« No people visible ») : ni sa tenue ni sa fiche, sinon il s'invite quand même.
+    k.enfant ? ligneEnfant(h) : "",
     k.doudou ? `Doudou (the child's cuddly toy, never alive): ${doudouDesPlanches(h)}` : "",
     ...autres,
     avecParent(brute) ? ligneParent(persoNeutre(k.variante ?? "homme").parent) : "",
@@ -342,12 +343,13 @@ async function preparerDessin(h: HistoireMaitresse, style: IllustrationStyle, ex
       dessin: generateIllustration({
         style,
         premium: h.premium,
-        heroName: ENFANT,
-        appearance: APPARENCE_NEUTRE,
+        // heroName vide exprès : pas de consigne du héros quand l'enfant n'est pas dans la scène.
+        heroName: k.enfant ? ENFANT : "",
+        appearance: k.enfant ? APPARENCE_NEUTRE : undefined,
         carre: true,
         recurringCharacters: fichePlanche(h, livre, k, refs.map((r) => r.name)),
         scene: k.doudou ? `${consigne} ${CADRAGE_DOUDOU}` : consigne,
-        anchorImage: ancre ?? undefined,
+        anchorImage: k.enfant ? ancre ?? undefined : undefined,
         castRefs: refs,
         seed,
       }),

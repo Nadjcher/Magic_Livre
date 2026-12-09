@@ -127,6 +127,11 @@ describe("fiche des personnages d'une planche", () => {
     expect(p13).not.toContain("Papa: an ADULT");
     expect(await fiche("univers-aventure-phare-2", "p6")).not.toContain("cuddly toy");
   });
+  it("une scène sans l'enfant ne décrit pas l'enfant", async () => {
+    expect(await fiche("univers-aventure-phare-2", "p11")).not.toContain("(hero)");
+    expect(await fiche("univers-aventure-phare-2", "p12")).not.toContain("(hero)");
+    expect(await fiche("univers-aventure-phare-2", "p10")).toContain("(hero)");
+  });
   it("garde le doudou et le parent quand ils sont dans la scène", async () => {
     expect(await fiche("univers-aventure-phare-2", "p10")).toContain("cuddly toy");
     expect(await fiche("univers-feerique-jardin", "p11:homme")).toContain("Papa: an ADULT man");
