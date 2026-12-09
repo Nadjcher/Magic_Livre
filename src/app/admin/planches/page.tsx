@@ -13,7 +13,7 @@ import { HISTOIRES_UNIVERS } from "@/lib/histoiresUnivers";
 import { universParId } from "@/lib/univers";
 import { findThemeById } from "@/lib/themes";
 import { derniersLivres, etatPlanches, lirePlanches, planchesARefaire, statsRefaites } from "@/lib/planches";
-import { dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
+import { livreDeControleAction, dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
 
 export const metadata: Metadata = { title: "Planches", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -72,6 +72,12 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
                   <input type="hidden" name="style" value={style} />
                   <input type="hidden" name="couverture" value="oui" />
                   <button className="btn-secondaire">Essai du style : la couverture seule (~{h.premium ? "0,35" : "0,20"} $)</button>
+                </form>
+              )}
+              {etat.total > 0 && etat.validees === etat.total && (
+                <form action={livreDeControleAction}>
+                  <input type="hidden" name="histoire" value={h.id} />
+                  <button className="btn-secondaire">Livre de contrôle : Inès, girafe, Maman (~{(h.pages.length * 0.05 + 0.05).toFixed(2)} $)</button>
                 </form>
               )}
               {aRefaire.length > 0 && (

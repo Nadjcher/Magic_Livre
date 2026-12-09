@@ -109,3 +109,50 @@ export async function verifierPlanchesAction(formData: FormData): Promise<void> 
   );
   revalidatePath("/admin/planches");
 }
+
+/**
+ * Livre de contrôle (payant, environ 0,05 $ par page) : un vrai livre de l'histoire, fait par la même chaîne
+ * que pour un parent, avec une enfant d'essai (Inès, 5 ans, girafe jaune, Maman), quand toutes ses planches
+ * sont validées. Il arrive dans la bibliothèque de l'administrateur : on y vérifie l'enfant et le doudou page par page.
+ */
+export async function livreDeControleAction(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || !estAdmin(user.email)) return;
+  const h = histoireParId(String(formData.get("histoire") ?? ""));
+  if (!h) return;
+  const style = styleDesPlanches(h);
+  const { planchesPretes } = await import("@/lib/planches");
+  if (!(await planchesPretes(h, style))) return;
+  const { prisma } = await import("@/lib/prisma");
+  const { histoireDepuisMaitresse } = await import("@/lib/maitresseGenerateur");
+  const { livrer } = await import("@/lib/livraison");
+  const child = await prisma.child.create({ data: { userId: user.id, firstName: "Inès", age: 5 } });
+  const book = await prisma.book.create({
+    data: { userId: user.id, childId: child.id, title: "Histoire en cours…", theme: h.titre, status: "generating", tier: "standard" },
+  });
+  const r = {
+    childFirstName: "Inès",
+    childAge: 5,
+    mode: "theme",
+    themeId: h.themeId,
+    longueur: "moyenne",
+    style,
+    appearance: "a 5-year-old girl with long straight dark brown hair down to the shoulders, brown eyes, light olive skin",
+    apercu: false,
+    genre: "fille",
+    extras: [
+      { name: "Zaza", role: "doudou", appearance: "doudou:girafe:jaune" },
+      { name: "Maman", role: "maman" },
+    ],
+  } as import("@/lib/storyPrompt").StoryRequest;
+  waitUntil(
+    (async () => {
+      const story = await histoireDepuisMaitresse(h, r);
+      await livrer({ bookId: book.id, req: r, portrait: null, tentative: 1 }, story);
+    })().catch(async (e) => {
+      console.error("[livre de contrôle]", String(e).slice(0, 200));
+      await prisma.book.update({ where: { id: book.id }, data: { status: "failed", errorMessage: String(e).slice(0, 300) } });
+    }),
+  );
+  redirect(`/bibliotheque/${book.id}`);
+}
