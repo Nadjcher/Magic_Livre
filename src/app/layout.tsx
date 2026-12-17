@@ -100,7 +100,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${fraunces.variable} ${nunito.variable}`}>
-      <body className="flex min-h-screen flex-col font-sans">
+      <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <MagicParticles />
         <TiltProvider />
         <Suspense fallback={null}>

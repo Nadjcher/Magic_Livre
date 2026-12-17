@@ -164,11 +164,11 @@ export default async function AccueilPage() {
     <div className="space-y-24 sm:space-y-28">
 
       {/* ─── Héros : la photo et le héros du livre, côte à côte, sous un ciel de lucioles ─── */}
-      <section className="relative isolate overflow-hidden rounded-[2.5rem] px-5 pb-10 pt-8 sm:px-10 sm:py-14"
+      <section className="relative isolate -mt-8 mx-[calc(50%-50vw)] flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden px-5 pb-16 pt-10 sm:px-10 sm:py-16"
         style={{ backgroundImage: "radial-gradient(ellipse at 72% 40%, rgba(255,196,110,.22), transparent 55%), linear-gradient(180deg,#0f1a44 0%,#16245c 60%,#1e2c74 100%)" }}
       >
         <Lucioles nombre={9} />
-        <div className="relative grid items-center gap-7 md:grid-cols-[1fr_1fr] md:gap-10">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-7 md:grid-cols-[1fr_1fr] md:gap-10">
           <div className="order-first md:order-none md:col-start-2 md:row-start-1">
             <LivreQuiSAnime />
           </div>
