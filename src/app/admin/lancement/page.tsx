@@ -7,6 +7,7 @@ import { estAdmin } from "@/lib/rateLimit";
 import { compterAttente, ventesOuvertes } from "@/lib/lancement";
 import EnvoiCampagnes from "@/components/EnvoiCampagnes";
 import { CAMPAGNES, compterCampagne } from "@/lib/campagnes";
+import { resumeAvis } from "@/lib/avisDoudou";
 
 export const metadata: Metadata = { title: "Lancement", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function AdminLancementPage() {
   if (!user || !estAdmin(user.email)) notFound();
   const { liste, comptes } = await compterAttente();
   const ouvert = ventesOuvertes();
+  const avis = await resumeAvis().catch(() => null);
   const campagnes = await Promise.all(CAMPAGNES.map(async (c) => ({ ...c, nombre: await compterCampagne(c.id) })));
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -28,6 +30,29 @@ export default async function AdminLancementPage() {
         <div className="carte"><p className="text-sm text-magique-texteClair">Ventes</p><p className="font-serif text-2xl">{ouvert ? "Ouvertes" : "Fermées"}</p></div>
         <div className="carte"><p className="text-sm text-magique-texteClair">Liste d'attente</p><p className="font-serif text-2xl">{liste}</p></div>
         <div className="carte"><p className="text-sm text-magique-texteClair">Comptes créés</p><p className="font-serif text-2xl">{comptes}</p></div>
+      </div>
+      <div className="carte space-y-3">
+        <h2 className="text-xl">Avis des parents sur le doudou héros</h2>
+        <p className="text-sm text-magique-texteClair">Page à montrer : <a href="/doudou" className="font-semibold text-magique-primaire underline">/doudou</a></p>
+        {avis ? (
+          <>
+            <p className="text-sm">
+              {avis.total} réponse(s) : <strong>{avis.parReponse.oui}</strong> oui · <strong>{avis.parReponse["peut-etre"]}</strong> peut-être · <strong>{avis.parReponse.non}</strong> non
+            </p>
+            <ul className="space-y-2 text-sm">
+              {avis.derniers.map((a, i) => (
+                <li key={i} className="border-t border-white/10 pt-2">
+                  <strong>{a.reponse}</strong>
+                  {a.moment ? ` · ${a.moment}` : ""}
+                  {a.email ? ` · ${a.email}` : ""}
+                  {a.commentaire ? <span className="block text-magique-texteClair">« {a.commentaire} »</span> : null}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="text-sm text-magique-texteClair">Réponses indisponibles pour le moment.</p>
+        )}
       </div>
       <div className="carte space-y-3 text-sm">
         <p>
