@@ -38,7 +38,7 @@ export async function deposerAvis(formData: FormData): Promise<{ ok: boolean; me
 
 export async function modererAvis(id: string, visible: boolean): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return { ok: false };
+  if (!user || !estAdmin(user)) return { ok: false };
   await changerVisibilite(id, visible);
   revalidatePath("/");
   revalidatePath("/avis");

@@ -10,6 +10,9 @@ import { identiteLegale, VERSION_CGV } from "@/lib/legal";
 import { DELUXE_PRODUCTS, LIVRE_IMPRIME, PACK_TOUT, PAYS_LIVRAISON, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, formatEuros, mentionLancementImprime, FORMAT_IMPRIME, DELAI_IMPRIME } from "@/lib/products";
 import { env } from "@/lib/env";
 
+// Le texte dépend de la date (prix de lancement) : régénéré chaque jour.
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Conditions générales de vente",
   description: "Conditions générales de vente de Encore une histoire : livres personnalisés pour enfants en PDF, dessin animé et livre imprimé relié.",
@@ -49,7 +52,7 @@ export default function CgvPage() {
       <p>
         Encore une histoire crée, à partir des informations que vous fournissez (prénom, âge, thème, photo facultative), une
         histoire et des illustrations originales grâce à des outils d'intelligence artificielle. La lecture du livre
-        à l'écran est gratuite : vous voyez l'intégralité du livre avant tout achat. Sont proposés à la vente :
+        à l'écran est gratuite : vous lisez toute l'histoire avant tout achat, avec la couverture et les premières pages illustrées ; les autres illustrations sont réalisées après l'achat. Sont proposés à la vente :
       </p>
       <ul className="list-disc space-y-1 pl-6">
         <li>

@@ -22,6 +22,11 @@ export default function ConfidentialitePage() {
         Politique de confidentialité
       </h1>
 
+      <h2 className="text-xl font-semibold">Responsable du traitement</h2>
+      <p className="text-magique-texteClair">
+        {identiteLegale().nom}, {identiteLegale().adresse}. Contact : {identiteLegale().email}.
+      </p>
+
       <h2 className="text-xl font-semibold">Données collectées</h2>
       <p className="text-magique-texteClair">
         Nous collectons uniquement les données nécessaires : adresse email du
@@ -79,7 +84,15 @@ export default function ConfidentialitePage() {
       <h2 className="text-xl font-semibold">Vos droits</h2>
       <p className="text-magique-texteClair">
         Conformément au RGPD, vous disposez d'un droit d'accès, de rectification,
-        d'effacement et de portabilité. Pour toute demande : {identiteLegale().email}.
+        d'effacement et de portabilité, ainsi que d'un droit d'opposition. Lorsque le traitement repose sur
+        votre consentement (photo, fiche de l'enfant), vous pouvez le retirer à tout moment. Pour toute
+        demande : {identiteLegale().email}. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).
+      </p>
+
+      <h2 className="text-xl font-semibold">Avis sur nos projets</h2>
+      <p className="text-magique-texteClair">
+        Si vous répondez à l'un de nos questionnaires (par exemple sur un futur livre), nous gardons votre
+        réponse et, seulement si vous la donnez, votre adresse email pour vous prévenir de la sortie.
       </p>
 
       <h2 className="text-xl font-semibold">Sous-traitants</h2>

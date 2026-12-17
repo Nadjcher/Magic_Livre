@@ -32,4 +32,4 @@ export function identiteComplete(): boolean {
 }
 
 /** Version des CGV (à changer quand le texte change). */
-export const VERSION_CGV = "2026-11";
+export const VERSION_CGV = "2026-12";

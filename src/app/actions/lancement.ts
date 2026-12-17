@@ -26,7 +26,7 @@ export async function rejoindreListe(formData: FormData): Promise<{ ok: boolean;
 /** Envoie une campagne à un lot de destinataires (administrateur). */
 export async function envoyerCampagneAdmin(campagne: Campagne): Promise<{ ok: boolean; message: string }> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return { ok: false, message: "Réservé à l'administrateur." };
+  if (!user || !estAdmin(user)) return { ok: false, message: "Réservé à l'administrateur." };
   if (!CAMPAGNES.some((c) => c.id === campagne)) return { ok: false, message: "Campagne inconnue." };
   const { envoyes, reste } = await envoyerCampagne(campagne);
   return { ok: true, message: `${envoyes} email(s) envoyé(s).${reste > 0 ? ` Il en reste ${reste} : cliquez à nouveau.` : " Tout le monde l'a reçu."}` };

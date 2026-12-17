@@ -166,7 +166,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   // Toutes les histoires se font dans tous les styles (une histoire toute prête en 3D part de ses planches).
   if (!input.style) input.style = STYLE_DEFAUT;
   // Seuls les thèmes qui ont une histoire validée sont proposés (les administrateurs peuvent tout tester).
-  if (input.mode === "theme" && !themeOuvert(input.themeId, child.age) && !estAdmin(user.email)) {
+  if (input.mode === "theme" && !themeOuvert(input.themeId, child.age) && !estAdmin(user)) {
     return { ok: false, message: "Cette histoire arrive bientôt. Choisissez-en une autre, ou racontez votre idée." };
   }
   // Une histoire toute prête ne se fabrique qu'avec TOUTES ses planches validées (sinon ses images ne
@@ -177,7 +177,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
     return { ok: false, message: `Indiquez si ${child.firstName} est une fille ou un garçon (étape « Le héros ») : le texte de cette histoire s'accorde avec.` };
   }
   // Ses planches (en 3D) ne servent qu'en 3D : dans un autre style, ses images sont dessinées pour ce livre.
-  if (prete && input.style === STYLE_DEFAUT && !estAdmin(user.email)) {
+  if (prete && input.style === STYLE_DEFAUT && !estAdmin(user)) {
     const { planchesPretes } = await import("@/lib/planches");
     if (!(await planchesPretes(prete, STYLE_DEFAUT))) {
       const { alerterAdmin } = await import("@/lib/notifications");
@@ -189,7 +189,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
     }
   }
   // Seuls les styles validés au test d'entrée sont proposés (les administrateurs peuvent tout tester).
-  if (!styleOuvert(input.style) && !estAdmin(user.email)) {
+  if (!styleOuvert(input.style) && !estAdmin(user)) {
     return { ok: false, message: "Ce style arrive bientôt. Choisissez-en un autre." };
   }
   // Le style de dessin doit convenir à l'âge (pas de manga pour un tout-petit).
@@ -229,7 +229,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
 
   // Anti-abus : tant que l'adresse email n'est pas confirmée, un seul livre
   // (sinon, des comptes jetables pourraient générer des livres en masse).
-  if (!user.emailVerified && !estAdmin(user.email)) {
+  if (!user.emailVerified && !estAdmin(user)) {
     const deja = await prisma.book.count({ where: { userId: user.id } });
     if (deja >= 1) {
       return {
@@ -250,19 +250,19 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   // coûteuses à fabriquer). Un livre sur mesure (idée libre, thème écrit par l'IA, grand classique)
   // n'est pas compris : même pour un membre, il se lit gratuitement puis s'achète à l'unité.
   const inclusClub = livreInclusClub(abonnement, input.mode, input.themeId, child.age);
-  const gratuit = !inclusClub && !estAdmin(user.email);
+  const gratuit = !inclusClub && !estAdmin(user);
   if (!inclusClub) {
-    const limit = await checkDailyBookLimit(user.id, user.email);
+    const limit = await checkDailyBookLimit(user.id, user);
     if (!limit.allowed) return { ok: false, message: limit.message };
   }
   if (gratuit && (await plafondGratuitAtteint())) {
     return {
       ok: false,
       message:
-        "Victimes de notre succès : tous les livres gratuits du jour sont partis ! Revenez demain matin, ou rejoignez le Club pour créer vos livres tout de suite.",
+        "Victimes de notre succès : tous les livres gratuits du jour sont partis ! Revenez demain matin : de nouveaux livres gratuits vous attendent.",
     };
   }
-  if (input.mode === "theme" && reserveClub(findThemeById(input.themeId)) && !abonnement.actif && !estAdmin(user.email)) {
+  if (input.mode === "theme" && reserveClub(findThemeById(input.themeId)) && !abonnement.actif && !estAdmin(user)) {
     return { ok: false, message: "Les grands classiques revisités sont réservés aux membres du Club." };
   }
 
@@ -280,7 +280,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
 
   // Un seul livre gratuit par compte, tant qu'il n'est pas acheté.
   // (Un membre du Club y est soumis aussi pour un livre sur mesure, qui n'est pas compris dans son abonnement.)
-  const seraApercu = !estAdmin(user.email) && !inclusClub;
+  const seraApercu = !estAdmin(user) && !inclusClub;
   if (seraApercu && (await aUnApercuNonAchete(user.id))) {
     return {
       ok: false,
@@ -301,7 +301,7 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
     },
   });
   const inclus = inclusClub ? await inclureLivre(user.id, book.id, abonnement) : false;
-  const apercu = !inclus && !estAdmin(user.email);
+  const apercu = !inclus && !estAdmin(user);
   if (apercu) await noterLivreGratuit(book.id);
 
   // La génération (1 à 3 minutes) tourne EN ARRIÈRE-PLAN sur le serveur : on

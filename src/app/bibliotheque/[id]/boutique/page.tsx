@@ -108,7 +108,7 @@ export default async function BoutiquePage(
         </p>
       </div>
 
-      {!ventesOuvertes() && !estAdmin(user.email) && <BandeauLancement source="boutique" />}
+      {!ventesOuvertes() && !estAdmin(user) && <BandeauLancement source="boutique" />}
 
       {parsed.success && parsed.data.apercu && (
         <Notice kind="info">

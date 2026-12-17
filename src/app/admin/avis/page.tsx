@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminAvisPage() {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
   const avis = await tousLesAvis();
   return (
     <div className="mx-auto max-w-3xl space-y-4">

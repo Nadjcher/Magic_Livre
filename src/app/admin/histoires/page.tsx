@@ -85,7 +85,7 @@ function CasesTons() {
 
 export default async function AtelierPage() {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
 
   const livres = await prisma.book.findMany({
     where: { userId: user.id, deletedAt: null, status: "ready" },

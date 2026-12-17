@@ -48,3 +48,55 @@ export async function marquerEchouee(orderId: string): Promise<void> {
     UPDATE "Order" SET status = 'failed'::"OrderStatus"
     WHERE id = ${orderId} AND status = 'pending'::"OrderStatus"`.catch(() => 0);
 }
+
+/** La commande est-elle enregistrée comme payée ? (lève une erreur si la base est injoignable) */
+export async function estPayee(orderId: string): Promise<boolean> {
+  const r = await prisma.$queryRaw<{ status: string }[]>`SELECT status::text AS status FROM "Order" WHERE id = ${orderId}`;
+  return r[0]?.status === "paid";
+}
+
+/**
+ * Remboursement ou litige reçu de Stripe : un livre imprimé pas encore parti n'est plus jamais
+ * envoyé à l'imprimeur, et l'administrateur est prévenu (litige : répondre dans le délai Stripe).
+ */
+export async function signalerRemboursement(paymentIntent: string | null, nature: "remboursement" | "litige", eventId: string): Promise<void> {
+  const { alerterAdmin } = await import("./notifications");
+  if (!paymentIntent) {
+    await alerterAdmin(`${nature} Stripe sans paiement associé`, `Événement ${eventId} : à vérifier dans le tableau de bord Stripe.`);
+    return;
+  }
+  const { getStripe } = await import("./stripe");
+  const sessions = await getStripe().checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+  const orderId = sessions.data[0]?.metadata?.orderId;
+  const order = orderId
+    ? await prisma.order.findUnique({ where: { id: orderId }, select: { id: true, sku: true, bookId: true, amount: true } })
+    : null;
+  if (!order) {
+    await alerterAdmin(`${nature} Stripe : commande introuvable`, `Paiement ${paymentIntent} (événement ${eventId}) : à vérifier dans Stripe.`);
+    return;
+  }
+  let impression = "";
+  if (order.sku === "imprime") {
+    const { reserver } = await import("./idempotence");
+    // Le jeton d'impression pris ici empêche tout lancement ultérieur (parent, passage de nuit).
+    const bloquee = await reserver(`impression:${order.id}`);
+    await reserver(`rembourse:${order.id}`);
+    const { storySchema } = await import("./storySchema");
+    const livre = await prisma.book.findUnique({ where: { id: order.bookId }, select: { pages: true } });
+    const st = storySchema.safeParse(livre?.pages);
+    if (st.success && st.data.impressionsAValider?.some((x) => x.orderId === order.id)) {
+      const reste = st.data.impressionsAValider.filter((x) => x.orderId !== order.id);
+      await prisma.book.update({ where: { id: order.bookId }, data: { pages: { ...st.data, impressionsAValider: reste.length ? reste : undefined } } });
+    }
+    const gelato = st.success ? st.data.impressions?.find((x) => x.orderId === order.id)?.gelatoId : undefined;
+    impression = gelato
+      ? ` Le livre est DÉJÀ parti chez Gelato (commande ${gelato}) : annulez-la dans Gelato si c'est encore possible.`
+      : bloquee
+        ? " L'impression n'était pas lancée : elle est annulée."
+        : " Une impression était peut-être en cours : vérifiez dans Gelato.";
+  }
+  await alerterAdmin(
+    `${nature} sur une commande`,
+    `Commande ${order.id} (${order.sku}, ${(order.amount / 100).toFixed(2)} €).${impression}${nature === "litige" ? " Répondez au litige dans le tableau de bord Stripe avant la date limite." : ""}`,
+  );
+}

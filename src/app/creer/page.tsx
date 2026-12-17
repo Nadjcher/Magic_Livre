@@ -80,7 +80,7 @@ export default async function CreerPage(
         prixStandard={euros(env.bookPriceCents())}
         prixPremium={euros(env.bookPricePremiumCents())}
         abonnement={{ actif: ab.actif, label: ab.label, restants: ab.restants, quota: ab.quota, premium: ab.premium }}
-        admin={estAdmin(user.email)}
+        admin={estAdmin(user)}
         consentRequis={!hasParentalConsent(user)}
         termsVersion={env.termsVersion()}
       />

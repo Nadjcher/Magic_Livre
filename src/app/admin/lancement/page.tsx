@@ -8,6 +8,7 @@ import { compterAttente, ventesOuvertes } from "@/lib/lancement";
 import EnvoiCampagnes from "@/components/EnvoiCampagnes";
 import { CAMPAGNES, compterCampagne } from "@/lib/campagnes";
 import { resumeAvis } from "@/lib/avisDoudou";
+import { avantNoel } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Lancement", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -15,11 +16,13 @@ export const maxDuration = 300;
 
 export default async function AdminLancementPage() {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
   const { liste, comptes } = await compterAttente();
   const ouvert = ventesOuvertes();
   const avis = await resumeAvis().catch(() => null);
-  const campagnes = await Promise.all(CAMPAGNES.map(async (c) => ({ ...c, nombre: await compterCampagne(c.id) })));
+  // Campagnes datées : « avant-première » seulement avant l'ouverture, « Noël » seulement avant le 8 décembre.
+  const actives = CAMPAGNES.filter((c) => (c.id === "noel" ? avantNoel() : c.id === "avant-premiere" ? !ouvert : true));
+  const campagnes = await Promise.all(actives.map(async (c) => ({ ...c, nombre: await compterCampagne(c.id) })));
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="text-3xl">Lancement</h1>
@@ -56,7 +59,7 @@ export default async function AdminLancementPage() {
       </div>
       <div className="carte space-y-3 text-sm">
         <p>
-          Les ventes s'ouvrent automatiquement dès que la clé Stripe réelle (<code>sk_live_…</code>) est en place.
+          Les ventes s'ouvrent automatiquement dès que la clé Stripe réelle (<code>sk_live_…</code>) est en place ET que l'identité légale est complète (LEGAL_NOM, LEGAL_SIREN, LEGAL_ADRESSE, LEGAL_MEDIATEUR).
           Vous pouvez forcer avec la variable <code>VENTES_OUVERTES</code> (true / false). En tant qu'administrateur,
           vous pouvez acheter même quand les ventes sont fermées, pour tester.
         </p>

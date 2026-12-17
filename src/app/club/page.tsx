@@ -41,7 +41,7 @@ export default async function ClubPage(
     );
   }
   // Club fermé au lancement : une liste d'attente, le temps d'avoir assez d'histoires toutes prêtes.
-  if (!CLUB_OUVERT && !(user && estAdmin(user.email))) {
+  if (!CLUB_OUVERT && !(user && estAdmin(user))) {
     return (
       <div className="mx-auto max-w-2xl space-y-6 text-center">
         <h1 className="text-3xl sm:text-5xl">Le Club des histoires</h1>
@@ -74,7 +74,7 @@ export default async function ClubPage(
         </p>
       </header>
 
-      {!ventesOuvertes() && !(user && estAdmin(user.email)) && <BandeauLancement source="club" />}
+      {!ventesOuvertes() && !(user && estAdmin(user)) && <BandeauLancement source="club" />}
 
       {searchParams.annule && <Notice kind="info">Abonnement non souscrit. Vous pouvez réessayer quand vous voulez.</Notice>}
 

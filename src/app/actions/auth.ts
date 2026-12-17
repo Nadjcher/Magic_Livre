@@ -45,11 +45,12 @@ export async function register(formData: FormData): Promise<RegisterResult> {
     return { ok: false, message: "Un compte existe déjà avec cet email. Connectez-vous." };
   }
   if (existing) {
-    // Compte sans mot de passe (créé via un ancien lien email) : on le réclame.
-    await prisma.user.update({ where: { id: existing.id }, data: { passwordHash } });
-  } else {
-    await prisma.user.create({ data: { email, passwordHash } });
+    // Compte sans mot de passe (créé via un ancien lien email) : on ne le donne pas à qui le demande
+    // (rien ne prouve qu'il possède l'adresse). Un lien pour choisir le mot de passe part à cette adresse.
+    waitUntil(sendResetEmail(email).catch(() => undefined));
+    return { ok: false, message: "Un compte existe déjà avec cet email. Nous venons d'y envoyer un lien pour choisir votre mot de passe." };
   }
+  await prisma.user.create({ data: { email, passwordHash } });
 
   // Email de confirmation (non bloquant : l'inscription réussit même si l'envoi échoue).
   // Envoyé en arrière-plan : la création du compte n'attend plus le serveur d'emails.

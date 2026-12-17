@@ -23,7 +23,7 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
   if (!user) return new NextResponse("Non connecté.", { status: 401 });
 
   // L'administrateur voit les illustrations d'un livre en relecture d'images (atelier), rien d'autre.
-  const admin = estAdmin(user.email);
+  const admin = estAdmin(user);
   const which = new URL(req.url).searchParams.get("i") ?? "";
   let rows: { url: string | null }[];
   if (which === "cover") {

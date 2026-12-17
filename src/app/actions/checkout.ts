@@ -33,7 +33,7 @@ export async function startCheckout(
 ): Promise<CheckoutResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: "Vous devez être connecté." };
-  if (!ventesOuvertes() && !estAdmin(user.email)) {
+  if (!ventesOuvertes() && !estAdmin(user)) {
     return { ok: false, message: MESSAGE_FERME };
   }
   if (!consentement) {
@@ -120,6 +120,7 @@ export async function startCheckout(
       productName,
       productDescription,
       amountCents,
+      email: user.email,
       livraison: getDeluxeProduct(sku)?.physique ? PAYS_LIVRAISON : undefined,
       // Preuve du consentement (CGV, renonciation à la rétractation).
       consentement: `${getDeluxeProduct(sku)?.physique ? "cgv+bien-personnalise" : "cgv+renonciation-retractation"} v${VERSION_CGV} ${new Date().toISOString()}`,

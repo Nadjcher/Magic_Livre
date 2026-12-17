@@ -75,8 +75,9 @@ export async function apresPaiement(orderId: string): Promise<void> {
   if (!(await reserver(cle))) return;
   try {
     const order = await prisma.order.findUnique({ where: { id: orderId }, select: { sku: true, bookId: true } });
-    // Livre gratuit (aperçu) : on dessine d'abord toutes les pages restantes.
-    if (order?.bookId) {
+    // Livre gratuit (aperçu) : on dessine d'abord toutes les pages restantes. Seuls les achats
+    // du livre lui-même le débloquent (un petit produit dérivé ne paie pas le dessin de tout le livre).
+    if (order?.bookId && ["book", PACK_TOUT.sku, "imprime"].includes(order.sku)) {
       const { debloquerLivre } = await import("./apercu");
       await debloquerLivre(order.bookId);
     }
@@ -113,13 +114,14 @@ export async function notifierAchat(orderId: string): Promise<void> {
   );
 }
 
-/** Alerte pour les administrateurs (ADMIN_EMAILS), au plus une fois par heure et par sujet. */
+/** Alerte pour les administrateurs (ADMIN_EMAILS), au plus une fois par heure pour la même alerte (même sujet, même détail). */
 const derniereAlerte = new Map<string, number>();
 export async function alerterAdmin(sujet: string, detail: string): Promise<void> {
   console.error(`[alerte] ${sujet} — ${detail}`);
   const maintenant = Date.now();
-  if ((derniereAlerte.get(sujet) ?? 0) > maintenant - 3_600_000) return;
-  derniereAlerte.set(sujet, maintenant);
+  const cle = `${sujet}|${detail}`;
+  if ((derniereAlerte.get(cle) ?? 0) > maintenant - 3_600_000) return;
+  derniereAlerte.set(cle, maintenant);
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
   for (const a of admins) {
     await emailAvecBouton(a, `⚠️ Encore une histoire : ${sujet}`, sujet, echapper(detail), `${getAppUrl()}/api/health`, "Voir le diagnostic");

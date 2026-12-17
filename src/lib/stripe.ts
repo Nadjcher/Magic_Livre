@@ -44,12 +44,16 @@ export async function createCheckoutSession(params: {
   livraison?: readonly string[];
   /** Trace du consentement du client (CGV, renonciation). */
   consentement?: string;
+  /** Email du compte : prérempli sur la page de paiement (reçu envoyé au bon endroit). */
+  email?: string | null;
 }): Promise<{ sessionId: string; url: string }> {
   const stripe = getStripe();
   const baseUrl = getAppUrl();
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
+    locale: "fr",
+    ...(params.email ? { customer_email: params.email } : {}),
     line_items: [
       {
         price_data: {

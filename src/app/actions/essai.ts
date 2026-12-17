@@ -10,7 +10,7 @@ import { dessinerEssai, ecrireEssai, essaiEnCours } from "@/lib/essaiLivre";
 
 export async function lancerEssaiAction(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return;
+  if (!user || !estAdmin(user)) return;
   const complet = formData.get("mode") === "complet";
   if (!(await essaiEnCours())) waitUntil((complet ? ecrireEssai() : dessinerEssai()).catch((e) => console.error("[essai]", String(e).slice(0, 200))));
   revalidatePath("/admin/essai");

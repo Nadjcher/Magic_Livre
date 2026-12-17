@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 import { constructWebhookEvent } from "@/lib/stripe";
 import { apresPaiement } from "@/lib/notifications";
-import { marquerEchouee, marquerPayee } from "@/lib/orders";
+import { estPayee, marquerEchouee, marquerPayee, signalerRemboursement } from "@/lib/orders";
 import { synchroniser } from "@/lib/subscription";
 import { waitUntil } from "@vercel/functions";
 import type Stripe from "stripe";
@@ -51,7 +51,8 @@ export async function POST(req: Request): Promise<Response> {
     console.error("[club] webhook :", String(e).slice(0, 200));
   }
 
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    // async_payment_succeeded : moyen de paiement différé (ex. prélèvement), payé plus tard.
     const session = event.data.object as Stripe.Checkout.Session;
     const orderId = session.metadata?.orderId;
 
@@ -59,15 +60,30 @@ export async function POST(req: Request): Promise<Response> {
       // On retrouve la commande via orderId (robuste même si l'enregistrement
       // du stripeSessionId avait échoué). On rattache la session au passage.
       const nouveau = await marquerPayee(orderId, { sessionId: session.id });
+      // Base injoignable : la commande n'est pas enregistrée comme payée. On répond 500 pour que
+      // Stripe renvoie l'événement plus tard, au lieu de perdre le paiement.
+      if (!nouveau && !(await estPayee(orderId))) {
+        return NextResponse.json({ error: "Commande non enregistrée, réessayez." }, { status: 500 });
+      }
       // Email de confirmation (une seule fois : au passage à « payé »).
       // Fabrication du livre imprimé (long) en arrière-plan : on répond vite à Stripe.
       if (nouveau) waitUntil(apresPaiement(orderId).catch(() => undefined));
     }
-  } else if (event.type === "checkout.session.expired") {
+  } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
     const session = event.data.object as Stripe.Checkout.Session;
     const orderId = session.metadata?.orderId;
     if (orderId) {
       await marquerEchouee(orderId);
+    }
+  } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
+    // Remboursement ou litige : l'impression en attente est annulée et l'administrateur est prévenu.
+    try {
+      const objet = event.data.object as Stripe.Charge | Stripe.Dispute;
+      const pi = typeof objet.payment_intent === "string" ? objet.payment_intent : objet.payment_intent?.id;
+      await signalerRemboursement(pi ?? null, event.type === "charge.refunded" ? "remboursement" : "litige", event.id);
+    } catch (e) {
+      console.error("[stripe] remboursement/litige :", String(e).slice(0, 200));
+      return NextResponse.json({ error: "Traitement impossible, réessayez." }, { status: 500 });
     }
   }
 

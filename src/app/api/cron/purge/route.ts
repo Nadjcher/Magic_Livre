@@ -17,5 +17,8 @@ export async function GET(req: Request): Promise<Response> {
   // Livres imprimés en attente de l'accord du parent : rappels, puis impression à 7 jours.
   const { relancerValidations } = await import("@/lib/validationImpression");
   const validations = await relancerValidations().catch(() => null);
-  return NextResponse.json({ ...(await purger()), relances, validations });
+  // Commandes de livre imprimé payées mais jamais parties chez l'imprimeur : relance et alerte.
+  const { verifierImpressionsPerdues } = await import("@/lib/validationImpression");
+  const perdues = await verifierImpressionsPerdues().catch(() => null);
+  return NextResponse.json({ ...(await purger()), relances, validations, perdues });
 }

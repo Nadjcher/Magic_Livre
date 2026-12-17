@@ -28,7 +28,7 @@ export async function GET(req: Request): Promise<Response> {
   // Tout le détail (configuration, commandes, sondes payantes des IA, écriture dans
   // le stockage) est réservé à un administrateur connecté.
   const user = await getCurrentUser().catch(() => null);
-  if (!user || !estAdmin(user.email)) {
+  if (!user || !estAdmin(user)) {
     let base = true;
     try {
       await prisma.$queryRaw`SELECT 1`;

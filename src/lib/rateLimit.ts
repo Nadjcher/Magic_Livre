@@ -21,21 +21,32 @@ export interface RateLimitResult {
   message: string;
 }
 
-/** Comptes administrateurs (variable ADMIN_EMAILS, séparés par des virgules) : sans limite. */
-export function estAdmin(email: string | null | undefined): boolean {
+const AVANT_CONTROLE = new Date("2026-12-17T00:00:00Z");
+
+/**
+ * Comptes administrateurs (variable ADMIN_EMAILS, séparés par des virgules) : sans limite.
+ * L'adresse doit être CONFIRMÉE : sinon, n'importe qui créant un compte avec une adresse de la liste
+ * (jamais encore utilisée) deviendrait administrateur.
+ */
+export function estAdmin(
+  user: { email?: string | null; emailVerified?: Date | null; createdAt?: Date; passwordHash?: string | null } | null | undefined,
+): boolean {
+  // Les comptes à mot de passe créés avant ce contrôle (le vôtre) restent administrateurs sans confirmation.
+  const ancien = Boolean(user?.passwordHash && user.createdAt && user.createdAt < AVANT_CONTROLE);
+  if (!user?.email || !(user.emailVerified || ancien)) return false;
   const liste = (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return Boolean(email) && liste.includes(String(email).toLowerCase());
+  return liste.includes(user.email.toLowerCase());
 }
 
 export async function checkDailyBookLimit(
   userId: string,
-  email?: string | null,
+  user?: Parameters<typeof estAdmin>[0],
 ): Promise<RateLimitResult> {
   const limit = env.maxBooksPerDay();
-  if (estAdmin(email)) return { allowed: true, used: 0, limit, message: "" };
+  if (estAdmin(user)) return { allowed: true, used: 0, limit, message: "" };
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   // On ne compte que les livres réellement produits (ou en cours) et non

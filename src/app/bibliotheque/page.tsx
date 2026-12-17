@@ -47,7 +47,7 @@ export default async function BibliothequePage(props: { searchParams: Promise<{ 
     },
   });
   // Administrateur : les livres de démonstration (vidéos) sont rangés à part.
-  const admin = estAdmin(user.email);
+  const admin = estAdmin(user);
   const demo = admin ? await livresDemo(user.id) : new Set<string>();
   const demos = books.filter((b) => demo.has(b.id));
   const mesLivres = books.filter((b) => !demo.has(b.id));

@@ -38,7 +38,7 @@ export async function creerEpisode(
   if (!serie) return { ok: false, message: "Cette histoire ne peut pas encore avoir de suite." };
 
   // Quotas : Club (épisodes par mois), sinon un épisode découverte par compte.
-  const admin = estAdmin(user.email);
+  const admin = estAdmin(user);
   const ab = await getAbonnement(user.id);
   let cleDecouverte: string | null = null;
   if (!admin) {

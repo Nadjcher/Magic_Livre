@@ -11,7 +11,7 @@ import { titreCouvertureTheme } from "@/lib/titrePrenom";
 import CouvertureLivre, { prenomExemple } from "@/components/CouvertureLivre";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DELAI_IMPRIME, DELUXE_PRODUCTS, FORMAT_IMPRIME, LIVRE_IMPRIME, NOEL_LIMITE_DEFAUT, PACK_TOUT, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, mentionLancementImprime } from "@/lib/products";
+import { DELAI_IMPRIME, DELUXE_PRODUCTS, FORMAT_IMPRIME, LIVRE_IMPRIME, NOEL_LIMITE_DEFAUT, avantNoel, PACK_TOUT, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, mentionLancementImprime } from "@/lib/products";
 import AgeExplorer from "@/components/AgeExplorer";
 import WaitlistForm from "@/components/WaitlistForm";
 import { DATE_OUVERTURE, ventesOuvertes } from "@/lib/lancement";
@@ -203,7 +203,8 @@ export default async function AccueilPage() {
         </div>
       </section>
 
-      {/* ─── Noël : la date limite, là où elle compte ─── */}
+      {/* ─── Noël : la date limite, là où elle compte (masquée une fois la date passée) ─── */}
+      {avantNoel() && (
       <aside className="-mt-14 flex flex-col items-start gap-3 rounded-3xl border border-[#ffd98a]/30 bg-[#ffd98a]/[0.08] px-6 py-5 sm:-mt-16 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[15px] text-magique-texte">
           <strong className="text-[#ffd98a]">Pour Noël :</strong> le livre relié commandé avant le {NOEL_LIMITE_DEFAUT} arrive sous le sapin.
@@ -213,6 +214,7 @@ export default async function AccueilPage() {
           {themeOuvert("noel") ? "Créer son livre de Noël" : "Créer son livre"}
         </Link>
       </aside>
+      )}
 
       {/* ─── Le livre de Léo, qui se feuillette tout seul ─── */}
       <section id="exemple" className="scroll-mt-24">
@@ -435,7 +437,7 @@ export default async function AccueilPage() {
               <li className="flex gap-2"><Coche />Livré chez vous en {DELAI_IMPRIME}</li>
             </ul>
             <p className="mt-4 text-sm text-magique-texteClair">Déjà acheté en numérique ? Son prix est déduit du livre relié.</p>
-            <p className="mt-2 text-sm text-or-clair">Commandé avant le {NOEL_LIMITE_DEFAUT} : sous le sapin.</p>
+            {avantNoel() && <p className="mt-2 text-sm text-or-clair">Commandé avant le {NOEL_LIMITE_DEFAUT} : sous le sapin.</p>}
             <Link href={cta} className="btn-primaire mt-4 w-full whitespace-nowrap px-3 text-[15px]">Créer son livre</Link>
           </div>
         </div>

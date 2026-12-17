@@ -114,3 +114,42 @@ export async function relancerValidations(): Promise<{ rappels: number; automati
   }
   return { rappels, automatiques };
 }
+
+/**
+ * Filet de sécurité du passage de nuit : une commande de livre imprimé payée depuis plus d'un jour,
+ * qui n'attend pas l'accord du parent et n'est pas partie chez Gelato, s'est perdue en route
+ * (fabrication coupée par le délai, erreur après le paiement). Elle est remise une fois dans la file
+ * d'accord (l'impression d'office la relance la nuit suivante), puis l'administrateur est prévenu.
+ */
+export async function verifierImpressionsPerdues(): Promise<number> {
+  const live = /^(sk|rk)_live/.test(process.env.STRIPE_SECRET_KEY ?? "");
+  const prefixe = live ? "cs_live_%" : "cs_test_%";
+  const rows = await prisma.$queryRaw<{ id: string; bookId: string }[]>`
+    SELECT id, "bookId" FROM "Order"
+    WHERE sku = 'imprime' AND status = 'paid'::"OrderStatus" AND "stripeSessionId" LIKE ${prefixe}
+      AND "createdAt" < NOW() - INTERVAL '1 day' AND "createdAt" > NOW() - INTERVAL '60 days'`.catch(() => []);
+  if (!rows.length) return 0;
+  const { reserver, liberer } = await import("./idempotence");
+  const { alerterAdmin } = await import("./notifications");
+  let perdues = 0;
+  for (const o of rows) {
+    const rembourse = await prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(*)::bigint AS n FROM "Traitement" WHERE cle = ${`rembourse:${o.id}`}`.catch(() => [{ n: BigInt(1) }]);
+    if (Number(rembourse[0]?.n ?? 0) > 0) continue;
+    const l = await lire(o.bookId);
+    if (!l) continue;
+    if (l.story.impressionsAValider?.some((x) => x.orderId === o.id) || l.story.impressions?.some((x) => x.orderId === o.id)) continue;
+    perdues++;
+    if (await reserver(`reprise-impression:${o.id}`)) {
+      await liberer(`impression:${o.id}`); // jeton resté pris si la fabrication a été coupée
+      const deja = l.story.impressionsAValider ?? [];
+      await prisma.book.update({
+        where: { id: o.bookId },
+        data: { pages: { ...l.story, impressionsAValider: [...deja, { orderId: o.id, depuis: 0, retouchesAuDebut: l.story.retouches ?? 0, relances: 2 }] } },
+      });
+      await alerterAdmin("commande de livre imprimé perdue, relancée", `Commande ${o.id} : payée mais jamais partie chez Gelato. Elle est relancée automatiquement la nuit prochaine. Vérifiez dans Gelato demain.`);
+    } else {
+      await alerterAdmin("commande de livre imprimé bloquée", `Commande ${o.id} : payée, déjà relancée une fois, toujours pas partie chez Gelato. À traiter à la main (ou rembourser).`);
+    }
+  }
+  return perdues;
+}

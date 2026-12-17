@@ -10,6 +10,7 @@
 
 import "server-only";
 import { prisma } from "./prisma";
+import { identiteComplete } from "./legal";
 
 export const DATE_OUVERTURE = process.env.DATE_OUVERTURE || "22 novembre";
 
@@ -17,7 +18,8 @@ export function ventesOuvertes(): boolean {
   const force = (process.env.VENTES_OUVERTES ?? "").toLowerCase();
   if (force === "true") return true;
   if (force === "false") return false;
-  return (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live");
+  // Pas de vente tant que l'identité légale (nom, SIREN, adresse, médiateur) n'est pas complète.
+  return /^(sk|rk)_live/.test(process.env.STRIPE_SECRET_KEY ?? "") && identiteComplete();
 }
 
 export const MESSAGE_FERME = `Les achats ouvrent le ${DATE_OUVERTURE}. Votre livre reste lisible gratuitement d'ici là, et nous vous prévenons par email à l'ouverture.`;

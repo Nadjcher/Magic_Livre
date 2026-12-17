@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request): Promise<Response> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return new NextResponse("Non.", { status: 404 });
+  if (!user || !estAdmin(user)) return new NextResponse("Non.", { status: 404 });
   const u = new URL(req.url);
   const m = await lirePlanches(u.searchParams.get("h") ?? "", u.searchParams.get("s") || STYLE_DEFAUT);
   const url = m.get(u.searchParams.get("c") ?? "")?.url;

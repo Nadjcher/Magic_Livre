@@ -23,7 +23,7 @@ const TONS = ["tendre", "drole", "feerique", "aventure", "mystere", "comptine"];
 
 async function admin(): Promise<boolean> {
   const user = await getCurrentUser();
-  return Boolean(user && estAdmin(user.email));
+  return Boolean(user && estAdmin(user));
 }
 
 function tonsDe(formData: FormData): string[] {
@@ -55,7 +55,7 @@ export async function ajouterExempleAction(formData: FormData): Promise<void> {
 /** Une histoire réussie (d'un compte administrateur) entre dans la bibliothèque. */
 export async function validerHistoireAction(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return;
+  if (!user || !estAdmin(user)) return;
   const bookId = String(formData.get("bookId") ?? "");
   const book = await prisma.book.findFirst({
     where: { id: bookId, userId: user.id, deletedAt: null },

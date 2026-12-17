@@ -9,7 +9,7 @@ import { basculerDemo } from "@/lib/demo";
 /** Range (ou sort) un livre de la section « démonstration ». Réservé aux administrateurs. */
 export async function rangerEnDemo(bookId: string): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return { ok: false };
+  if (!user || !estAdmin(user)) return { ok: false };
   const livre = await prisma.book.findFirst({ where: { id: bookId, userId: user.id }, select: { id: true } });
   if (!livre) return { ok: false };
   await basculerDemo(user.id, bookId);

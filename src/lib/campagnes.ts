@@ -141,7 +141,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
             titre: "Plus que 3 jours ✨",
             paragraphes: [
               `Le ${DATE_OUVERTURE}, les commandes ouvrent. Mais vous pouvez déjà créer son livre aujourd'hui : son prénom, son visage, une histoire écrite pour son âge, prête en quelques minutes.`,
-              "Vous lisez toute l'histoire gratuitement. Le jour de l'ouverture, il sera prêt à être gardé ou imprimé pour Noël.",
+              "Vous lisez toute l'histoire gratuitement. Le jour de l'ouverture, il sera prêt à être gardé ou imprimé.",
             ],
             url: `${base}/creer`,
             libelle: "Créer son histoire maintenant",
@@ -153,7 +153,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
             sujet: `C'est ouvert : gardez « ${c.titre} » pour toujours`,
             titre: `Le livre de ${prenom} peut rejoindre sa bibliothèque`,
             paragraphes: [
-              `Les commandes sont ouvertes. « ${titre} » peut devenir un vrai livre : en PDF à imprimer avec son kit (coloriage, affiche, marque-pages) dès 6,99 €, ou relié, couverture rigide, livré chez vous avant Noël.`,
+              `Les commandes sont ouvertes. « ${titre} » peut devenir un vrai livre : en PDF à imprimer avec son kit (coloriage, affiche, marque-pages) dès 6,99 €, ou relié, couverture rigide, livré chez vous en 7 à 12 jours.`,
               "Une histoire qu'il ou elle redemandera, encore et encore.",
             ],
             url: `${base}/bibliotheque/${c.bookId}/boutique`,
@@ -164,7 +164,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
             titre: "Encore une histoire est ouvert !",
             paragraphes: [
               "Son prénom, son visage, une histoire écrite pour son âge, de 1 à 12 ans. Vous lisez toute son histoire gratuitement, et vous ne payez que si vous voulez garder le livre illustré.",
-              "PDF à imprimer dès 6,99 €, ou vrai livre relié livré chez vous avant Noël.",
+              "PDF à imprimer dès 6,99 €, ou vrai livre relié livré chez vous en 7 à 12 jours.",
             ],
             url: `${base}/creer`,
             libelle: "Créer son histoire",
@@ -177,7 +177,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
         paragraphes: [
           "<strong>« Il va vraiment lui ressembler ? »</strong> Oui : le héros est dessiné d'après sa photo, le même à chaque page. Et la photo n'est jamais conservée.",
           "<strong>« Et si l'histoire ne me plaît pas ? »</strong> Vous lisez toute l'histoire avant de payer quoi que ce soit, et vous pouvez en créer une autre.",
-          `<strong>« Ce sera là pour Noël ? »</strong> Le PDF est immédiat. Le livre relié est livré en 7 à 12 jours : commandez avant le ${NOEL_LIMITE}.`,
+          `<strong>« Quand vais-je le recevoir ? »</strong> Le PDF est immédiat. Le livre relié est livré en 7 à 12 jours, après votre relecture.`,
         ],
         url: c.bookId ? `${base}/bibliotheque/${c.bookId}/boutique` : `${base}/creer`,
         libelle: c.bookId ? "Voir les formules" : "Créer son histoire",
@@ -226,10 +226,10 @@ export async function bienvenueListe(email: string): Promise<void> {
   if (await estDesinscrit(email)) return;
   await emailMarketing(
     email,
-    `C'est noté ! On vous prévient le ${DATE_OUVERTURE} ✨`,
+    "C'est noté ! On vous prévient à l'ouverture ✨",
     "Bienvenue sur la liste",
     [
-      `Merci ! Vous serez parmi les premiers prévenus à l'ouverture des commandes, le ${DATE_OUVERTURE}.`,
+      "Merci ! Vous serez parmi les premiers prévenus à l'ouverture.",
       "Bonne nouvelle : vous n'avez pas besoin d'attendre pour essayer. Créez son livre dès maintenant, avec son prénom et sa photo, et lisez toute son histoire gratuitement.",
     ],
     `${getAppUrl()}/creer`,

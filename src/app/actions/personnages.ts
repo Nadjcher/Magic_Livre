@@ -12,7 +12,7 @@ import { STYLE_DEFAUT } from "@/lib/style_config";
 
 async function admin(): Promise<boolean> {
   const user = await getCurrentUser();
-  return Boolean(user && estAdmin(user.email));
+  return Boolean(user && estAdmin(user));
 }
 
 const connu = (id: string) => PERSONNAGES_MAISON.some((p) => p.id === id);

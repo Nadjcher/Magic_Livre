@@ -193,6 +193,11 @@ export function libelleStatut(statut: string): string {
  * de problème (la commande reste payée et peut être relancée).
  */
 export async function lancerImpression(orderId: string): Promise<void> {
+  // Un seul lancement par commande (deux onglets, ou le parent pendant le passage de nuit) ;
+  // le jeton est aussi pris par un remboursement, qui bloque alors l'impression.
+  const { reserver, liberer } = await import("./idempotence");
+  const jeton = `impression:${orderId}`;
+  if (!(await reserver(jeton))) return;
   try {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
@@ -267,6 +272,7 @@ export async function lancerImpression(orderId: string): Promise<void> {
       "Suivre ma commande",
     );
   } catch (e) {
+    await liberer(jeton); // un nouvel essai (atelier, passage de nuit) pourra relancer
     await alerterAdmin("échec d'une commande de livre imprimé", `Commande ${orderId} : ${String(e).slice(0, 300)}`);
   }
 }

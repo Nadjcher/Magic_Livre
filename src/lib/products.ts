@@ -117,6 +117,14 @@ export const FORMAT_IMPRIME = "20 × 20 cm";
 export const DELAI_IMPRIME = "7 à 12 jours";
 /** Dernière date de commande pour Noël : 12 jours de livraison + la validation du parent. */
 export const NOEL_LIMITE_DEFAUT = "8 décembre";
+/** Vrai du 1er novembre au 8 décembre (heure de Paris) : la promesse « sous le sapin » tient encore. */
+export function avantNoel(maintenant = new Date()): boolean {
+  const [mois = 0, jour = 0] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", month: "numeric", day: "numeric" })
+    .formatToParts(maintenant)
+    .filter((p) => p.type === "month" || p.type === "day")
+    .map((p) => Number(p.value));
+  return mois === 11 || (mois === 12 && jour <= 8);
+}
 
 /**
  * Prix du livre imprimé : 44,90 €, avec un prix de lancement de 39,90 €

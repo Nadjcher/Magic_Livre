@@ -38,7 +38,7 @@ function Grille({ titre, images }: { titre: string; images: { nom: string; src: 
 
 export default async function EssaiPage() {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
   const e = await lireEssai();
   const enCours = essaiEnCours(e);
   const cout = e && e.avant !== undefined && e.apres !== undefined ? Math.max(0, e.apres - e.avant) : null;

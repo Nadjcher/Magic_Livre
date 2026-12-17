@@ -23,7 +23,7 @@ export const maxDuration = 300;
 export default async function PlanchesPage(props: { searchParams: Promise<{ redessin?: string }> }) {
   const { redessin } = await props.searchParams;
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
   // Chaque histoire a ses planches dans un seul style : la 3D, ou celui de son univers.
   const histoires = await Promise.all(
     [...HISTOIRES_MAITRESSES, ...HISTOIRES_UNIVERS].map(async (h) => {

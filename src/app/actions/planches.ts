@@ -13,7 +13,7 @@ import { styleDesPlanches } from "@/lib/histoiresMaitresses";
 
 async function admin(): Promise<boolean> {
   const user = await getCurrentUser();
-  return Boolean(user && estAdmin(user.email));
+  return Boolean(user && estAdmin(user));
 }
 
 /** Dessine les planches manquantes (payant : environ 0,05 $ par planche). À relancer s'il en manque encore. */
@@ -117,7 +117,7 @@ export async function verifierPlanchesAction(formData: FormData): Promise<void> 
  */
 export async function livreDeControleAction(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return;
+  if (!user || !estAdmin(user)) return;
   const h = histoireParId(String(formData.get("histoire") ?? ""));
   if (!h) return;
   const style = styleDesPlanches(h);

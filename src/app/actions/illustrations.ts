@@ -98,6 +98,28 @@ export async function redrawPage(
 ): Promise<{ ok: boolean; message: string; restantes?: number }> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: "Vous devez être connecté." };
+  const proprio = await prisma.book.findFirst({ where: { id: bookId, userId: user.id, deletedAt: null }, select: { id: true } });
+  if (!proprio) return { ok: false, message: "Livre introuvable." };
+  // Une seule page redessinée à la fois par livre : des demandes lancées ensemble liraient toutes le même
+  // compteur de retouches et dessineraient chacune (dépense sans limite). Le verrou expire tout seul (10 min).
+  const { reserver, liberer } = await import("@/lib/idempotence");
+  const verrou = `retouche:${bookId}:${Math.floor(Date.now() / 600_000)}`;
+  if (!(await reserver(verrou))) {
+    return { ok: false, message: "Une page de ce livre est déjà en train d'être redessinée. Patientez une minute, puis réessayez." };
+  }
+  try {
+    return await redessinerPage(bookId, index);
+  } finally {
+    await liberer(verrou);
+  }
+}
+
+async function redessinerPage(
+  bookId: string,
+  index: number,
+): Promise<{ ok: boolean; message: string; restantes?: number }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Vous devez être connecté." };
   const book = await prisma.book.findFirst({
     where: { id: bookId, userId: user.id, deletedAt: null, status: "ready" },
     include: { child: { select: { firstName: true } } },

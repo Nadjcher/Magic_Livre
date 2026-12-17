@@ -7,6 +7,6 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 export async function POST(): Promise<Response> {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) return new NextResponse("Non.", { status: 404 });
+  if (!user || !estAdmin(user)) return new NextResponse("Non.", { status: 404 });
   return NextResponse.json(await lancerEpreuve());
 }

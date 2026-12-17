@@ -33,7 +33,7 @@ export async function preparerHeros(formData: FormData): Promise<PortraitResulta
   const enfant = childId && childId !== "nouveau" ? await prisma.child.findFirst({ where: { id: childId, userId: user.id }, select: { id: true } }) : null;
 
   // Garde-fous : budget du jour, 6 portraits dessinés par jour et par compte (deux séries de trois), 1 nouvelle série.
-  const admin = estAdmin(user.email);
+  const admin = estAdmin(user);
   if (!admin && (await budgetDepasse())) {
     return { ok: false, message: "Trop de demandes aujourd'hui : réessayez demain, ou continuez sans photo (avec une description)." };
   }

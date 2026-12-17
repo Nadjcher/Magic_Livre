@@ -18,7 +18,7 @@ export const maxDuration = 300;
 
 export default async function PersonnagesPage() {
   const user = await getCurrentUser();
-  if (!user || !estAdmin(user.email)) notFound();
+  if (!user || !estAdmin(user)) notFound();
   const style = STYLE_DEFAUT;
   const etat = await etatMaison(style);
   const manquants = etat.total - etat.dessines;
