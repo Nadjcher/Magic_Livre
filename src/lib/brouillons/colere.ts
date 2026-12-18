@@ -32,7 +32,7 @@ export const histoire: HistoireMaitresse = {
   pages: [
     {
       texte:
-        "Ce soir, {prenom} faisait une tour de cubes. Encore un, et elle serait finie ! Mais {parent} dit : « On range, c'est l'heure du dodo. »",
+        "Ce soir, {prenom} faisait une tour de cubes. Encore un cube, et la tour serait finie ! Mais {parent} dit : « On range, c'est l'heure du dodo. »",
       scene:
         "A cosy child's bedroom in warm evening lamplight: {prenom} kneels on the rug placing a block on a tall wobbly tower of wooden toy blocks, concentrating; {doudou} sits next to the tower; {parent} (seen from behind, face not shown) stands at the door; no other characters.",
     },

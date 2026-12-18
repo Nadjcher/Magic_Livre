@@ -645,7 +645,7 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
     titre: "La surprise {de_prenom}",
     ritournelle: "« Surprise ! »",
     resume:
-      "Le jour de son anniversaire, {prenom} se réveille tout excité… mais personne ne dit rien ! On chuchote, on cache des choses, on ferme les portes. Alors, avec {doudou}, {prenom} décide de préparer une surprise. Mais qui va surprendre qui ?",
+      "Le jour de son anniversaire, {prenom} se réveille {tout excité|toute excitée}… mais personne ne dit rien ! On chuchote, on cache des choses, on ferme les portes. Alors, avec {doudou}, {prenom} décide de préparer une surprise. Mais qui va surprendre qui ?",
     faits:
       "Le jour de son anniversaire, {prenom} a fabriqué une couronne en papier un peu tordue pour {parent}. Toute la famille cachait une fête dans le jardin. Le vœu {de_prenom} est un secret.",
     tenueHeros: "a cheerful orange t-shirt with a small yellow star, blue trousers, white sneakers",
