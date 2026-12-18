@@ -21,6 +21,7 @@
 import { elision } from "./titrePrenom";
 import { universParId, type Univers } from "./univers";
 import { STYLE_DEFAUT, type IllustrationStyle } from "./style_config";
+import { histoire as chatBotte } from "./brouillons/chat-botte";
 
 export interface PassagePerso {
   /** Ce que le passage doit faire dans l'intrigue (consigne pour l'IA). */
@@ -954,6 +955,8 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
     ],
     passages: {},
   },
+  // Épisode 4, texte validé par le propriétaire le 18 déc. 2026 (fichier src/lib/brouillons/chat-botte.ts).
+  chatBotte,
 ];
 
 /** L'histoire maîtresse d'un thème, si elle existe pour cet âge. */

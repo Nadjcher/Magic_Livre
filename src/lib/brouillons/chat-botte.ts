@@ -11,7 +11,7 @@ export const histoire: HistoireMaitresse = {
   themeId: "chat-botte",
   episode: 4,
   objet: "une plume de chapeau",
-  // Brouillon écrit le 18 déc. 2026, texte à valider. Fermée aux parents jusqu'à la validation du texte et des planches.
+  // Texte validé par le propriétaire le 18 déc. 2026. Fermée aux parents jusqu'à la validation des planches.
   ouverte: false,
   ageMin: 4,
   ageMax: 8,
