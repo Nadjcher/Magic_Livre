@@ -4,6 +4,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { cronAutorise } from "@/lib/cronAuth";
 import { prisma } from "@/lib/prisma";
 import { assurerTables } from "@/lib/reviews";
 import { emailAvecBouton } from "@/lib/mailer";
@@ -13,10 +14,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function GET(req: Request): Promise<Response> {
-  const secret = process.env.CRON_SECRET;
-  const auth = req.headers.get("authorization");
-  const viaVercel = (req.headers.get("user-agent") ?? "").startsWith("vercel-cron");
-  if (secret ? auth !== `Bearer ${secret}` : !viaVercel) return new NextResponse("Non autorisé.", { status: 401 });
+  if (!(await cronAutorise(req))) return new NextResponse("Non autorisé.", { status: 401 });
 
   await assurerTables();
   const commandes = await prisma.$queryRaw<{ id: string; bookId: string; email: string; titre: string }[]>`

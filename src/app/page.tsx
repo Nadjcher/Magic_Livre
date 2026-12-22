@@ -11,10 +11,10 @@ import { titreCouvertureTheme } from "@/lib/titrePrenom";
 import CouvertureLivre, { prenomExemple } from "@/components/CouvertureLivre";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DELAI_IMPRIME, DELUXE_PRODUCTS, FORMAT_IMPRIME, LIVRE_IMPRIME, NOEL_LIMITE_DEFAUT, avantNoel, PACK_TOUT, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, mentionLancementImprime } from "@/lib/products";
+import { DELAI_IMPRIME, PAGES_IMPRIME, DELUXE_PRODUCTS, FORMAT_IMPRIME, LIVRE_IMPRIME, NOEL_LIMITE_DEFAUT, avantNoel, PACK_TOUT, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, mentionLancementImprime } from "@/lib/products";
 import AgeExplorer from "@/components/AgeExplorer";
 import WaitlistForm from "@/components/WaitlistForm";
-import { DATE_OUVERTURE, ventesOuvertes } from "@/lib/lancement";
+import { QUAND_OUVERTURE, ventesOuvertes } from "@/lib/lancement";
 import AvisListe, { Etoiles } from "@/components/AvisListe";
 import { avisPublics } from "@/lib/reviews";
 import { auth } from "@/lib/auth";
@@ -196,7 +196,7 @@ export default async function AccueilPage() {
             </p>
             {!ventesOuvertes() && (
               <p className="mt-2 max-w-[52ch] text-sm text-or-clair">
-                Les achats ouvrent le {DATE_OUVERTURE} : créez et lisez son livre dès ce soir, nous vous prévenons par email.
+                Les achats ouvrent {QUAND_OUVERTURE} : créez et lisez son livre dès ce soir, nous vous prévenons par email.
               </p>
             )}
           </div>
@@ -432,7 +432,7 @@ export default async function AccueilPage() {
             {mentionLancementImprime() && <p className="mt-1 text-xs text-or-clair">{mentionLancementImprime()}</p>}
             <ul className="mt-5 flex-1 space-y-2.5 text-[15px]">
               <li className="flex gap-2"><Coche />Relié, couverture rigide, carré {FORMAT_IMPRIME}</li>
-              <li className="flex gap-2"><Coche />30 pages, prêt à offrir</li>
+              <li className="flex gap-2"><Coche />{PAGES_IMPRIME} pages, prêt à offrir</li>
               <li className="flex gap-2"><Coche />Relu et validé par vous avant l'impression</li>
               <li className="flex gap-2"><Coche />Livré chez vous en {DELAI_IMPRIME}</li>
             </ul>
@@ -570,7 +570,7 @@ export default async function AccueilPage() {
             </Link>
             {!ventesOuvertes() && (
               <div className="mt-8 max-w-md">
-                <p className="text-sm font-semibold text-white">Être prévenu(e) de l'ouverture des achats, le {DATE_OUVERTURE} :</p>
+                <p className="text-sm font-semibold text-white">Être prévenu(e) de l'ouverture des achats :</p>
                 <div className="mt-2">
                   <WaitlistForm source="accueil" />
                 </div>

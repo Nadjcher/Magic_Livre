@@ -10,6 +10,7 @@ import Stripe from "stripe";
 import { env } from "./env";
 import { prisma } from "./prisma";
 import { getAppUrl } from "./appUrl";
+import { identiteLegale } from "./legal";
 import { apresPaiement } from "./notifications";
 import { marquerPayee } from "./orders";
 import { waitUntil } from "@vercel/functions";
@@ -54,6 +55,11 @@ export async function createCheckoutSession(params: {
     mode: "payment",
     locale: "fr",
     ...(params.email ? { customer_email: params.email } : {}),
+    // Facture envoyée par Stripe après le paiement (avec la mention obligatoire de la franchise de TVA).
+    invoice_creation: {
+      enabled: true,
+      invoice_data: { footer: identiteLegale().tva },
+    },
     line_items: [
       {
         price_data: {

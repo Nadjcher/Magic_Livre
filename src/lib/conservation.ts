@@ -15,6 +15,7 @@ import { emailAvecBouton } from "./mailer";
 import { reserver } from "./idempotence";
 import { storySchema } from "./storySchema";
 import { migrateBookImagesToBlob } from "./bookImages";
+import { getStripe } from "./stripe";
 
 export const DUREES_CONSERVATION: { donnee: string; duree: string }[] = [
   { donnee: "Photo de l'enfant", duree: "Jamais conservée : utilisée le temps de dessiner le héros, puis oubliée." },
@@ -24,7 +25,7 @@ export const DUREES_CONSERVATION: { donnee: string; duree: string }[] = [
   { donnee: "Histoire relue par notre équipe (prénoms masqués)", duree: "30 jours dans la file de relecture, puis elle n'y apparaît plus." },
   { donnee: "Livre que vous supprimez", duree: "Effacé définitivement sous 30 jours, avec ses illustrations." },
   { donnee: "Livre dont la création a échoué", duree: "Effacé sous 30 jours." },
-  { donnee: "Commandes et factures", duree: "10 ans, obligation comptable (article L123-22 du Code de commerce). Le contenu du livre n'y est pas conservé." },
+  { donnee: "Commandes et factures", duree: "10 ans, obligation comptable (article L123-22 du Code de commerce), même si vous supprimez votre compte. Le contenu du livre n'y est pas conservé." },
   { donnee: "Email laissé sur la liste d'attente (sans compte)", duree: "6 mois." },
   { donnee: "Historique des emails d'information envoyés", duree: "12 mois." },
   { donnee: "Désinscription des emails", duree: "3 ans, pour ne plus vous écrire (recommandation de la CNIL)." },
@@ -95,8 +96,35 @@ export async function supprimerImages(livres: { pages: unknown }[]): Promise<num
   return n;
 }
 
-/** Supprime un compte et toutes ses données, images comprises. */
+/**
+ * Commandes payées : gardées 10 ans (obligation comptable), même quand le compte est supprimé.
+ * Seul ce qui sert à la comptabilité est gardé (montant, produit, date, référence Stripe, email) ;
+ * le contenu du livre et les enfants sont effacés avec le compte.
+ */
+async function archiverCommandes(userId: string): Promise<void> {
+  await prisma.$executeRawUnsafe(
+    `CREATE TABLE IF NOT EXISTS "CommandeArchivee" (id TEXT PRIMARY KEY, "stripeSessionId" TEXT, sku TEXT NOT NULL, amount INT NOT NULL, currency TEXT NOT NULL, "commandeLe" TIMESTAMPTZ NOT NULL, email TEXT, "archiveeLe" TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
+  );
+  await prisma.$executeRaw`
+    INSERT INTO "CommandeArchivee" (id, "stripeSessionId", sku, amount, currency, "commandeLe", email)
+    SELECT o.id, o."stripeSessionId", o.sku, o.amount, o.currency, o."createdAt", u.email
+    FROM "Order" o JOIN "User" u ON u.id = o."userId"
+    WHERE o."userId" = ${userId} AND o.status = 'paid'
+    ON CONFLICT (id) DO NOTHING`;
+}
+
+/** Un abonnement au Club encore actif est résilié chez Stripe avant d'effacer le compte (sinon il serait encore prélevé). */
+async function resilierClub(userId: string): Promise<void> {
+  const subs = await prisma.$queryRaw<{ id: string | null }[]>`
+    SELECT "stripeSubscriptionId" AS id FROM "Subscription"
+    WHERE "userId" = ${userId} AND status NOT IN ('canceled', 'incomplete_expired')`.catch(() => []);
+  for (const s of subs) if (s.id) await getStripe().subscriptions.cancel(s.id);
+}
+
+/** Supprime un compte et toutes ses données, images comprises (les commandes payées sont archivées). */
 export async function supprimerCompte(userId: string): Promise<void> {
+  await resilierClub(userId);
+  await archiverCommandes(userId);
   const livres = await prisma.book.findMany({ where: { userId }, select: { pages: true } });
   // Portraits dessinés des héros (supprimés avec le compte, images comprises).
   const heros = await prisma.$queryRaw<{ portrait: string }[]>`SELECT portrait FROM "Heros" WHERE "userId" = ${userId}`.catch(() => []);

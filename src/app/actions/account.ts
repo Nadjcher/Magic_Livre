@@ -105,7 +105,12 @@ export async function deleteAccount(formData: FormData): Promise<AccountResult> 
   const refus = await verifierMotDePasse(user, String(formData.get("password") ?? ""));
   if (refus) return refus;
 
-  await supprimerCompte(user.id); // compte, enfants, livres, commandes et illustrations
+  try {
+    await supprimerCompte(user.id); // compte, enfants, livres et illustrations (commandes payées archivées, Club résilié)
+  } catch (e) {
+    console.error("[compte] suppression impossible :", String(e).slice(0, 200));
+    return { ok: false, message: "La suppression n'a pas pu aboutir (abonnement au Club en cours de résiliation). Réessayez dans quelques minutes ou écrivez-nous." };
+  }
   await signOut({ redirect: false });
   return { ok: true, message: "Votre compte et toutes vos données ont été supprimés." };
 }

@@ -7,7 +7,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { identiteLegale, VERSION_CGV } from "@/lib/legal";
-import { DELUXE_PRODUCTS, LIVRE_IMPRIME, PACK_TOUT, PAYS_LIVRAISON, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, formatEuros, mentionLancementImprime, FORMAT_IMPRIME, DELAI_IMPRIME } from "@/lib/products";
+import { DELUXE_PRODUCTS, LIVRE_IMPRIME, PACK_TOUT, PAYS_LIVRAISON, PLANS_CLUB, CLUB_OUVERT, PRIX_SUR_MESURE_CENTS, VENTE_EXTRAS, formatEuros, mentionLancementImprime, FORMAT_IMPRIME, DELAI_IMPRIME, PAGES_IMPRIME } from "@/lib/products";
 import { env } from "@/lib/env";
 
 // Le texte dépend de la date (prix de lancement) : régénéré chaque jour.
@@ -66,7 +66,7 @@ export default function CgvPage() {
         ))}
         {VENTE_EXTRAS && <li>la {PACK_TOUT.label.toLowerCase()} (livre PDF, kit et produits ci-dessus) : {formatEuros(PACK_TOUT.priceCents)} ;</li>}
         <li>
-          le {LIVRE_IMPRIME.label.toLowerCase()} (carré {FORMAT_IMPRIME}, 30 pages), livraison incluse : {formatEuros(LIVRE_IMPRIME.priceCents)}
+          le {LIVRE_IMPRIME.label.toLowerCase()} (carré {FORMAT_IMPRIME}, {PAGES_IMPRIME} pages), livraison incluse : {formatEuros(LIVRE_IMPRIME.priceCents)}
           {mentionLancementImprime() ? ` (${mentionLancementImprime()!.toLowerCase()})` : ""}. Le prix du livre numérique déjà acheté
           pour ce même livre est déduit du prix du livre imprimé.
         </li>

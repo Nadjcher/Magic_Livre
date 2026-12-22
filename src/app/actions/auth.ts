@@ -61,6 +61,10 @@ export async function register(formData: FormData): Promise<RegisterResult> {
 /** Demande de réinitialisation : envoie un email si le compte existe. */
 export async function requestPasswordReset(formData: FormData): Promise<RegisterResult> {
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
+  // Anti-abus : pas de rafale d'emails de réinitialisation vers une même adresse ou depuis une même IP.
+  const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "inconnue";
+  const { allowed } = await checkLoginRate(`reinitialisation:${email}`, `reinitialisation:${ip}`);
+  if (!allowed) return { ok: false, message: "Trop d'essais. Réessayez dans quelques minutes." };
   if (EMAIL_RE.test(email)) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (user) {

@@ -18,3 +18,11 @@ describe("Le livre imprimé avec des histoires de 20 pages et plus", () => {
     }
   }, 60_000);
 });
+
+describe("Le nombre de pages annoncé aux parents", () => {
+  it("est celui du fichier envoyé à l'imprimeur", async () => {
+    const { PAGES_INTERIEURES } = await import("@/lib/printBook");
+    const { PAGES_IMPRIME } = await import("@/lib/products");
+    expect(PAGES_IMPRIME).toBe(PAGES_INTERIEURES);
+  });
+});

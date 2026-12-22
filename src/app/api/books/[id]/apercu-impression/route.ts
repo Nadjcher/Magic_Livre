@@ -1,6 +1,6 @@
 /**
  * Aperçu gratuit du livre imprimé (même mise en page que le fichier envoyé à
- * l'imprimeur, en définition réduite) : couverture à plat + 30 pages.
+ * l'imprimeur, en définition réduite) : couverture à plat + 50 pages.
  * Réservé au propriétaire du livre.
  */
 

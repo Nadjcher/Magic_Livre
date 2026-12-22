@@ -17,14 +17,14 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { prisma } from "./prisma";
 import { getAppUrl } from "./appUrl";
 import { emailMarketing } from "./mailer";
-import { DATE_OUVERTURE } from "./lancement";
+import { QUAND_OUVERTURE } from "./lancement";
 import { NOEL_LIMITE_DEFAUT } from "./products";
 
 export type Campagne = "avant-premiere" | "ouverture" | "relance" | "noel";
 
 export const CAMPAGNES: { id: Campagne; quand: string; titre: string; cible: string }[] = [
-  { id: "avant-premiere", quand: "19 novembre (J-3)", titre: "Avant-première", cible: "Tous les inscrits et comptes" },
-  { id: "ouverture", quand: `${DATE_OUVERTURE}, à l'ouverture des ventes`, titre: "Ouverture", cible: "Tous (message différent si un livre est déjà créé)" },
+  { id: "avant-premiere", quand: "19 novembre (J-3)", titre: "Avant-première", cible: "Inscrits de la liste d'attente" },
+  { id: "ouverture", quand: "À l'ouverture des ventes", titre: "Ouverture", cible: "Inscrits de la liste d'attente (message différent si un livre est déjà créé)" },
   { id: "relance", quand: "25 novembre (J+3)", titre: "Relance", cible: "Ceux qui ont reçu l'ouverture il y a 2 jours ou plus et n'ont rien acheté" },
   { id: "noel", quand: "6 au 8 décembre", titre: "Dernier délai Noël", cible: "Ceux qui n'ont pas commandé de livre imprimé" },
 ];
@@ -90,7 +90,7 @@ interface Contact {
 async function contacts(campagne: Campagne): Promise<Contact[]> {
   await tables();
   return prisma.$queryRaw<Contact[]>`
-    WITH c AS (SELECT lower(email) AS email FROM "Waitlist" UNION SELECT lower(email) FROM "User")
+    WITH c AS (SELECT DISTINCT lower(email) AS email FROM "Waitlist")
     SELECT c.email,
       (u.id IS NOT NULL) AS compte,
       COALESCE((SELECT true FROM "Order" o WHERE o."userId" = u.id AND o.status = 'paid' AND o.amount > 0 LIMIT 1), false) AS client,
@@ -130,7 +130,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
             sujet: `Dans 3 jours, « ${c.titre} » pourra rejoindre sa bibliothèque`,
             titre: "Plus que 3 jours ✨",
             paragraphes: [
-              `Le ${DATE_OUVERTURE}, les commandes ouvrent. Le livre de ${prenom}, « ${titre} », sera prêt à être gardé : en PDF à imprimer, ou en vrai livre relié, livré chez vous.`,
+              `Les commandes ouvrent ${QUAND_OUVERTURE}. Le livre de ${prenom}, « ${titre} », sera prêt à être gardé : en PDF à imprimer, ou en vrai livre relié, livré chez vous.`,
               "D'ici là, vous pouvez en créer un autre gratuitement, pour un frère, une sœur, ou juste pour le plaisir.",
             ],
             url: `${base}/bibliotheque/${c.bookId}`,
@@ -140,7 +140,7 @@ function message(campagne: Campagne, c: Contact): Message | null {
             sujet: "Dans 3 jours, son histoire commence",
             titre: "Plus que 3 jours ✨",
             paragraphes: [
-              `Le ${DATE_OUVERTURE}, les commandes ouvrent. Mais vous pouvez déjà créer son livre aujourd'hui : son prénom, son visage, une histoire écrite pour son âge, prête en quelques minutes.`,
+              `Les commandes ouvrent ${QUAND_OUVERTURE}. Mais vous pouvez déjà créer son livre aujourd'hui : son prénom, son visage, une histoire écrite pour son âge, prête en quelques minutes.`,
               "Vous lisez toute l'histoire gratuitement. Le jour de l'ouverture, il sera prêt à être gardé ou imprimé.",
             ],
             url: `${base}/creer`,

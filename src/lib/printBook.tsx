@@ -5,12 +5,12 @@
  *   1. couverture à plat : 4e de couverture + dos + 1re de couverture, avec les
  *      marges de rabat (618 × 256 mm) ;
  *   2. page de garde (blanche, non imprimée) ;
- *   3. 30 pages intérieures de 286 × 216 mm (28 × 21 cm + 3 mm de fond perdu) ;
+ *   3. 50 pages intérieures de 286 × 216 mm (28 × 21 cm + 3 mm de fond perdu) ;
  *   4. page de garde (blanche).
  *
  * Mise en page « album » : texte à gauche, illustration pleine page à droite.
  * Pages complémentaires (personnages, galerie, souvenir, dessin) pour arriver
- * aux 30 pages, puis « Fin ».
+ * aux 50 pages, puis « Fin ».
  */
 
 import type { JSX } from "react";

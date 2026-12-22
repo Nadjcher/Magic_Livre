@@ -10,6 +10,7 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { childSchema, checkUserText } from "@/lib/validation";
 import { ecrireFiche } from "@/lib/ficheEnfant";
+import { supprimerImages } from "@/lib/conservation";
 
 export interface ActionResult {
   ok: boolean;
@@ -107,8 +108,12 @@ export async function deleteChild(childId: string): Promise<ActionResult> {
     };
   }
 
-  // Aucun achat : la suppression en cascade ne retire que des livres non payés.
+  // Aucun achat : la suppression en cascade ne retire que des livres non payés (leurs illustrations aussi).
+  const livres = await prisma.book.findMany({ where: { childId, userId: user.id }, select: { pages: true } });
+  // Portraits dessinés de cet enfant (effacés avec lui, images comprises).
+  const heros = await prisma.$queryRaw<{ portrait: string }[]>`SELECT portrait FROM "Heros" WHERE "childId" = ${childId}`.catch(() => []);
   await prisma.child.delete({ where: { id: childId } });
+  await supprimerImages([...livres, ...heros.map((h) => ({ pages: h.portrait }))]);
 
   revalidatePath("/enfants");
   revalidatePath("/bibliotheque");

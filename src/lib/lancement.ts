@@ -12,7 +12,10 @@ import "server-only";
 import { prisma } from "./prisma";
 import { identiteComplete } from "./legal";
 
-export const DATE_OUVERTURE = process.env.DATE_OUVERTURE || "22 novembre";
+/** Date d'ouverture annoncée (variable DATE_OUVERTURE, ex. « 6 janvier ») ; sans date : « très bientôt ». */
+export const DATE_OUVERTURE = (process.env.DATE_OUVERTURE ?? "").trim();
+/** « le 6 janvier » ou « très bientôt », à placer après « ouvrent ». */
+export const QUAND_OUVERTURE = DATE_OUVERTURE ? `le ${DATE_OUVERTURE}` : "très bientôt";
 
 export function ventesOuvertes(): boolean {
   const force = (process.env.VENTES_OUVERTES ?? "").toLowerCase();
@@ -22,7 +25,7 @@ export function ventesOuvertes(): boolean {
   return /^(sk|rk)_live/.test(process.env.STRIPE_SECRET_KEY ?? "") && identiteComplete();
 }
 
-export const MESSAGE_FERME = `Les achats ouvrent le ${DATE_OUVERTURE}. Votre livre reste lisible gratuitement d'ici là, et nous vous prévenons par email à l'ouverture.`;
+export const MESSAGE_FERME = `Les achats ouvrent ${QUAND_OUVERTURE}. Votre livre reste lisible gratuitement d'ici là, et nous vous prévenons par email à l'ouverture.`;
 
 let pret: Promise<void> | null = null;
 function table(): Promise<void> {

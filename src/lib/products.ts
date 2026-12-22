@@ -115,6 +115,8 @@ export const DELUXE_PRODUCTS: DeluxeProduct[] = TOUS_LES_DELUXE.filter((p) => VE
 /** Le livre relié Gelato : carré 20 × 20 cm, livré de leur atelier en 7 à 12 jours (devis du 13 novembre). */
 export const FORMAT_IMPRIME = "20 × 20 cm";
 export const DELAI_IMPRIME = "7 à 12 jours";
+/** Pages intérieures du livre imprimé (même nombre que PAGES_INTERIEURES dans printBook.tsx, vérifié par un test). */
+export const PAGES_IMPRIME = 50;
 /** Dernière date de commande pour Noël : 12 jours de livraison + la validation du parent. */
 export const NOEL_LIMITE_DEFAUT = "8 décembre";
 /** Vrai du 1er novembre au 8 décembre (heure de Paris) : la promesse « sous le sapin » tient encore. */
@@ -147,7 +149,7 @@ export const LIVRE_IMPRIME: DeluxeProduct = {
   label: "Livre imprimé, couverture rigide",
   emoji: "📕",
   description:
-    "Le vrai livre relié, carré 20 × 20 cm, couverture rigide, 30 pages : " +
+    `Le vrai livre relié, carré 20 × 20 cm, couverture rigide, ${PAGES_IMPRIME} pages : ` +
     "l'histoire, ses personnages, des pages souvenir et à dessiner. Livré chez vous en 7 à 12 jours.",
   get priceCents() {
     return prixImprime();
