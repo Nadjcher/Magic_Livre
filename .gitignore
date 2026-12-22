@@ -46,3 +46,6 @@ marketing/**/.hyperframes/
 marketing/**/renders/
 marketing/**/*.mp4
 repetition-sortie/
+
+# Planches d'aperçu de travail (Dreamina), pas du code du site
+/dreamina/
