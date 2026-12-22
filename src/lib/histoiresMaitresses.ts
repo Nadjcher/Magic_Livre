@@ -667,7 +667,7 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
       {
         texte: "Mais {parent} buvait son café sans lever les yeux. « Bonjour, mon trésor. » C'est tout. Pas de bisou d'anniversaire, pas de chanson, rien du tout.",
         scene:
-          "A bright kitchen in the morning: {parent} (seen from behind or in profile in soft shadow, face not detailed) sits at the table with a cup of coffee, busy; {prenom} stands in the doorway holding {doudou}, the smile fading into surprise; no other characters.",
+          "A bright kitchen in the morning: {parent} (seen from behind, face not shown) sits at the table with a cup of coffee, busy; {prenom} stands in the doorway holding {doudou}, the smile fading into surprise; no other characters.",
         presents: [],
       },
       {
@@ -703,7 +703,7 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
       {
         texte: "« C'est pour ça qu'on se cachait toute la journée ! », dit {parent} en riant. {prenom} sortit la couronne de son dos. « Moi aussi, j'ai une surprise ! » Et {il} la posa sur la tête de {parent}.",
         scene:
-          "In the decorated garden: {prenom} stands on tiptoe and places the crooked yellow paper crown on the head of {parent} (seen in profile, face in soft shadow, not detailed), who laughs; {doudou} sits on the grass right next to {prenom}; balloons around; no other characters in the foreground.",
+          "In the decorated garden: {prenom} stands on tiptoe and places the crooked yellow paper crown on the head of {parent}, who kneels on the grass seen from behind (face not shown); {doudou} sits on the grass right next to {prenom}; balloons around; no other characters in the foreground.",
         presents: [],
       },
       {
@@ -766,7 +766,7 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
       {
         texte: "{parent} s'accroupit. « Tu connais notre code secret ? » Et {parent} serra sa main trois fois : un, deux, trois. « Un, deux, trois : je pense à toi. Même quand je ne suis pas là. »",
         scene:
-          "At the school gate: {parent} (crouching, seen from behind or in soft profile, face not detailed) squeezes {prenom}'s hand; close-up on the two joined hands in the foreground; {prenom} listens with big eyes, {doudou} peeking out of the green backpack; warm morning light.",
+          "At the school gate: {parent} (crouching, seen from behind, face not shown) squeezes {prenom}'s hand; close-up on the two joined hands in the foreground; {prenom} listens with big eyes, {doudou} peeking out of the green backpack; warm morning light.",
         presents: [],
       },
       {
@@ -832,7 +832,7 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
     reglesImage:
       "THE ERA: 1872, the Victorian age: steamships, steam trains, gas lamps, top hats; never anything modern. The child wears modern simple clothes and stands out a little. " +
       "THE TRAVEL NOTEBOOK: a small worn brown leather notebook, always with the child. When a line written in it becomes real, the new thing glows faintly golden and looks a little crooked. " +
-      "Phileas Fogg: always calm, black top hat, dark grey frock coat, silver pocket watch. Passepartout: round-faced Frenchman, red waistcoat. Inspector Fix: comic, never scary, bowler hat and big moustache. " +
+      "Phileas Fogg: always calm, black top hat, dark grey frock coat, silver pocket watch. Passepartout: round-faced Frenchman, red waistcoat. Inspector Fix: comic, never scary, bowler hat and big moustache. Fogg, Passepartout and Fix are ADULTS, about twice the child's height, on every page; Kiouni the elephant is huge, its back far above the adults' heads. " +
       "AT MOST THREE characters in each picture, the child included: no crowds, no extras, no background people unless the scene names them. " +
       "Only things from Jules Verne's novel: NO hot-air balloon anywhere. " +
       "Nothing frightening; NO letters or numbers anywhere (newspapers, signs, tickets and clocks without writing).",

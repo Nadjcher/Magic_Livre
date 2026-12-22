@@ -150,20 +150,21 @@ export function personnagesFixes(o: { scene: string; fiche?: string; autres: str
   if (o.autres.length) {
     regles.push(
       "a secondary character never looks like the hero; NEVER MIX TWO CHARACTERS: each one keeps its own head, face and body from its reference sheet; " +
-        "a human character never has animal ears or an animal head; a character WITH a reference sheet (mother, father, sister, grandparent…) is drawn fully, face visible, exactly like the sheet.",
+        "a human character never has animal ears or an animal head; a character WITH a reference sheet (mother, father, sister, grandparent…) is drawn fully, face visible, exactly like the sheet. " +
+        "SIZES are fixed for the whole book: on every page each character keeps exactly the height given in its description, compared with the hero (never bigger on one page and smaller on another).",
     );
   }
   if (doudou) {
     regles.push(
       "The child's cuddly toy: exactly the plush of the character sheet (species, colour and shape clearly readable), soft and cute, no seams or patches, " +
-        "held by the child or placed next to them; a toy, never alive, never wearing clothes, never standing like a person; ONE single cuddly toy in the picture.",
+        "held by the child or placed next to them; always the SAME size on every page (about a third of the child's height); a toy, never alive, never wearing clothes, never standing like a person; ONE single cuddly toy in the picture.",
     );
   }
   if (petits) regles.push("Characters described as tiny in the character sheet keep that tiny size: never as big as the hero, never on full-size chairs.");
   if (famille) {
     regles.push(
-      "The parent: an adult, clearly bigger than the child and never dressed like the child; a parent WITHOUT a reference sheet is only a hand, a silhouette from behind " +
-        "or a profile in shadow, never a detailed face.",
+      "The parent: an adult, clearly bigger than the child and never dressed like the child; a parent WITHOUT a reference sheet is only a hand or seen from behind " +
+        "(back of the head and shoulders), never the face, not even in profile.",
     );
   }
   return regles.length ? `CHARACTERS: ${regles.join(" ")}` : "";

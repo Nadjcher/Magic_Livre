@@ -147,7 +147,7 @@ export function fichePlanche(h: HistoireMaitresse, livre: Story, k: ClePlanche, 
   return [
     // Scène sans l'enfant (« No people visible ») : ni sa tenue ni sa fiche, sinon il s'invite quand même.
     k.enfant ? ligneEnfant(h) : "",
-    k.doudou ? `Doudou (the child's cuddly toy, never alive): ${doudouDesPlanches(h)}` : "",
+    k.doudou ? `Doudou (the child's cuddly toy, never alive, always the SAME size on every page: about a third of the child's height, small enough to hug in both arms): ${doudouDesPlanches(h)}` : "",
     ...autres,
     avecParent(brute) ? ligneParent(persoNeutre(k.variante ?? "homme").parent) : "",
     /STORY RULES:[\s\S]*$/.exec(livre.personnages ?? "")?.[0] ?? "",

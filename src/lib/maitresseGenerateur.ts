@@ -111,7 +111,7 @@ export function varianteParent(parent: Personnalisation["parent"]): "homme" | "f
 
 /** La ligne du parent dans la fiche des personnages (jamais de visage détaillé). */
 export function ligneParent(parent: Personnalisation["parent"]): string {
-  return `${parent}: an ADULT ${parent === "Maman" || parent === "Mamie" ? "woman" : "man"}${parent === "Mamie" || parent === "Papi" ? " with grey hair" : ""}, twice the hero's height, in a dark green knitted sweater and beige trousers (never pyjamas, never dressed like the hero); only a hand, a silhouette from behind or a profile in shadow, never a detailed face.`;
+  return `${parent}: an ADULT ${parent === "Maman" || parent === "Mamie" ? "woman" : "man"}${parent === "Mamie" || parent === "Papi" ? " with grey hair" : ""}, twice the hero's height, in a dark green knitted sweater and beige trousers (never pyjamas, never dressed like the hero); only a hand or seen from behind (back of the head and shoulders), never the face, not even in profile.`;
 }
 
 /**
