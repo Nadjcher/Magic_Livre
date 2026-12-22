@@ -11,8 +11,8 @@ export const histoire: HistoireMaitresse = {
   themeId: "chat-botte",
   episode: 4,
   objet: "une plume de chapeau",
-  // Texte validé par le propriétaire le 18 déc. 2026. Fermée aux parents jusqu'à la validation des planches.
-  ouverte: false,
+  // Texte validé par le propriétaire le 18 déc. 2026, planches validées le 22 déc. 2026 : ouverte aux parents.
+  ouverte: true,
   ageMin: 4,
   ageMax: 8,
   titre: "{prenom} et les bottes du Chat",

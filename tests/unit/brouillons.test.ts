@@ -20,6 +20,9 @@ const enfants = [
   { prenom: "Noé", fille: false, doudou: "", sonDoudou: "sa girafe", doudouVisuel: "", parent: "Papi" as const, passages: {} },
 ];
 
+/** Histoires dont le texte et les planches sont validés par le propriétaire. */
+const OUVERTES = ["chat-botte"];
+
 describe("brouillons d'histoires", () => {
   it("il y a des brouillons", () => expect(fichiers.length).toBeGreaterThan(0));
 
@@ -30,7 +33,8 @@ describe("brouillons d'histoires", () => {
       expect(h.themeId).toBe(theme);
       expect(h.id).toBe(`maitresse-${theme}`);
       expect(THEMES.some((t) => t.id === theme)).toBe(true);
-      expect(h.ouverte).toBe(false);
+      // Fermée aux parents tant que le texte et les planches ne sont pas validés par le propriétaire.
+      if (!OUVERTES.includes(theme)) expect(h.ouverte).toBe(false);
       expect(h.pages.length).toBeGreaterThanOrEqual(8);
       expect(h.pages.length).toBeLessThanOrEqual(12);
       expect(h.ageMin).toBeLessThanOrEqual(h.ageMax);
