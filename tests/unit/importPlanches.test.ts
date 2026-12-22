@@ -40,10 +40,10 @@ describe("Import des planches dessinées sur Dreamina", () => {
   });
 });
 
-describe("Les images préparées du Chat botté", () => {
-  it("couvrent toutes ses planches et toutes ses fiches", () => {
-    const { pages, fiches } = clesImportables(chatBotte);
-    const prep = PLANCHES_PREPAREES[chatBotte.id] ?? {};
-    for (const cle of [...pages, ...fiches]) expect(prep[cle], cle).toBeTruthy();
+describe("Les images préparées", () => {
+  it.each(Object.keys(PLANCHES_PREPAREES))("couvrent toutes les planches et toutes les fiches de %s", (id) => {
+    const { pages, fiches } = clesImportables(histoireParId(id)!);
+    const prep = PLANCHES_PREPAREES[id] ?? {};
+    for (const cle of [...pages, ...fiches]) expect(prep[cle], `${id} ${cle}`).toBeTruthy();
   });
 });
