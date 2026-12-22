@@ -10,6 +10,8 @@ import { estAdmin } from "@/lib/rateLimit";
 import { dessinerPlanches, dessinerVersions, effacerPlanche, histoireParId, lirePlanches, planchesARefaire, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
 import { STYLE_DEFAUT, type IllustrationStyle } from "@/lib/style_config";
 import { styleDesPlanches } from "@/lib/histoiresMaitresses";
+import { importerPlanche, lireBloc, type ResultatImport } from "@/lib/importPlanches";
+import { PLANCHES_PREPAREES } from "@/lib/planchesPreparees";
 
 async function admin(): Promise<boolean> {
   const user = await getCurrentUser();
@@ -155,4 +157,27 @@ export async function livreDeControleAction(formData: FormData): Promise<void> {
     }),
   );
   redirect(`/bibliotheque/${book.id}`);
+}
+
+/** Importe des images dessinées sur Dreamina (gratuit) : la liste préparée, ou un bloc collé « clé adresse ». */
+export async function importerPlanchesAction(formData: FormData): Promise<void> {
+  if (!(await admin())) return;
+  const h = histoireParId(String(formData.get("histoire") ?? ""));
+  if (!h) return;
+  const style = styleDesPlanches(h);
+  const bloc = String(formData.get("bloc") ?? "");
+  const liste = bloc.trim() ? lireBloc(bloc) : Object.entries(PLANCHES_PREPAREES[h.id] ?? {}).map(([cle, source]) => ({ cle, source }));
+  // Les fiches d'abord (comme pour un dessin ici), quatre images à la fois.
+  liste.sort((a, b) => Number(b.cle.startsWith("fiche:")) - Number(a.cle.startsWith("fiche:")));
+  const resultats: ResultatImport[] = [];
+  for (let i = 0; i < liste.length; i += 4) {
+    resultats.push(...(await Promise.all(liste.slice(i, i + 4).map((x) => importerPlanche(h, style, x.cle, x.source)))));
+  }
+  const n = (e: ResultatImport["etat"]) => resultats.filter((r) => r.etat === e).length;
+  const erreurs = resultats.filter((r) => r.etat === "erreur");
+  const bilan =
+    `${n("importee") + n("remplacee")} importée(s), ${n("candidate")} candidate(s) à choisir, ${n("deja")} déjà là` +
+    (erreurs.length ? `, ${erreurs.length} erreur(s) : ${erreurs.slice(0, 3).map((e) => `${e.cle} (${e.detail})`).join(" ; ")}` : "");
+  revalidatePath("/admin/planches");
+  redirect(`/admin/planches?import=${encodeURIComponent(bilan)}#${encodeURIComponent(h.id)}`);
 }

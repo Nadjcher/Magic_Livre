@@ -32,7 +32,7 @@ export const histoire: HistoireMaitresse = {
     {
       nom: "Chat",
       visuel:
-        "CAT: a slim grey striped tabby cat walking upright on two legs, about the hero's height, white chest and white paws, bright green eyes, a wide brown felt hat with one long white feather; clever and kind, never orange, never a sword.",
+        "CAT: a slim grey striped tabby cat walking upright on two legs, about the hero's height, white chest and white paws, bright green eyes, a wide brown felt hat with one long white feather; no other clothes (no vest, no belt, no bag); clever and kind, never orange, never a sword.",
     },
     {
       nom: "Carabas",
@@ -47,7 +47,7 @@ export const histoire: HistoireMaitresse = {
     {
       nom: "Ogre",
       visuel:
-        "OGRE: a huge clumsy boastful giant with a round belly, a bushy brown beard, a green waistcoat too tight for him and big boots; silly and puffed-up, never scary, never shows teeth or claws.",
+        "OGRE: a huge clumsy boastful giant with rosy pink human skin (never green skin), a round belly, a bushy brown beard, a green waistcoat too tight for him and big boots; silly and puffed-up, never scary, never shows teeth or claws.",
     },
   ],
   couverture:

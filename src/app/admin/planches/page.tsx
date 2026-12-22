@@ -13,15 +13,17 @@ import { HISTOIRES_UNIVERS } from "@/lib/histoiresUnivers";
 import { universParId } from "@/lib/univers";
 import { findThemeById } from "@/lib/themes";
 import { derniersLivres, etatPlanches, lirePlanches, planchesARefaire, statsRefaites } from "@/lib/planches";
-import { livreDeControleAction, dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
+import { aImporter } from "@/lib/importPlanches";
+import { PLANCHES_PREPAREES } from "@/lib/planchesPreparees";
+import { importerPlanchesAction, livreDeControleAction, dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
 
 export const metadata: Metadata = { title: "Planches", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 // Le dessin des planches tourne en arrière-plan depuis cette page (jusqu'à 5 minutes).
 export const maxDuration = 300;
 
-export default async function PlanchesPage(props: { searchParams: Promise<{ redessin?: string }> }) {
-  const { redessin } = await props.searchParams;
+export default async function PlanchesPage(props: { searchParams: Promise<{ redessin?: string; import?: string }> }) {
+  const { redessin, import: bilanImport } = await props.searchParams;
   const user = await getCurrentUser();
   if (!user || !estAdmin(user)) notFound();
   // Chaque histoire a ses planches dans un seul style : la 3D, ou celui de son univers.
@@ -29,7 +31,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
     [...HISTOIRES_MAITRESSES, ...HISTOIRES_UNIVERS].map(async (h) => {
       const style = styleDesPlanches(h);
       const aRefaire = planchesARefaire(h, await lirePlanches(h.id, style));
-      return { h, style, aRefaire, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id) };
+      return { h, style, aRefaire, etat: await etatPlanches(h, style), stats: await statsRefaites(h.id, style), livres: await derniersLivres(h.id), preparees: await aImporter(h, style, PLANCHES_PREPAREES[h.id] ?? {}) };
     }),
   );
 
@@ -43,6 +45,11 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
           l'histoire, regardez-les en grand et choisissez la meilleure.
         </p>
       )}
+      {bilanImport && (
+        <p role="status" className="rounded-2xl border-2 border-emerald-300 bg-emerald-900/40 p-4 text-base font-semibold">
+          Import des images Dreamina : {bilanImport}. Regardez chaque planche en grand avant de la valider.
+        </p>
+      )}
       <header className="space-y-2">
         <h1 className="text-3xl">Planches des histoires</h1>
         <p className="text-magique-texteClair">
@@ -52,8 +59,8 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
         </p>
       </header>
 
-      {histoires.map(({ h, style, aRefaire, etat, stats, livres }) => (
-        <section key={h.id} className="carte space-y-4">
+      {histoires.map(({ h, style, aRefaire, etat, stats, livres, preparees }) => (
+        <section key={h.id} id={h.id} className="carte space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl">
@@ -66,6 +73,12 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {preparees > 0 && (
+                <form action={importerPlanchesAction}>
+                  <input type="hidden" name="histoire" value={h.id} />
+                  <button className="btn-primaire">Importer les {preparees} images préparées sur Dreamina (gratuit)</button>
+                </form>
+              )}
               {h.univers && !etat.planches.some((p) => p.cle === "couverture" && p.url) && (
                 <form action={dessinerPlanchesAction}>
                   <input type="hidden" name="histoire" value={h.id} />
@@ -118,6 +131,18 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
               )}
             </div>
           </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer">Importer des images dessinées sur Dreamina (gratuit)</summary>
+            <form action={importerPlanchesAction} className="mt-2 space-y-2">
+              <input type="hidden" name="histoire" value={h.id} />
+              <p className="text-xs text-magique-texteClair">
+                Une ligne par image : la clé, un espace, puis l'adresse de l'image Dreamina. Clés de cette histoire :{" "}
+                {etat.planches.map((p) => p.cle).join(", ")}. Une planche déjà validée n'est pas remplacée : la nouvelle image devient une candidate, à choisir.
+              </p>
+              <textarea name="bloc" rows={4} className="champ w-full font-mono text-xs" placeholder="couverture https://…" />
+              <button className="btn-secondaire">Importer ces images</button>
+            </form>
+          </details>
           <p className="text-xs text-magique-texteClair">
             Une planche refaite par plus de 20 % des parents s'affiche en rouge : c'est elle qu'il faut redessiner. Le dessin se fait en arrière-plan (3 à 5 minutes) : rechargez la page. S'il en manque encore, relancez.
           </p>
