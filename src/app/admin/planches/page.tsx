@@ -15,6 +15,7 @@ import { findThemeById } from "@/lib/themes";
 import { derniersLivres, etatPlanches, lirePlanches, planchesARefaire, statsRefaites } from "@/lib/planches";
 import { aImporter } from "@/lib/importPlanches";
 import { PLANCHES_PREPAREES } from "@/lib/planchesPreparees";
+import ImportFichiersPlanches from "@/components/ImportFichiersPlanches";
 import { importerPlanchesAction, livreDeControleAction, dessinerPlanchesAction, redessinerPlancheAction, remettreADessinerAction, revenirAncienneAction, utiliserCandidateAction, validerPlancheAction, verifierPlanchesAction } from "@/app/actions/planches";
 
 export const metadata: Metadata = { title: "Planches", robots: { index: false, follow: false } };
@@ -142,6 +143,7 @@ export default async function PlanchesPage(props: { searchParams: Promise<{ rede
               <textarea name="bloc" rows={4} className="champ w-full font-mono text-xs" placeholder="couverture https://…" />
               <button className="btn-secondaire">Importer ces images</button>
             </form>
+            <ImportFichiersPlanches histoire={h.id} cles={etat.planches.map((p) => p.cle)} />
           </details>
           <p className="text-xs text-magique-texteClair">
             Une planche refaite par plus de 20 % des parents s'affiche en rouge : c'est elle qu'il faut redessiner. Le dessin se fait en arrière-plan (3 à 5 minutes) : rechargez la page. S'il en manque encore, relancez.

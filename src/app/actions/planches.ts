@@ -10,7 +10,7 @@ import { estAdmin } from "@/lib/rateLimit";
 import { dessinerPlanches, dessinerVersions, effacerPlanche, histoireParId, lirePlanches, planchesARefaire, validerPlanche, clesPlanches, utiliserCandidate, revenirAncienne, verifierPlanches } from "@/lib/planches";
 import { STYLE_DEFAUT, type IllustrationStyle } from "@/lib/style_config";
 import { styleDesPlanches } from "@/lib/histoiresMaitresses";
-import { importerPlanche, lireBloc, type ResultatImport } from "@/lib/importPlanches";
+import { importerFichier, importerPlanche, lireBloc, type ResultatImport } from "@/lib/importPlanches";
 import { PLANCHES_PREPAREES } from "@/lib/planchesPreparees";
 
 async function admin(): Promise<boolean> {
@@ -180,4 +180,16 @@ export async function importerPlanchesAction(formData: FormData): Promise<void> 
     (erreurs.length ? `, ${erreurs.length} erreur(s) : ${erreurs.slice(0, 3).map((e) => `${e.cle} (${e.detail})`).join(" ; ")}` : "");
   revalidatePath("/admin/planches");
   redirect(`/admin/planches?import=${encodeURIComponent(bilan)}#${encodeURIComponent(h.id)}`);
+}
+
+/** Importe UNE image déposée dans l'atelier (gratuit). La page envoie les fichiers un par un. */
+export async function importerFichierAction(formData: FormData): Promise<ResultatImport> {
+  const cle = String(formData.get("cle") ?? "");
+  if (!(await admin())) return { cle, etat: "erreur", detail: "réservé aux administrateurs" };
+  const h = histoireParId(String(formData.get("histoire") ?? ""));
+  const fichier = formData.get("fichier");
+  if (!h || !(fichier instanceof File)) return { cle, etat: "erreur", detail: "histoire ou fichier manquant" };
+  const r = await importerFichier(h, styleDesPlanches(h), cle, Buffer.from(await fichier.arrayBuffer()));
+  revalidatePath("/admin/planches");
+  return r;
 }
