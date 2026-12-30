@@ -114,7 +114,9 @@ async function callModel(
       if (essai > 0) await new Promise((r) => setTimeout(r, 3000));
       // Échéance de l'exécution : au-delà, Vercel coupe tout sans prévenir et le livre reste « en cours ».
       const delai = opts.jusqua ? Math.min(base, opts.jusqua - Date.now()) : base;
-      if (delai < 45_000) {
+      // Un appel abandonné en route est quand même facturé par fal : on ne lance l'écriture
+      // d'une histoire que s'il reste le temps de la finir.
+      if (delai < (base >= 200_000 ? 150_000 : 45_000)) {
         derniere ||= "plus assez de temps pour écrire l'histoire";
         break;
       }
@@ -128,7 +130,9 @@ async function callModel(
             prompt: `${userMessage}\n\nRéponds UNIQUEMENT avec l'objet JSON demandé, sans texte autour.`,
             // (pas de « temperature » : imposée par le mode réflexion)
             reasoning: true,
-            max_tokens: 16000,
+            // La réflexion prend une part du plafond (environ la moitié) : à 16 000, une histoire
+            // de 20 pages était coupée avant la fin du JSON, donc rejetée puis réécrite (payée deux fois).
+            max_tokens: opts.modele ? 16000 : 22000, // (la relecture garde son plafond : elle a moins de temps)
           }),
           // L'écriture d'une longue histoire (plan + 12 pages) peut dépasser 2 minutes :
           // elle a sa propre exécution, on lui laisse jusqu'à ~4 min.
