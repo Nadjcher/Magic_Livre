@@ -1,5 +1,7 @@
 "use server";
 
+import { HISTOIRES_INVENTEES } from "@/lib/themes";
+
 /** « Et demain ? » : crée l'épisode suivant d'une série, avec la suite choisie par l'enfant. */
 
 import { waitUntil } from "@vercel/functions";
@@ -24,6 +26,8 @@ export async function creerEpisode(
 ): Promise<{ ok: boolean; message: string; bookId?: string; club?: boolean }> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: "Vous devez être connecté." };
+  // Une suite est écrite et dessinée à la demande : fermée tant que ces histoires ne sont pas fiables.
+  if (!HISTOIRES_INVENTEES && !estAdmin(user)) return { ok: false, message: "Les suites arrivent bientôt." };
   const choix = choixBrut.replace(/\s+/g, " ").trim().slice(0, 200);
   if (choix.length < 3) return { ok: false, message: "Dites-nous ce qui se passe ensuite." };
   const check = checkUserText(choix);

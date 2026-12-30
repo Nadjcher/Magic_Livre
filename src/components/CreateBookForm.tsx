@@ -22,7 +22,7 @@ import { groupePourAge } from "@/lib/ageGroups";
 import { useRouter } from "next/navigation";
 import { createBook } from "@/app/actions/books";
 import { preparerHeros, type PortraitResultat } from "@/app/actions/heros";
-import { THEMES, THEME_CATEGORIES, aMaitresse, findThemeById, reserveClub, themeDeDepart, themeOuvert, type ThemeCategory } from "@/lib/themes";
+import { HISTOIRES_INVENTEES, THEMES, THEME_CATEGORIES, aMaitresse, findThemeById, reserveClub, themeDeDepart, themeOuvert, type ThemeCategory } from "@/lib/themes";
 import type { ChildView } from "./ChildrenManager";
 import { VENTE_EXTRAS } from "@/lib/products";
 import { ILLUSTRATION_STYLES, STYLE_DEFAUT, styleOuvert, stylesPourAge, type IllustrationStyle } from "@/lib/style_config";
@@ -551,6 +551,7 @@ export default function CreateBookForm({
                 {c.label}
               </button>
             ))}
+            {HISTOIRES_INVENTEES && (
             <button
               type="button"
               onClick={() => setMode("libre")}
@@ -560,21 +561,28 @@ export default function CreateBookForm({
             >
               Mon idée à moi
             </button>
+            )}
           </div>
 
           {mode === "theme" ? (
             <>
               {!THEMES.some((t) => themeOuvert(t.id, age)) && (
                 <p className="rounded-2xl bg-white/[0.06] p-4 text-sm">
-                  Nos histoires prêtes sont écrites pour les plus grands. Pour {age} an{age > 1 ? "s" : ""}, racontez votre idée :
-                  nous écrivons une histoire rien que pour {prenom || "votre enfant"}.{" "}
-                  <button type="button" onClick={() => setMode("libre")} className="font-semibold text-magique-primaire underline">
-                    Raconter mon idée
-                  </button>
+                  {HISTOIRES_INVENTEES ? (
+                    <>
+                      Nos histoires prêtes sont écrites pour les plus grands. Pour {age} an{age > 1 ? "s" : ""}, racontez votre idée :
+                      nous écrivons une histoire rien que pour {prenom || "votre enfant"}.{" "}
+                      <button type="button" onClick={() => setMode("libre")} className="font-semibold text-magique-primaire underline">
+                        Raconter mon idée
+                      </button>
+                    </>
+                  ) : (
+                    <>Nos histoires toutes prêtes pour {age} an{age > 1 ? "s" : ""} arrivent très bientôt.</>
+                  )}
                 </p>
               )}
               {themeIndispo && (
-                <p className="rounded-2xl bg-white/[0.06] p-4 text-sm">« {themeIndispo} » arrive bientôt. Choisissez une autre histoire ci-dessous, ou racontez votre idée.</p>
+                <p className="rounded-2xl bg-white/[0.06] p-4 text-sm">« {themeIndispo} » arrive bientôt. Choisissez une autre histoire ci-dessous{HISTOIRES_INVENTEES ? ", ou racontez votre idée" : ""}.</p>
               )}
               {categorie === "classiques" && !clubOk && THEMES.some((t) => t.categorie === "classiques" && themeOuvert(t.id) && reserveClub(t)) && (
                 <p className="text-sm text-magique-texteClair">

@@ -60,12 +60,19 @@ export function aMaitresse(id: string | undefined): boolean {
  *   contrôles que l'idée libre (scènes cadrées, relecture, personnages maison) :
  *   ouvert à tous les âges.
  */
+/**
+ * Histoires inventées à la demande (idée libre, thème écrit par l'IA, suites) : fermées le
+ * 30 déc. 2026. Leurs images ne sont pas fiables (corps impossibles, héros qui change) :
+ * seules les histoires toutes prêtes, aux planches validées, sont proposées. Remettre à true pour rouvrir.
+ */
+export const HISTOIRES_INVENTEES = false;
+
 export function themeOuvert(id: string | undefined, age?: number): boolean {
   if (!id || !THEMES.some((t) => t.id === id)) return false;
   const histoires = HISTOIRES_MAITRESSES.filter((h) => h.themeId === id);
   // Une histoire maîtresse a sa tranche d'âge (ex. le Petit Poucet : 4 à 8 ans).
   if (histoires.length) return histoires.some((h) => h.ouverte !== false && (age === undefined || (age >= h.ageMin && age <= h.ageMax)));
-  return true;
+  return HISTOIRES_INVENTEES;
 }
 
 /**

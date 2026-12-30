@@ -27,7 +27,7 @@ import { checkDailyBookLimit, estAdmin } from "@/lib/rateLimit";
 import { generateStory } from "@/lib/storyGenerator";
 import { lancerRelecture, livrer } from "@/lib/livraison";
 import { describeChildFromPhoto } from "@/lib/illustration";
-import { findThemeById, reserveClub, themeOuvert } from "@/lib/themes";
+import { HISTOIRES_INVENTEES, findThemeById, reserveClub, themeOuvert } from "@/lib/themes";
 import { getAbonnement, inclureLivre } from "@/lib/subscription";
 import type { LongueurKey } from "@/lib/validation";
 import { STYLE_DEFAUT, styleOuvert, stylesPourAge, type IllustrationStyle } from "@/lib/style_config";
@@ -167,7 +167,10 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   if (!input.style) input.style = STYLE_DEFAUT;
   // Seuls les thèmes qui ont une histoire validée sont proposés (les administrateurs peuvent tout tester).
   if (input.mode === "theme" && !themeOuvert(input.themeId, child.age) && !estAdmin(user)) {
-    return { ok: false, message: "Cette histoire arrive bientôt. Choisissez-en une autre, ou racontez votre idée." };
+    return { ok: false, message: HISTOIRES_INVENTEES ? "Cette histoire arrive bientôt. Choisissez-en une autre, ou racontez votre idée." : "Cette histoire arrive bientôt. Choisissez-en une autre." };
+  }
+  if (input.mode === "libre" && !HISTOIRES_INVENTEES && !estAdmin(user)) {
+    return { ok: false, message: "Pour l'instant, nous proposons seulement nos histoires toutes prêtes. Choisissez-en une." };
   }
   // Une histoire toute prête ne se fabrique qu'avec TOUTES ses planches validées (sinon ses images ne
   // pourraient pas être faites : le livre serait retenu). Le parent est prévenu avant, l'atelier aussi.

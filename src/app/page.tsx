@@ -20,7 +20,7 @@ import { avisPublics } from "@/lib/reviews";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getAppUrl } from "@/lib/appUrl";
-import { findThemeById, themeOuvert } from "@/lib/themes";
+import { HISTOIRES_INVENTEES, findThemeById, themeOuvert } from "@/lib/themes";
 import Picto from "@/components/Picto";
 import BoutonCollant from "@/components/BoutonCollant";
 import { FONDATEUR } from "@/lib/fondateur";
@@ -67,7 +67,7 @@ const COMPARATIF: [string, string, string][] = [
 
 /** Comment ça marche, avec les vraies images du livre de Léo. */
 const ETAPES = [
-  { img: LIVRE_VITRINE.photo, titre: "Une photo", texte: "Son prénom, son âge, son doudou, une photo. Choisissez un thème ou racontez votre idée." },
+  { img: LIVRE_VITRINE.photo, titre: "Une photo", texte: HISTOIRES_INVENTEES ? "Son prénom, son âge, son doudou, une photo. Choisissez un thème ou racontez votre idée." : "Son prénom, son âge, son doudou, une photo. Choisissez une de nos histoires toutes prêtes." },
   { img: LIVRE_VITRINE.portrait, titre: "Son portrait peint", texte: "Nous le dessinons dans le style du livre. Vous nous dites « oui, c'est lui » avant tout le reste." },
   { img: LIVRE_VITRINE.couverture, titre: "Son livre, ce soir", texte: "Une histoire écrite pour son âge, illustrée page après page. À lire à l'écran, à imprimer ou relié." },
 ];
@@ -388,7 +388,7 @@ export default async function AccueilPage() {
         <p className="mx-auto mt-3 max-w-[48ch] text-center text-magique-texteClair">
           Vous lisez d'abord. Vous payez seulement pour garder le livre, en une fois.
         </p>
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className={`mt-10 grid gap-6 md:grid-cols-2 ${HISTOIRES_INVENTEES ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           <div className="carte flex flex-col">
             <h3 className="text-xl">Découvrir</h3>
             <p className="mt-2 font-serif text-4xl text-magique-texte">0 €</p>
@@ -411,6 +411,7 @@ export default async function AccueilPage() {
             <Link href={cta} className="btn-secondaire mt-6 w-full whitespace-nowrap px-3 text-[15px]">Choisir une histoire</Link>
           </div>
 
+{HISTOIRES_INVENTEES && (
           <div className="carte flex flex-col">
             <h3 className="text-xl">Le livre sur mesure</h3>
             <p className="mt-2 font-serif text-4xl text-magique-texte">{prixSurMesure}</p>
@@ -422,6 +423,7 @@ export default async function AccueilPage() {
             </ul>
             <Link href={cta} className="btn-secondaire mt-6 w-full whitespace-nowrap px-3 text-[15px]">Raconter mon idée</Link>
           </div>
+          )}
 
           <div className="relative flex flex-col rounded-3xl border-2 border-magique-primaire bg-white/[0.1] p-6 shadow-douce">
             <span className="absolute -top-3 left-6 rounded-full bg-magique-primaire px-3 py-1 text-xs font-bold text-nuit">

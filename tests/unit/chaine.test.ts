@@ -609,9 +609,14 @@ describe("Personnages maison", () => {
 
 describe("Le formulaire s'ouvre sur l'histoire demandée", () => {
   it("Jack depuis le catalogue reste Jack (jamais remplacé par le Petit Poucet)", async () => {
-    const { themeDeDepart } = await import("@/lib/themes");
-    expect(themeDeDepart("haricot-magique").theme.id).toBe("haricot-magique");
-    expect(themeDeDepart("haricot-magique").indispo).toBeNull();
+    const { themeDeDepart, HISTOIRES_INVENTEES } = await import("@/lib/themes");
+    if (HISTOIRES_INVENTEES) {
+      expect(themeDeDepart("haricot-magique").theme.id).toBe("haricot-magique");
+      expect(themeDeDepart("haricot-magique").indispo).toBeNull();
+    } else {
+      // Histoires inventées fermées : Jack (écrit par l'IA) n'est pas remplacé en silence, on dit qu'il arrive.
+      expect(themeDeDepart("haricot-magique").indispo).toBeTruthy();
+    }
     // Un thème pas encore disponible : on le dit.
     const noel = themeDeDepart("noel");
     expect(noel.theme.id).not.toBe("noel");
@@ -713,9 +718,10 @@ describe("Toutes les histoires dans tous les styles", () => {
 describe("Le Petit Poucet ne remplace jamais l'histoire choisie", () => {
   it("pour CHAQUE histoire du catalogue et pour une idée libre, l'autrice reçoit cette histoire-là, jamais le Poucet", async () => {
     const { generateStory } = await import("@/lib/storyGenerator");
-    const { THEMES, themeOuvert, aMaitresse } = await import("@/lib/themes");
+    // (Teste l'autrice elle-même, même quand ces thèmes ne sont pas proposés aux parents.)
+    const { THEMES, aMaitresse } = await import("@/lib/themes");
     const essais = [
-      ...THEMES.filter((t) => t.id !== "petit-poucet" && !aMaitresse(t.id) && themeOuvert(t.id, 6)).map((t) => ({ nom: t.titre, req: { ...reqBase, mode: "theme" as const, themeId: t.id } })),
+      ...THEMES.filter((t) => t.id !== "petit-poucet" && !aMaitresse(t.id)).map((t) => ({ nom: t.titre, req: { ...reqBase, mode: "theme" as const, themeId: t.id } })),
       { nom: "idée libre", req: { ...reqBase, mode: "libre" as const, prompt: "Kamil part sur la Lune avec son chien pour cueillir des étoiles." } },
     ];
     expect(essais.length).toBeGreaterThan(20);
