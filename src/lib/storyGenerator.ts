@@ -96,7 +96,7 @@ async function callModel(
   temperature = 0.9,
   premium = false,
   info?: { viaFal?: boolean },
-  opts: { modele?: string; delaiMs?: number } = {},
+  opts: { modele?: string; delaiMs?: number; jusqua?: number } = {},
 ): Promise<string> {
   // Écriture par un grand modèle (Claude via fal) : bien meilleur en français
   // et en cohérence. PAS de repli sur un modèle plus faible : mieux vaut
@@ -109,8 +109,15 @@ async function callModel(
         ? process.env.STORY_MODEL_PREMIUM || "anthropic/claude-opus-5.5"
         : process.env.STORY_MODEL || "anthropic/claude-opus-5.5");
     let derniere = "";
+    const base = opts.delaiMs ?? (temperature < 0.6 ? 70_000 : 240_000);
     for (let essai = 0; essai < 2; essai++) {
       if (essai > 0) await new Promise((r) => setTimeout(r, 3000));
+      // Échéance de l'exécution : au-delà, Vercel coupe tout sans prévenir et le livre reste « en cours ».
+      const delai = opts.jusqua ? Math.min(base, opts.jusqua - Date.now()) : base;
+      if (delai < 45_000) {
+        derniere ||= "plus assez de temps pour écrire l'histoire";
+        break;
+      }
       try {
         const r = await falFetch("https://fal.run/openrouter/router", {
           method: "POST",
@@ -125,7 +132,7 @@ async function callModel(
           }),
           // L'écriture d'une longue histoire (plan + 12 pages) peut dépasser 2 minutes :
           // elle a sa propre exécution, on lui laisse jusqu'à ~4 min.
-        }, opts.delaiMs ?? (temperature < 0.6 ? 70_000 : 240_000));
+        }, delai);
         const j = (await r.json().catch(() => ({}))) as { output?: string; error?: unknown; detail?: unknown; usage?: { cost?: number } };
         if (r.ok) await noterDepense(j.usage?.cost ?? (opts.modele ? PRIX_ESTIMES.relecture : PRIX_ESTIMES.texte));
         if (r.ok && j.output && j.output.includes("{")) {
@@ -607,11 +614,14 @@ export async function generateStory(
   const info: { viaFal?: boolean } = {};
 
   // Deux tentatives : la première, puis une seconde en cas de format invalide.
+  // L'exécution est coupée à 5 min (maxDuration) : l'écriture doit finir avant, sinon le livre
+  // reste « en cours » 25 minutes. On garde une marge pour les étapes d'avant et d'après.
+  const jusqua = debut + 230_000;
   for (let attempt = 0; attempt < 2; attempt++) {
     let raw: string;
     try {
       // Température élevée à l'écriture (créativité).
-      raw = await callModel(client, model, systemPrompt(req.childAge), userMessage, 0.9, req.premium, info);
+      raw = await callModel(client, model, systemPrompt(req.childAge), userMessage, 0.9, req.premium, info, { jusqua });
     } catch {
       lastMessage =
         "Le service de génération est momentanément indisponible. Réessayez dans quelques instants.";
