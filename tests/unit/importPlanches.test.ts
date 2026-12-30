@@ -41,9 +41,11 @@ describe("Import des planches dessinées sur Dreamina", () => {
 });
 
 describe("Les images préparées", () => {
-  it.each(Object.keys(PLANCHES_PREPAREES))("couvrent toutes les planches et toutes les fiches de %s", (id) => {
+  // Les fiches sont déjà dans l'atelier : la liste finale du 30 déc. ne contient que les planches.
+  it.each(Object.keys(PLANCHES_PREPAREES))("couvrent toutes les planches de %s, et rien d'inconnu", (id) => {
     const { pages, fiches } = clesImportables(histoireParId(id)!);
     const prep = PLANCHES_PREPAREES[id] ?? {};
-    for (const cle of [...pages, ...fiches]) expect(prep[cle], `${id} ${cle}`).toBeTruthy();
+    for (const cle of pages) expect(prep[cle], `${id} ${cle}`).toBeTruthy();
+    for (const cle of Object.keys(prep)) expect(pages.has(cle) || fiches.has(cle), `${id} ${cle}`).toBe(true);
   });
 });

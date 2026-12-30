@@ -29,3 +29,36 @@ describe("Nom de fichier → page", () => {
     expect(cle("p3.png")).toHaveProperty("erreur");
   });
 });
+
+describe("Adresses acceptées pour l'import", () => {
+  it("accepte Dreamina et le dossier import-dreamina du site, rien d'autre", async () => {
+    const { adresseAcceptee } = await import("@/lib/importPlanches");
+    expect(adresseAcceptee("https://p16-dreamina-sign-sg.ibyteimg.com/x.png")).toBe(true);
+    expect(adresseAcceptee("https://www.encoreunehistoire.fr/import-dreamina/rentree/p1.jpg")).toBe(true);
+    expect(adresseAcceptee("https://www.encoreunehistoire.fr/api/health")).toBe(false);
+    expect(adresseAcceptee("http://www.encoreunehistoire.fr/import-dreamina/rentree/p1.jpg")).toBe(false);
+    expect(adresseAcceptee("https://exemple.com/import-dreamina/p1.jpg")).toBe(false);
+  });
+});
+
+describe("Images préparées : les 97 planches de la liste", () => {
+  it("chaque adresse du site existe dans public/ et chaque clé est une page de l'histoire", async () => {
+    const { existsSync } = await import("node:fs");
+    const { PLANCHES_PREPAREES } = await import("@/lib/planchesPreparees");
+    const { HISTOIRES_MAITRESSES } = await import("@/lib/histoiresMaitresses");
+    const { clesImportables } = await import("@/lib/importPlanches");
+    let n = 0;
+    for (const [id, liste] of Object.entries(PLANCHES_PREPAREES)) {
+      const h = HISTOIRES_MAITRESSES.find((x) => x.id === id);
+      if (!h) continue;
+      const cles = clesImportables(h).pages;
+      for (const [cle, url] of Object.entries(liste)) {
+        if (!url.includes("/import-dreamina/")) continue;
+        n++;
+        expect(cles.has(cle), `${id} ${cle}`).toBe(true);
+        expect(existsSync(`public${new URL(url).pathname}`), url).toBe(true);
+      }
+    }
+    expect(n).toBe(97);
+  });
+});

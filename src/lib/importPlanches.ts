@@ -27,7 +27,10 @@ const TAILLE_MAX = 25 * 1024 * 1024;
 export function adresseAcceptee(url: string): boolean {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && HOTES.some((h) => h.test(u.hostname));
+    if (u.protocol !== "https:") return false;
+    // Images Dreamina déposées sur le site lui-même (dossier public/import-dreamina), pour un import en un clic.
+    if (/^(www\.)?encoreunehistoire\.fr$/i.test(u.hostname)) return u.pathname.startsWith("/import-dreamina/") && !u.pathname.includes("..");
+    return HOTES.some((h) => h.test(u.hostname));
   } catch {
     return false;
   }
