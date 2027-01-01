@@ -230,10 +230,19 @@ export const ILLUSTRATION_STYLES: Record<
  * (la page 7 du Petit Poucet, regardée et validée). Les autres apparaissent
  * en « Bientôt ». Réglable dans Vercel (NEXT_PUBLIC_STYLES_OUVERTS=anim3d,maison,…), puis redéploiement.
  */
-export const STYLES_OUVERTS: IllustrationStyle[] = (process.env.NEXT_PUBLIC_STYLES_OUVERTS || "anim3d,maison,feerique,aventure,crayon,realiste,aquarelle,classique,bd,pixel")
-  .split(",")
-  .map((x) => x.trim())
-  .filter((x): x is IllustrationStyle => x in ILLUSTRATION_STYLES);
+/**
+ * Lancement (décision du propriétaire, 1er janv. 2027) : la 3D seulement. Les histoires toutes prêtes
+ * n'ont leurs planches validées qu'en 3D ; dans un autre style, chaque image serait dessinée pour le
+ * livre, sans contrôle (mains en trop, héros qui change). Remettre à false pour rouvrir les styles.
+ */
+export const LANCEMENT_3D_SEULEMENT = true;
+
+export const STYLES_OUVERTS: IllustrationStyle[] = LANCEMENT_3D_SEULEMENT
+  ? ["anim3d"]
+  : (process.env.NEXT_PUBLIC_STYLES_OUVERTS || "anim3d,maison,feerique,aventure,crayon,realiste,aquarelle,classique,bd,pixel")
+      .split(",")
+      .map((x) => x.trim())
+      .filter((x): x is IllustrationStyle => x in ILLUSTRATION_STYLES);
 
 export function styleOuvert(style: string): boolean {
   return (STYLES_OUVERTS as string[]).includes(style);
