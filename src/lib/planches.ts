@@ -268,6 +268,18 @@ export async function planchesPretes(h: HistoireMaitresse, style: string): Promi
   return clesPlanches(h).every((k) => m.get(k.cle)?.valide);
 }
 
+/**
+ * Les histoires toutes prêtes encore fermées (`ouverte: false`) dont toutes les planches (3D)
+ * sont validées : elles sont proposées aux parents. En cas d'erreur de lecture, aucune.
+ */
+export async function histoiresPretes(): Promise<Set<string>> {
+  const { HISTOIRES_MAITRESSES } = await import("./histoiresMaitresses");
+  const { STYLE_DEFAUT } = await import("./style_config");
+  const fermees = HISTOIRES_MAITRESSES.filter((h) => h.ouverte === false);
+  const ok = await Promise.all(fermees.map((h) => planchesPretes(h, STYLE_DEFAUT).catch(() => false)));
+  return new Set(fermees.filter((_, i) => ok[i]).map((h) => h.id));
+}
+
 export async function etatPlanches(h: HistoireMaitresse, style: string) {
   const m = await lirePlanches(h.id, style);
   const cles = clesPlanches(h);

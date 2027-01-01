@@ -11,6 +11,7 @@ import { estAdmin } from "@/lib/rateLimit";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import CreateBookForm from "@/components/CreateBookForm";
+import { histoiresPretes } from "@/lib/planches";
 import { getAbonnement } from "@/lib/subscription";
 import EnTetePage from "@/components/EnTetePage";
 
@@ -83,6 +84,7 @@ export default async function CreerPage(
         admin={estAdmin(user)}
         consentRequis={!hasParentalConsent(user)}
         termsVersion={env.termsVersion()}
+        pretes={[...(await histoiresPretes())]}
       />
     </div>
   );

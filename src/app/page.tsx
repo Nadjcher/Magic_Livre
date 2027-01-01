@@ -20,7 +20,8 @@ import { avisPublics } from "@/lib/reviews";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getAppUrl } from "@/lib/appUrl";
-import { HISTOIRES_INVENTEES, findThemeById, themeOuvert } from "@/lib/themes";
+import { HISTOIRES_INVENTEES, findThemeById, themeOuvert as themeOuvertBase } from "@/lib/themes";
+import { histoiresPretes } from "@/lib/planches";
 import Picto from "@/components/Picto";
 import BoutonCollant from "@/components/BoutonCollant";
 import { FONDATEUR } from "@/lib/fondateur";
@@ -121,6 +122,9 @@ export default async function AccueilPage() {
   const prixSurMesure = euros(Math.max(env.bookPriceCents(), PRIX_SUR_MESURE_CENTS));
   // Avis vérifiés (affichés et transmis à Google uniquement s'il y en a de vrais).
   const avis = await avisPublics(6);
+  // Histoires toutes prêtes dont toutes les planches sont validées : proposées comme les autres.
+  const pretes = await histoiresPretes().catch(() => new Set<string>());
+  const themeOuvert = (id: string) => themeOuvertBase(id, undefined, pretes);
 
   const jsonLd = {
     "@context": "https://schema.org",

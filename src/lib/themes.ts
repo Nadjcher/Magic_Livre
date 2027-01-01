@@ -67,11 +67,16 @@ export function aMaitresse(id: string | undefined): boolean {
  */
 export const HISTOIRES_INVENTEES = false;
 
-export function themeOuvert(id: string | undefined, age?: number): boolean {
+/**
+ * `pretes` : les histoires toutes prêtes dont TOUTES les planches sont validées dans l'atelier
+ * (lu côté serveur, `histoiresPretes()`). Une histoire fermée (`ouverte: false`) s'ouvre aux
+ * parents dès que le propriétaire a validé sa dernière planche.
+ */
+export function themeOuvert(id: string | undefined, age?: number, pretes?: ReadonlySet<string>): boolean {
   if (!id || !THEMES.some((t) => t.id === id)) return false;
   const histoires = HISTOIRES_MAITRESSES.filter((h) => h.themeId === id);
   // Une histoire maîtresse a sa tranche d'âge (ex. le Petit Poucet : 4 à 8 ans).
-  if (histoires.length) return histoires.some((h) => h.ouverte !== false && (age === undefined || (age >= h.ageMin && age <= h.ageMax)));
+  if (histoires.length) return histoires.some((h) => (h.ouverte !== false || pretes?.has(h.id) === true) && (age === undefined || (age >= h.ageMin && age <= h.ageMax)));
   return HISTOIRES_INVENTEES;
 }
 
@@ -81,10 +86,10 @@ export function themeOuvert(id: string | undefined, age?: number): boolean {
  * jamais remplacé en silence ; sinon un thème ouvert, et le titre demandé est
  * renvoyé pour dire qu'il arrive bientôt.
  */
-export function themeDeDepart(initialId: string | undefined): { theme: Theme; indispo: string | null } {
+export function themeDeDepart(initialId: string | undefined, pretes?: ReadonlySet<string>): { theme: Theme; indispo: string | null } {
   const initial = findThemeById(initialId);
-  if (initial && themeOuvert(initial.id)) return { theme: initial, indispo: null };
-  const repli = THEMES.find((t) => t.saison && themeOuvert(t.id)) ?? THEMES.find((t) => themeOuvert(t.id) && !reserveClub(t)) ?? THEMES[0]!;
+  if (initial && themeOuvert(initial.id, undefined, pretes)) return { theme: initial, indispo: null };
+  const repli = THEMES.find((t) => t.saison && themeOuvert(t.id, undefined, pretes)) ?? THEMES.find((t) => themeOuvert(t.id, undefined, pretes) && !reserveClub(t)) ?? THEMES[0]!;
   return { theme: repli, indispo: initial ? initial.titre : null };
 }
 

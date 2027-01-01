@@ -22,7 +22,7 @@ import { groupePourAge } from "@/lib/ageGroups";
 import { useRouter } from "next/navigation";
 import { createBook } from "@/app/actions/books";
 import { preparerHeros, type PortraitResultat } from "@/app/actions/heros";
-import { HISTOIRES_INVENTEES, THEMES, THEME_CATEGORIES, aMaitresse, findThemeById, reserveClub, themeDeDepart, themeOuvert, type ThemeCategory } from "@/lib/themes";
+import { HISTOIRES_INVENTEES, THEMES, THEME_CATEGORIES, aMaitresse, findThemeById, reserveClub, themeDeDepart, themeOuvert as themeOuvertBase, type ThemeCategory } from "@/lib/themes";
 import type { ChildView } from "./ChildrenManager";
 import { VENTE_EXTRAS } from "@/lib/products";
 import { ILLUSTRATION_STYLES, STYLE_DEFAUT, styleOuvert, stylesPourAge, type IllustrationStyle } from "@/lib/style_config";
@@ -117,7 +117,10 @@ export default function CreateBookForm({
   admin = false,
   consentRequis,
   termsVersion,
+  pretes = [],
 }: {
+  /** Histoires toutes prêtes dont toutes les planches sont validées (ouvertes aux parents). */
+  pretes?: string[];
   enfants: (ChildView & { dernierStyle?: string | null })[];
   /** Thème présélectionné (lien « Créer ce livre » du catalogue). */
   initialThemeId?: string;
@@ -153,7 +156,9 @@ export default function CreateBookForm({
   // Le thème demandé (lien du catalogue) est TOUJOURS celui affiché s'il existe : réservé au Club,
   // il apparaît avec son cadenas et l'explication, jamais remplacé en silence par une autre histoire.
   const clubOk = abonnement.actif || admin;
-  const { theme: themeInitial, indispo: themeIndispo } = themeDeDepart(initialThemeId);
+  const pretesSet = new Set(pretes);
+  const themeOuvert = (id: string | undefined, a?: number) => themeOuvertBase(id, a, pretesSet);
+  const { theme: themeInitial, indispo: themeIndispo } = themeDeDepart(initialThemeId, pretesSet);
   const [mode, setMode] = useState<"theme" | "libre">("theme");
   const [themeId, setThemeId] = useState(themeInitial.id);
   const [categorie, setCategorie] = useState<ThemeCategory>(themeInitial.categorie);

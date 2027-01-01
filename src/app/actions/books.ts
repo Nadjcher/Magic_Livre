@@ -166,7 +166,8 @@ export async function createBook(formData: FormData): Promise<CreateBookResult> 
   // Toutes les histoires se font dans tous les styles (une histoire toute prête en 3D part de ses planches).
   if (!input.style) input.style = STYLE_DEFAUT;
   // Seuls les thèmes qui ont une histoire validée sont proposés (les administrateurs peuvent tout tester).
-  if (input.mode === "theme" && !themeOuvert(input.themeId, child.age) && !estAdmin(user)) {
+  const { histoiresPretes } = await import("@/lib/planches");
+  if (input.mode === "theme" && !themeOuvert(input.themeId, child.age, await histoiresPretes()) && !estAdmin(user)) {
     return { ok: false, message: HISTOIRES_INVENTEES ? "Cette histoire arrive bientôt. Choisissez-en une autre, ou racontez votre idée." : "Cette histoire arrive bientôt. Choisissez-en une autre." };
   }
   if (input.mode === "libre" && !HISTOIRES_INVENTEES && !estAdmin(user)) {

@@ -62,3 +62,13 @@ describe("Images préparées : les 97 planches de la liste", () => {
     expect(n).toBe(97);
   });
 });
+
+describe("Une histoire toute prête s'ouvre quand toutes ses planches sont validées", () => {
+  it("La peur du noir : fermée, puis ouverte si elle est dans les histoires prêtes (et seulement à son âge)", async () => {
+    const { themeOuvert } = await import("@/lib/themes");
+    expect(themeOuvert("peur-du-noir", 5)).toBe(false);
+    expect(themeOuvert("peur-du-noir", 5, new Set(["maitresse-peur-du-noir"]))).toBe(true);
+    expect(themeOuvert("peur-du-noir", 11, new Set(["maitresse-peur-du-noir"]))).toBe(false);
+    expect(themeOuvert("rentree", 5, new Set(["maitresse-peur-du-noir"]))).toBe(false);
+  });
+});
