@@ -275,7 +275,7 @@ export async function planchesPretes(h: HistoireMaitresse, style: string): Promi
 export async function histoiresPretes(): Promise<Set<string>> {
   const { HISTOIRES_MAITRESSES } = await import("./histoiresMaitresses");
   const { STYLE_DEFAUT } = await import("./style_config");
-  const fermees = HISTOIRES_MAITRESSES.filter((h) => h.ouverte === false);
+  const fermees = HISTOIRES_MAITRESSES.filter((h) => h.ouverte === false && !h.cachee);
   const ok = await Promise.all(fermees.map((h) => planchesPretes(h, STYLE_DEFAUT).catch(() => false)));
   return new Set(fermees.filter((_, i) => ok[i]).map((h) => h.id));
 }

@@ -72,3 +72,23 @@ describe("Une histoire toute prête s'ouvre quand toutes ses planches sont valid
     expect(themeOuvert("rentree", 5, new Set(["maitresse-peur-du-noir"]))).toBe(false);
   });
 });
+
+describe("Les trois nouveaux contes (1er janv. 2027)", () => {
+  it("sont branchés, couverture + 10 pages, Papa/Maman seulement pages 1 et 10, et cachés aux parents", async () => {
+    const { HISTOIRES_MAITRESSES } = await import("@/lib/histoiresMaitresses");
+    const { clesImportables } = await import("@/lib/importPlanches");
+    const { themeOuvert } = await import("@/lib/themes");
+    for (const id of ["maitresse-chaperon-rouge", "maitresse-trois-petits-cochons", "maitresse-haricot-magique"]) {
+      const h = HISTOIRES_MAITRESSES.find((x) => x.id === id)!;
+      expect(h, id).toBeTruthy();
+      expect(h.pages).toHaveLength(10);
+      expect(h.cachee).toBe(true);
+      expect(Object.keys(h.passages)).toEqual([]);
+      expect([...clesImportables(h).pages].sort()).toEqual(
+        ["couverture", "p1:homme", "p1:femme", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10:homme", "p10:femme"].sort(),
+      );
+      // Même si toutes ses planches étaient validées, elle reste cachée (histoiresPretes l'écarte).
+      expect(themeOuvert(h.themeId, 6)).toBe(false);
+    }
+  });
+});

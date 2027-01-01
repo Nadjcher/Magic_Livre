@@ -8,7 +8,7 @@ describe("Le Club comprend seulement les histoires toutes prêtes", () => {
   });
   it("un livre sur mesure n'est jamais compris : idée libre, thème écrit par l'IA, grand classique", () => {
     expect(livreInclusClub(membre, "libre", undefined, 6)).toBe(false);
-    expect(livreInclusClub(membre, "theme", "haricot-magique", 6)).toBe(false);
+    expect(livreInclusClub(membre, "theme", "pirates", 6)).toBe(false);
   });
   it("hors de la tranche d'âge de l'histoire, ou sans livre restant, ou sans abonnement : pas compris", () => {
     expect(livreInclusClub(membre, "theme", "petit-poucet", 11)).toBe(false);

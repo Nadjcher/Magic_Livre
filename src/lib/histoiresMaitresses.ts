@@ -22,6 +22,9 @@ import { elision } from "./titrePrenom";
 import { universParId, type Univers } from "./univers";
 import { STYLE_DEFAUT, type IllustrationStyle } from "./style_config";
 import { histoire as chatBotte } from "./brouillons/chat-botte";
+import { histoire as chaperonRouge } from "./brouillons/chaperon-rouge";
+import { histoire as troisPetitsCochons } from "./brouillons/trois-petits-cochons";
+import { histoire as haricotMagique } from "./brouillons/haricot-magique";
 
 export interface PassagePerso {
   /** Ce que le passage doit faire dans l'intrigue (consigne pour l'IA). */
@@ -54,6 +57,11 @@ export interface HistoireMaitresse {
   faits: string;
   /** false : branchée mais pas encore proposée (images pas encore testées) ; les administrateurs peuvent l'essayer. */
   ouverte?: boolean;
+  /**
+   * true : reste cachée aux parents même quand toutes ses planches sont validées, jusqu'au « oui »
+   * du propriétaire (on retire alors ce champ). Sans lui, une histoire fermée s'ouvre dès sa dernière planche validée.
+   */
+  cachee?: boolean;
   /** Série « Le vieux livre de contes » : numéro d'épisode et objet que l'enfant rapporte (page « ma collection »). */
   episode?: number;
   objet?: string;
@@ -957,6 +965,10 @@ export const HISTOIRES_MAITRESSES: HistoireMaitresse[] = [
   },
   // Épisode 4, texte validé par le propriétaire le 18 déc. 2026 (fichier src/lib/brouillons/chat-botte.ts).
   chatBotte,
+  // Épisodes 5, 6 et 7, textes validés par le propriétaire le 1er janv. 2027 : cachés aux parents jusqu'à son oui.
+  chaperonRouge,
+  troisPetitsCochons,
+  haricotMagique,
 ];
 
 /** L'histoire maîtresse d'un thème, si elle existe pour cet âge. */
